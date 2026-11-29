@@ -2,6 +2,19 @@
  "_doc": "Design Lab screens of Bách Ải. view: one way to see a screen (a direction or a state): page (+ query) in this folder, shot in shots/, chosen = the direction the user picked. spec: specs/<id>.md. game_shot: the screen as the game draws it now (production/ui).",
  "screens": [
   {
+   "id": "skill-vector",
+   "title": "Icon chiêu: pixel → vector",
+   "spec": "specs/skill-vector.md",
+   "views": [
+    {
+     "label": "Bộ 34 icon vector",
+     "note": "game-icons.net (CC BY 3.0), màu giấy như icon thẻ chỉ số",
+     "page": "screen-skill-vector.html",
+     "shot": "skill-vector.png"
+    }
+   ]
+  },
+  {
    "id": "flow",
    "title": "▶ Mô phỏng cả luồng",
    "spec": "specs/menus.md",

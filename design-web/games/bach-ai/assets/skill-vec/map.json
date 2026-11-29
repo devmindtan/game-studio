@@ -1,0 +1,172 @@
+[
+ {
+  "id": "blade_arc",
+  "svg": "saber-slash",
+  "src": "lorc/saber-slash.svg"
+ },
+ {
+  "id": "whirlwind",
+  "svg": "whirlwind",
+  "src": "lorc/whirlwind.svg"
+ },
+ {
+  "id": "earth_strike",
+  "svg": "earth-crack",
+  "src": "lorc/earth-crack.svg"
+ },
+ {
+  "id": "ground_slam",
+  "svg": "stomp",
+  "src": "lorc/stomp.svg"
+ },
+ {
+  "id": "cleave_wave",
+  "svg": "quick-slash",
+  "src": "lorc/quick-slash.svg"
+ },
+ {
+  "id": "holy_column",
+  "svg": "sunbeams",
+  "src": "lorc/sunbeams.svg"
+ },
+ {
+  "id": "dash",
+  "svg": "sprint",
+  "src": "lorc/sprint.svg"
+ },
+ {
+  "id": "earthquake",
+  "svg": "earth-spit",
+  "src": "lorc/earth-spit.svg"
+ },
+ {
+  "id": "solar_ray",
+  "svg": "sun-radiations",
+  "src": "lorc/sun-radiations.svg"
+ },
+ {
+  "id": "god_hammer",
+  "svg": "thor-hammer",
+  "src": "delapouite/thor-hammer.svg"
+ },
+ {
+  "id": "arcane_bolt",
+  "svg": "bolt-spell-cast",
+  "src": "delapouite/bolt-spell-cast.svg"
+ },
+ {
+  "id": "fireball",
+  "svg": "fireball",
+  "src": "lorc/fireball.svg"
+ },
+ {
+  "id": "frost_nova",
+  "svg": "ice-spell-cast",
+  "src": "delapouite/ice-spell-cast.svg"
+ },
+ {
+  "id": "lightning",
+  "svg": "heavy-lightning",
+  "src": "lorc/heavy-lightning.svg"
+ },
+ {
+  "id": "thunder_javelin",
+  "svg": "thunder-blade",
+  "src": "lorc/thunder-blade.svg"
+ },
+ {
+  "id": "meteor",
+  "svg": "burning-meteor",
+  "src": "lorc/burning-meteor.svg"
+ },
+ {
+  "id": "void_orb",
+  "svg": "black-hole-bolas",
+  "src": "lorc/black-hole-bolas.svg"
+ },
+ {
+  "id": "blizzard",
+  "svg": "snowing",
+  "src": "lorc/snowing.svg"
+ },
+ {
+  "id": "storm",
+  "svg": "lightning-storm",
+  "src": "lorc/lightning-storm.svg"
+ },
+ {
+  "id": "quick_arrow",
+  "svg": "arrow-flights",
+  "src": "lorc/arrow-flights.svg"
+ },
+ {
+  "id": "fire_arrow",
+  "svg": "flaming-arrow",
+  "src": "lorc/flaming-arrow.svg"
+ },
+ {
+  "id": "arrow_rain",
+  "svg": "arrow-cluster",
+  "src": "lorc/arrow-cluster.svg"
+ },
+ {
+  "id": "thorn_trap",
+  "svg": "wolf-trap",
+  "src": "lorc/wolf-trap.svg"
+ },
+ {
+  "id": "hawk",
+  "svg": "eagle-head",
+  "src": "delapouite/eagle-head.svg"
+ },
+ {
+  "id": "ricochet",
+  "svg": "double-shot",
+  "src": "lorc/double-shot.svg"
+ },
+ {
+  "id": "hunter_mark",
+  "svg": "target-arrows",
+  "src": "lorc/target-arrows.svg"
+ },
+ {
+  "id": "charged_shot",
+  "svg": "high-shot",
+  "src": "lorc/high-shot.svg"
+ },
+ {
+  "id": "net_shot",
+  "svg": "fishing-net",
+  "src": "lorc/fishing-net.svg"
+ },
+ {
+  "id": "throw_knife",
+  "svg": "thrown-daggers",
+  "src": "lorc/thrown-daggers.svg"
+ },
+ {
+  "id": "smoke_bomb",
+  "svg": "smoke-bomb",
+  "src": "darkzaitzev/smoke-bomb.svg"
+ },
+ {
+  "id": "blade_ring",
+  "svg": "spinning-blades",
+  "src": "lorc/spinning-blades.svg"
+ },
+ {
+  "id": "shadow_strike",
+  "svg": "backstab",
+  "src": "lorc/backstab.svg"
+ },
+ {
+  "id": "boomerang",
+  "svg": "boomerang",
+  "src": "delapouite/boomerang.svg"
+ },
+ {
+  "id": "poison_cloud",
+  "svg": "poison-cloud",
+  "src": "sbed/poison-cloud.svg"
+ }
+]
