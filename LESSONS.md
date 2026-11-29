@@ -179,3 +179,4 @@ Cột "Chặn bằng" ưu tiên theo thứ tự: **công cụ / test tự kiểm
 - 2026-11-29: chữ chạm vạch kẻ / link nằm dưới nút / hàng chật lọt qua 3 lượt soát bằng mắt → soát ảnh cả màn không thấy được khe vài px; chặn bằng `gamekit ui-shots` tự dò chữ (addon debug/ui_audit.gd: đè chữ, bị che, tràn, sát viền < 4 px) và dừng khi có lỗi.
 - 2026-11-29: tạo sprite mới bằng mkdir + ghi gen.py trong vòng lặp → ghi đè `sprite-lab/sprites/shuriken` đã có; chặn bằng `gamekit art family` (từ chối tên đã có) + rule trong skill pixel-sprite.
 - 2026-11-30: icon chiêu vector đè viền ô và dấu ✓ ở Bộ thẻ → SVG vẽ sát mép, không chừa lề như icon pixel; bộ dò chữ không thấy hình; chặn bằng lề 14 px trong UiIcons + test skill_icons_test (fail khi lề 0).
+- 2026-11-30: tên nút "Ánh sáng mạnh" tràn khỏi nút cây thẻ mà bộ dò không báo → nhãn tự nở theo chữ nên không tràn chính nó; chặn bằng kiểu kiểm "outside" (chữ ra ngoài nút/khung chứa) trong ui_audit + chữ nút tự thu nhỏ cho vừa.
