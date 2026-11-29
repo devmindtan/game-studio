@@ -78,6 +78,7 @@ Sprites (LPC)
 
 Sprite Lab (sprite-lab/: make + test sprites here, then promote into a game)
   art new <name> [--size N]         scaffold sprite-lab/sprites/<name>/gen.py
+  art family <file.py> <name>…      sprites drawn by one sprite-lab/families/<file.py>; refuses names in use
   art rig new <name> [hero|hero-sword|knight] create an editable Pixelbolt pose source
   art rig validate|inspect|motion|build <name> author, review, or import a rigged character
   art run <name>                    render + check metadata (frames, animations, anchor)
@@ -692,6 +693,31 @@ cmd_art() {
   ART_SUB="${1:-}"; shift || true
   local n
   case "$ART_SUB" in
+    family)
+      # sprites drawn by one shared sprite-lab/families/<file>.py (picked by folder name): writes each runpy stub,
+      # refusing a name already in the lab (lesson 2026-11-29: a hand mkdir overwrote the lab's shuriken)
+      local fam="${1:-}"; shift || true
+      [[ -f "$LAB/families/$fam" ]] || die "usage: gamekit art family <file in sprite-lab/families> <name>..."
+      (( $# > 0 )) || die "usage: gamekit art family $fam <name>..."
+      for n in "$@"; do
+        n="$(art_name "$n")"
+        [[ -e "$LAB/sprites/$n" ]] && die "already exists: sprite-lab/sprites/$n (pick another name)"
+      done
+      for n in "$@"; do
+        mkdir -p "$LAB/sprites/$n"
+        cat > "$LAB/sprites/$n/gen.py" <<STUB
+#!/usr/bin/env python3
+"""$n: drawn by sprite-lab/families/$fam. Chạy: gamekit art run $n
+"""
+import runpy
+from pathlib import Path
+
+runpy.run_path(str(Path(__file__).resolve().parents[2] / "families" / "$fam"), init_globals={"TIER_FILE": __file__},
+               run_name="__main__")
+STUB
+        echo "   sprite-lab/sprites/$n/gen.py"
+      done
+      ;;
     new)
       n="$(art_name "${1:-}")"; shift
       local size=32

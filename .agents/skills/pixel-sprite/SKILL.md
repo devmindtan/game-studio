@@ -22,6 +22,7 @@ thật sự cần thì mới `promote` sang game đó.
 
 ```sh
 gamekit art new <tên> [--size N]       # sprite-lab/sprites/<tên>/gen.py (mẫu nhiều animation)
+gamekit art family <file.py> <tên…>   # nhiều sprite vẽ chung một sprite-lab/families/<file.py>; từ chối tên đã có
 gamekit art run <tên>                  # vẽ + kiểm tra metadata (frames, animation, neo)
 gamekit art shot <tên> sheet           # ảnh: mọi animation cạnh nhau, đường đất, neo, khung
 gamekit art shot <tên> move            # ảnh lưới 8 khoảnh khắc của bản thử di chuyển (demo)
@@ -285,6 +286,9 @@ Thêm bậc: thêm một dòng vào `TIERS` và một thư mục có stub giốn
 - Pillow 10.2 có sẵn; **không có numpy**.
 
 ## Không làm
+
+- Không tạo thư mục `sprite-lab/sprites/<tên>` bằng tay (mkdir / ghi gen.py): dùng `gamekit art new` hoặc
+  `gamekit art family`, hai lệnh này từ chối tên đã có (bài học 2026-11-29: ghi đè phi tiêu `shuriken` của lab).
 
 - Không tạo hay thử sprite trong thư mục game; không thêm cờ xem thử sprite vào code của game.
 - Không gõ số frame, fps, neo vào config của game: chúng nằm trong `<tên>.json` do `gen.py` sinh ra.
