@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>HUD máu · A Viền trên</title>
+<style>
+/* A "Viền trên" (Vampire Survivors): the XP is a thick bar along the whole top edge with the level in a gold tab at its
+   right end; the HP is a compact bar top-left under it, heart icon and numbers inside; the name goes (the class shows
+   on the hero). */
+.xp { position: absolute; left: 0; top: 0; width: 1280px; height: 14px; background: #0c0a14; border-bottom: 2px solid #000; }
+.xp i { display: block; height: 12px; background: linear-gradient(#8ac0ff, #4a7ad0); box-shadow: inset 0 -3px 0 #2a4a90; transition: width 240ms ease-out; }
+.lv { position: absolute; right: 0; top: 0; height: 30px; padding: 0 14px 0 18px; background: #ffd36b; color: #2a1a08; font-weight: bold; font-size: 18px;
+  line-height: 30px; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); }
+.lv.pop { animation: pop 380ms ease-out; } @keyframes pop { 30% { transform: scale(1.25); filter: brightness(1.4); } }
+.hp { position: absolute; left: 14px; top: 26px; width: 250px; height: 26px; background: #14101a; border: 2px solid #000; box-shadow: 0 0 0 2px #5a1a22; }
+.hp .f { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ff5a6a, #c0283a 55%, #8a1a2a); transition: width 200ms ease-out; }
+.hp .w { position: absolute; top: 0; bottom: 0; background: linear-gradient(#e0e0e0, #9a9a9a); transition: all 200ms ease-out; }
+.hp .t { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 34px; font-size: 16px; font-weight: bold; }
+.hp img { position: absolute; left: -8px; top: -6px; width: 34px; height: 34px; }
+.hp.low { animation: low 700ms ease-in-out infinite; } @keyframes low { 50% { box-shadow: 0 0 0 2px #ff3a4a, 0 0 14px #ff3a4a; } }
+.ar { position: absolute; left: 276px; top: 28px; font-size: 15px; }
+.ar img { width: 20px; vertical-align: middle; }
+.clock { top: 22px !important; } .right { top: 22px !important; right: 120px !important; }
+</style></head>
+<body><div id="game"></div>
+<script>
+function HUD(b, levelled) {
+  return `<div class="xp"><i style="width:${pct(S.xp)}"></i></div><div class="lv${levelled ? " pop" : ""}">Cấp ${S.lv}</div>
+  <div class="hp${b.low ? " low" : ""}"><div class="f" style="width:${pct(b.hp)}"></div><div class="w" style="left:${pct(b.hp)};width:${pct(b.ward)}"></div>
+    <img src="assets/lobby/heart.png"><div class="t ol">${S.hp} / ${S.max}</div></div>
+  <div class="ar ol"><img src="assets/lobby/shield.png"> ${S.armor}</div>`;
+}
+</script><script src="hud-mock.js"></script></body></html>

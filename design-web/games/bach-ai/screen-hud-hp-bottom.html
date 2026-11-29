@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>HUD máu · C Dưới thanh chiêu</title>
+<style>
+/* C "Dưới thanh chiêu" (action RPG / Halls of Torment-like bottom cluster): the HP sits centred right above the skill
+   bar where the eyes already go, the level is a diamond at its left end, the XP a thin line along the bottom edge of
+   the screen; the top-left corner is left free. */
+.skills { bottom: 18px !important; }
+.hp { position: absolute; left: 50%; bottom: 70px; width: 360px; margin-left: -180px; height: 20px; background: #14101a; border: 2px solid #000; }
+.hp .f { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ff5a6a, #b8283a); transition: width 200ms ease-out; }
+.hp .w { position: absolute; top: 0; bottom: 0; background: #a8a8a8; transition: all 200ms ease-out; }
+.hp .t { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: bold; }
+.hp.low { animation: low 700ms ease-in-out infinite; } @keyframes low { 50% { box-shadow: 0 0 12px #ff3a4a; } }
+.dia { position: absolute; left: 50%; bottom: 61px; margin-left: -236px; width: 38px; height: 38px; transform: rotate(45deg);
+  background: #2a2438; box-shadow: 0 0 0 2px #000, 0 0 0 4px #ffd36b; display: grid; place-items: center; }
+.dia b { transform: rotate(-45deg); font-size: 18px; color: #ffd36b; }
+.dia.pop { animation: pop 420ms ease-out; } @keyframes pop { 30% { box-shadow: 0 0 0 2px #000, 0 0 0 4px #ffd36b, 0 0 24px #ffd36b; } }
+.xp { position: absolute; left: 0; bottom: 0; width: 1280px; height: 6px; background: #0c0a14; }
+.xp i { display: block; height: 6px; background: #6aa6ff; transition: width 240ms ease-out; }
+.ar { position: absolute; left: 50%; bottom: 72px; margin-left: 210px; font-size: 14px; } .ar img { width: 18px; vertical-align: middle; }
+</style></head>
+<body><div id="game"></div>
+<script>
+function HUD(b, levelled) {
+  return `<div class="hp${b.low ? " low" : ""}"><div class="f" style="width:${pct(b.hp)}"></div><div class="w" style="left:${pct(b.hp)};width:${pct(b.ward)}"></div><div class="t ol">${S.hp} / ${S.max}</div></div>
+    <div class="dia${levelled ? " pop" : ""}"><b class="ol">${S.lv}</b></div>
+    <div class="ar ol"><img src="assets/lobby/shield.png"> ${S.armor}</div>
+    <div class="xp"><i style="width:${pct(S.xp)}"></i></div>`;
+}
+</script><script src="hud-mock.js"></script></body></html>

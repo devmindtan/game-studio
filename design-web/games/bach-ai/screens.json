@@ -58,6 +58,32 @@
    ]
   },
   {
+   "id": "hud-hp",
+   "title": "Trong trận: thanh máu và cấp (thiết kế lại)",
+   "spec": "specs/hud-hp.md",
+   "game_shot": "02-run-start.png",
+   "views": [
+    {
+     "label": "A · Viền trên",
+     "note": "kinh nghiệm là thanh dày chạy hết mép trên, cấp ở thẻ vàng cuối thanh; máu gọn góc trái có tim",
+     "page": "screen-hud-hp-top.html",
+     "shot": "hud-hp-top.png"
+    },
+    {
+     "label": "B · Huy hiệu cấp",
+     "note": "huy hiệu tròn số cấp, vòng xanh quanh là kinh nghiệm; bên cạnh tên, thanh máu dày, giáp",
+     "page": "screen-hud-hp-badge.html",
+     "shot": "hud-hp-badge.png"
+    },
+    {
+     "label": "C · Dưới thanh chiêu",
+     "note": "máu ngay trên thanh chiêu giữa màn, cấp là hình thoi, kinh nghiệm là vạch mảnh ở mép dưới; góc trái trống",
+     "page": "screen-hud-hp-bottom.html",
+     "shot": "hud-hp-bottom.png"
+    }
+   ]
+  },
+  {
    "id": "title",
    "title": "Màn tiêu đề",
    "spec": "specs/title.md",
