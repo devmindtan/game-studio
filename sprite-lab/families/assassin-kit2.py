@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Family generator for the Sát thủ's second skill set (games/bach-ai design/gdd/skills-expansion.md, 2026-11-29).
-One sprite per skill, picked by the folder name; levels change count / size in the game, not the picture.
+One sprite per skill and tier (<name>, <name>-ii .. -v, tierkit2), picked by the folder name; levels change count / size in the game, not the picture.
 
-(Phi tiêu uses the lab's older sprite-lab/sprites/shuriken; star() is shared with shuriken-storm.)
+throw-star      Phi tiêu: a four-point star spinning in flight (fly + 16 fly_ directions, all the same spin).
 knife-venom     Dao độc: a dagger with a green-dripping blade, turned to 16 directions.
 bomb-blast      Bom nổ: a fuse bomb drops, flashes and blows up (hit frames 3-6).
 steel-wire      Dây thép: two pegs with a slack wire (armed look, frames 0-3), the wire snaps tight and cuts (4-6).
@@ -31,6 +31,7 @@ sys.path.insert(0, str(_ws() / "tools/gamekit/pipeline"))
 sys.path.insert(0, str(Path(TIER_FILE).resolve().parents[2] / "lib"))
 from spritekit import Canvas  # noqa: E402
 from sheet import export  # noqa: E402
+import tierkit2  # noqa: E402
 from dirs16 import with_directions  # noqa: E402
 from fxkit import FxFrames, mask_disk  # noqa: E402
 
@@ -55,6 +56,21 @@ def star(c, x, y, r, turn):
         a = turn + k * math.pi / 4
         c.line(int(x), int(y), int(x + math.cos(a) * r * 0.8), int(y + math.sin(a) * r * 0.8), STEEL[2], 1)
     c.pixel(int(x), int(y), OUT)
+
+
+def throw_star():
+    S = 24
+    C = S // 2
+    frames = []
+    for f in range(4):
+        c = Canvas(S, S)
+        star(c, C, C, 8, f * math.pi / 8)
+        c.outline(OUT)
+        frames.append(c)
+    hb = {"hitbox": {"shape": "rect", "center": [C, C], "active": [0, 3]}}
+    anims = [(n, frames, 16.0, True, dict(hb)) for n in ("fly", "fly_right", "fly_left", "fly_up", "fly_down")]
+    anims += [("fly_%03d" % round(k * 22.5), frames, 16.0, True, dict(hb)) for k in range(16)]
+    return anims, (float(C), float(C))
 
 
 def knife_venom():
@@ -285,9 +301,11 @@ def shadow_crow():
         (float(C), float(C))
 
 
-MAKERS = {"knife-venom": knife_venom, "bomb-blast": bomb_blast, "steel-wire": steel_wire,
+MAKERS = {"throw-star": throw_star, "knife-venom": knife_venom, "bomb-blast": bomb_blast, "steel-wire": steel_wire,
           "flurry-cuts": flurry_cuts, "shuriken-storm": shuriken_storm, "curse-sigil": curse_sigil, "shadow-crow": shadow_crow}
-ANIM, ANCHOR = MAKERS[NAME]()
+BASE, TIER = tierkit2.split(NAME)   # <name>, <name>-ii .. -v: the I..V looks (tierkit2)
+ANIM, ANCHOR = MAKERS[BASE]()
+ANIM = tierkit2.tierize(ANIM, TIER)
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=ANCHOR, preview_scale=2, gif_scale=2)
