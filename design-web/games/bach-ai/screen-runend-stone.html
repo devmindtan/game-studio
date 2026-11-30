@@ -1,0 +1,45 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tổng kết · A Bia đá</title>
+<link rel="stylesheet" href="runend-base.css"><style>
+.slab { position: absolute; left: 70px; top: 40px; width: 1140px; height: 620px; background: linear-gradient(#6a6478, #4a4458 60%, #3a3448);
+  border: 4px solid #1b1726; box-shadow: inset 0 4px 0 #8e889c, inset 0 -6px 0 #2e2a3a, 0 10px 0 #0009; }
+.slab::after { content: ""; position: absolute; inset: 12px; border: 2px solid #2e2a3a; box-shadow: inset 0 2px 0 #8e889c55; pointer-events: none; }
+.carve { color: #f3e6c8; text-shadow: 0 2px 0 #2e2a3a, 0 -1px 0 #b4aec0; }
+.left { position: absolute; left: 44px; top: 36px; width: 360px; }
+.res { font-size: 52px; color: #ffd36b; text-shadow: 0 3px 0 #6a4a10, 0 -1px 0 #fff4b0; }
+.sub { font-size: 20px; margin-top: 2px; }
+.best { font-size: 15px; color: #d8d2e2; margin-top: 4px; }
+.hero { width: 132px; height: 132px; margin: 16px 0 12px; background: #2e2a3a url(assets/lobby/knight.png) center/96px no-repeat; border: 3px solid #1b1726; box-shadow: inset 0 0 0 3px #8e889c; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.st { background: #2e2a3a; border: 2px solid #1b1726; padding: 8px 10px; display: flex; gap: 10px; align-items: center; font-size: 22px; color: #f3e6c8; }
+.st img { width: 26px; height: 26px; } .st small { display: block; font-size: 13px; color: #b4aec0; }
+.right { position: absolute; left: 440px; top: 36px; width: 650px; }
+h3 { font-size: 20px; color: #ffd36b; margin-bottom: 8px; }
+.podium { display: flex; align-items: flex-end; gap: 10px; height: 214px; margin-bottom: 12px; }
+.pd { flex: 1; text-align: center; color: #f3e6c8; }
+.pd .gem { width: 64px; height: 64px; margin: 0 auto 6px; display: grid; place-items: center; background: #2e2a3a; border: 3px solid #1b1726; }
+.pd .gem img { width: 46px; image-rendering: auto; }
+.pd .blk { background: linear-gradient(#8e889c, #6a6478); border: 3px solid #1b1726; display: grid; place-items: center; font-size: 22px; color: #1b1726; }
+.pd .nm { font-size: 16px; margin-bottom: 4px; } .pd .pct { font-size: 14px; color: #ffd36b; }
+.rows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 14px; }
+.row { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #f3e6c8; border-bottom: 2px solid #2e2a3a; padding: 3px 0; }
+.row img { width: 22px; image-rendering: auto; } .row span:nth-child(2) { flex: 1; } .row b { font-weight: normal; color: #d8d2e2; }
+.inlays { display: flex; gap: 10px; margin-top: 12px; }
+.inlay { width: 96px; padding: 6px 4px; text-align: center; background: #2e2a3a; border: 2px solid #1b1726; box-shadow: inset 0 0 0 2px #6a6478; color: #f3e6c8; font-size: 17px; }
+.inlay img { width: 26px; height: 26px; display: block; margin: 0 auto 2px; } .inlay small { display: block; font-size: 12px; color: #b4aec0; }
+.btns { position: absolute; left: 44px; right: 44px; bottom: 28px; display: flex; gap: 12px; justify-content: flex-end; }
+.btn { padding: 12px 26px; font-size: 20px; color: #f3e6c8; background: #3a3448; border: 3px solid #1b1726; box-shadow: inset 0 3px 0 #8e889c; }
+.btn.on { background: #c98a2a; color: #1b1726; box-shadow: inset 0 3px 0 #fff4b0; outline: 3px solid #ffd36b; }
+</style></head><body><div id="game"><div class="dim"></div><div class="slab">
+<div class="left carve"><div class="res">Vượt ải 1!</div><div class="sub">Kiếm sĩ · cấp 21 · 05:00</div><div class="best">Kỷ lục ải: 05:00 · cấp 19</div>
+<div class="hero"></div><div class="stats" id="stats"></div></div>
+<div class="right carve"><h3>Bục vinh danh</h3><div class="podium" id="pod"></div><div class="rows" id="rows"></div>
+<h3 style="margin-top:12px">Phần thưởng</h3><div class="inlays" id="inl"></div></div>
+<div class="btns"><span class="btn">Chơi lại (R)</span><span class="btn">Về sảnh</span><span class="btn on">Ải tiếp ▶</span></div>
+</div><div class="keys ol">← → chọn · Enter · R chơi lại · Tab bảng nhận vào / hồi máu</div></div>
+<script src="runend-data.js"></script><script>
+stats.innerHTML=[["assets/lobby/star.png",RUN.level,"Cấp"],["assets/lobby/stages.png",RUN.kills,"Quái hạ"],["assets/lobby/sword.png",RUN.total,"Tổng sát thương"],["assets/lobby/heart.png",RUN.taken,"Sát thương nhận"]].map(s=>`<div class="st"><img src="${s[0]}"><div>${s[1]}<small>${s[2]}</small></div></div>`).join("");
+const o=[1,0,2], hh=[66,92,46];
+pod.innerHTML=o.map((k,j)=>{const s=RUN.skills[k];return `<div class="pd"><div class="nm">${s[0]}</div><div class="gem"><img src="${ico(s[1])}"></div><div class="pct">${s[2]} · ${s[3]}%</div><div class="blk" style="height:${hh[j]}px">${k+1}</div></div>`}).join("");
+rows.innerHTML=RUN.skills.slice(3).map(s=>`<div class="row"><img src="${ico(s[1])}"><span>${s[0]}</span><b>${s[2]} · ${s[3]}%</b></div>`).join("");
+inl.innerHTML=RUN.rewards.map(r=>`<div class="inlay"><img src="${r.icon}">${r.n}<small>${r.t}</small></div>`).join("")+RUN.gear.map(g=>`<div class="inlay" style="box-shadow:inset 0 0 0 2px ${g.r}"><img src="${g.icon}"><span style="font-size:14px;line-height:1.1;display:block">${g.t}</span><small>Trang bị</small></div>`).join("");
+</script></body></html>

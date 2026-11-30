@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tổng kết · C Chiêu MVP</title>
+<link rel="stylesheet" href="runend-base.css"><style>
+#game .dim { background: radial-gradient(circle at 50% 38%, #12183acc, #05060ff2 70%); }
+.top { position: absolute; top: 30px; width: 100%; text-align: center; color: #fff; }
+.top .r { font-size: 40px; color: #ff9a3a; } .top .s { font-size: 17px; color: #b8c4e8; margin-top: 2px; }
+.chips { position: absolute; top: 118px; width: 100%; display: flex; justify-content: center; gap: 12px; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: #141a3a; border: 2px solid #2a3570; color: #fff; font-size: 20px; } .chip img { width: 24px; height: 24px; }
+.mvp { position: absolute; left: 90px; top: 182px; width: 330px; height: 330px; text-align: center; color: #fff; background: #141a3a; border: 3px solid #ff9a3a; box-shadow: 0 0 40px #ff9a3a44; padding-top: 18px; }
+.mvp .tag { font-size: 14px; color: #ff9a3a; letter-spacing: 2px; } .mvp img { width: 140px; margin: 12px 0; image-rendering: auto; filter: drop-shadow(0 0 10px #ff9a3a88); }
+.mvp .nm { font-size: 26px; } .mvp .n { font-size: 34px; color: #ff9a3a; } .mvp .d { font-size: 14px; color: #b8c4e8; margin-top: 4px; }
+.grid { position: absolute; left: 444px; top: 182px; width: 746px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card { background: #141a3a; border: 2px solid #2a3570; padding: 8px 10px; color: #fff; display: grid; grid-template-columns: 40px 1fr; gap: 2px 10px; align-items: center; }
+.card img { width: 38px; grid-row: span 2; image-rendering: auto; } .card b { font-weight: normal; font-size: 16px; } .card small { font-size: 13px; color: #b8c4e8; }
+.card .bar { grid-column: 1 / -1; height: 6px; background: #0a0e24; margin-top: 4px; } .card .bar i { display: block; height: 100%; background: #ff9a3a; }
+.loot { position: absolute; left: 444px; top: 382px; width: 746px; display: flex; gap: 10px; }
+.lc { flex: 1; text-align: center; padding: 8px 4px; background: #141a3a; border: 2px solid #2a3570; color: #fff; font-size: 18px; } .lc img { width: 26px; height: 26px; display: block; margin: 0 auto 2px; }
+.lc small { display: block; font-size: 12px; color: #b8c4e8; }
+.btns { position: absolute; bottom: 40px; width: 100%; display: flex; gap: 14px; justify-content: center; }
+.btn { width: 210px; padding: 12px; text-align: center; font-size: 20px; color: #fff; background: #141a3a; border: 2px solid #2a3570; }
+.btn.on { background: #ff9a3a; color: #140a02; border-color: #ffd8a8; }
+</style></head><body><div id="game"><div class="dim"></div>
+<div class="top ol"><div class="r">Vượt ải 1!</div><div class="s">Kiếm sĩ · 05:00 · Kỷ lục ải: 05:00 · cấp 19</div></div>
+<div class="chips" id="ch"></div>
+<div class="mvp" id="mvp"></div><div class="grid" id="gd"></div><div class="ol" style="position:absolute;left:444px;top:350px;font-size:16px;color:#ff9a3a;letter-spacing:2px">PHẦN THƯỞNG</div><div class="loot" id="lt"></div>
+<div class="btns"><span class="btn">Chơi lại (R)</span><span class="btn on">Ải tiếp ▶</span><span class="btn">Về sảnh</span></div>
+<div class="keys ol">← → chọn · Enter · R chơi lại · Tab xem sát thương nhận / hồi máu</div></div>
+<script src="runend-data.js"></script><script>
+ch.innerHTML=[["assets/lobby/star.png",RUN.level],["assets/lobby/stages.png",RUN.kills],["assets/lobby/sword.png",RUN.total],["assets/lobby/heart.png",RUN.taken]].map(c=>`<div class="chip"><img src="${c[0]}">${c[1]}</div>`).join("");
+const m=RUN.skills[0];
+mvp.innerHTML=`<div class="tag">CHIÊU XUẤT SẮC</div><img src="${ico(m[1])}"><div class="nm">${m[0]}</div><div class="n">${m[2]}</div><div class="d">${m[3]}% tổng sát thương · hạ ${m[5]}<br>trúng ${m[4]} · ${m[6]} DPS</div>`;
+gd.innerHTML=RUN.skills.slice(1).map(s=>`<div class="card"><img src="${ico(s[1])}"><b>${s[0]}</b><small>${s[2]} · ${s[3]}% · hạ ${s[5]}</small><div class="bar"><i style="width:${s[2]/m[2]*100}%"></i></div></div>`).join("");
+lt.innerHTML=RUN.rewards.map(r=>`<div class="lc"><img src="${r.icon}">${r.n}<small>${r.t}</small></div>`).join("")+RUN.gear.map(g=>`<div class="lc" style="border-color:${g.r}"><img src="${g.icon}"><span style="font-size:14px">${g.t}</span><small>Trang bị</small></div>`).join("");
+</script></body></html>

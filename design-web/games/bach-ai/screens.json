@@ -2,6 +2,32 @@
  "_doc": "Design Lab screens of Bách Ải. view: one way to see a screen (a direction or a state): page (+ query) in this folder, shot in shots/, chosen = the direction the user picked. spec: specs/<id>.md. game_shot: the screen as the game draws it now (production/ui).",
  "screens": [
   {
+   "id": "run-end",
+   "title": "Bảng tổng kết cuối trận (thiết kế lại)",
+   "spec": "specs/run-end.md",
+   "game_shot": "07-win.png",
+   "views": [
+    {
+     "label": "A · Bia đá",
+     "note": "tấm bia đá khắc; kết quả + nhân vật + 4 chỉ số bên trái, bục vinh danh 3 chiêu mạnh nhất, phần thưởng là ô khảm",
+     "page": "screen-runend-stone.html",
+     "shot": "screen-runend-stone.png"
+    },
+    {
+     "label": "B · Ba cột",
+     "note": "dải kết quả ngang; ba cột Tổng quan / Chiêu (thanh, có tab) / Phần thưởng; nền ngọc lục bảo",
+     "page": "screen-runend-columns.html",
+     "shot": "screen-runend-columns.png"
+    },
+    {
+     "label": "C · Chiêu MVP",
+     "note": "chiêu mạnh nhất phóng to, các chiêu khác thành thẻ, phần thưởng thành hàng thẻ; xanh đêm nhấn cam",
+     "page": "screen-runend-mvp.html",
+     "shot": "screen-runend-mvp.png"
+    }
+   ]
+  },
+  {
    "id": "deck-name",
    "title": "Bộ thẻ: đặt tên 3 bộ",
    "spec": "specs/deck-loadout.md",

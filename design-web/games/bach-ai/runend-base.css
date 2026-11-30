@@ -1,0 +1,8 @@
+@font-face { font-family: "Game"; src: url("../../fonts/DejaVuSans.ttf"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; font-family: "Game", sans-serif; }
+img { image-rendering: pixelated; }
+#game { position: relative; width: 1280px; height: 720px; overflow: hidden; background: url(assets/levelup/field-clean.png); }
+.dim { position: absolute; inset: 0; background: #07050cb8; }
+.ol { text-shadow: -2px 0 #000, 2px 0 #000, 0 -2px #000, 0 2px #000; }
+.keys { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 14px; color: #c8c0d8; }
