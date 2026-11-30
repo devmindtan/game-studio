@@ -1,4 +1,4 @@
-# Bảng tổng kết cuối trận (thiết kế lại)
+# Bảng tổng kết cuối trận
 
 Người dùng 2026-11-30: "Thiết kế lại bảng tổng kết cho nó tốt hơn". Màn trong game: `06-lose`, `07-win`
 (`src/run/run_panels.gd` show_end).
@@ -29,3 +29,10 @@ Người dùng 2026-11-30: "Thiết kế lại bảng tổng kết cho nó tốt
 - B · Ba cột kính sáng: dải kết quả ngang trên cùng, ba cột Tổng quan / Chiêu / Phần thưởng trên nền ngọc lục bảo.
 - C · Chiêu MVP: chiêu gây nhiều sát thương nhất phóng to giữa màn, các chiêu khác thành lưới thẻ, phần thưởng là
   hàng thẻ dưới; nền xanh đêm, nhấn cam.
+
+## Vòng 2: giữ bảng cũ (người dùng 2026-11-30)
+
+"Không vẫn là bảng thiết kế cũ nhưng bố cục này kia cần xem lại." Ba hướng A/B/C bỏ. Bản "sắp xếp lại"
+(`screen-runend-tidy.html`): cùng kính tối, viền vàng, chữ kem, ba nút; tiêu đề + dòng phụ (lớp, cấp, thời gian, kỷ lục);
+cột trái "Trận này" (6 số có icon) và "Nhận được" (ô icon cho vàng / đá / tinh hoa / mảnh thẻ, trang bị viền theo độ
+hiếm); cột phải bảng chiêu như cũ (tab, thanh, 5 cột số), chiêu đứng đầu tô vàng.

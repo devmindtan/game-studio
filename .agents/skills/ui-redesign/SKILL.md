@@ -21,6 +21,10 @@ Người dùng 2026-11-26: "bổ sung quy trình thiết kế giao diện trên 
 - Màn hình game, không phải trang web: 1280×720 cố định, bàn phím/gamepad là chính, chữ ≥ 18 px (xem
   `design-web/README.md`).
 
+- **Hỏi trước khi "cho tốt hơn"** (người dùng 2026-11-30, bảng tổng kết: "vẫn là bảng thiết kế cũ nhưng bố cục này kia
+  cần xem lại"): "thiết kế lại … cho nó tốt hơn" về một màn đang dùng có thể chỉ là sắp xếp lại trong phong cách cũ.
+  Hỏi một câu (giữ phong cách, sắp lại bố cục / hay hướng mới hoàn toàn) trước khi dựng 2–3 hướng.
+
 ## Các bước
 
 1. **Phạm vi**: liệt kê màn trong `games/<g>/production/ui/screens.json` sẽ đổi; chụp bản hiện tại

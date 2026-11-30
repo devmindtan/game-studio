@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tổng kết · bản cũ sắp xếp lại</title>
+<link rel="stylesheet" href="runend-base.css"><style>
+/* the game's own run-end panel (dark glass, gold edge, cream text), same parts, laid out again (user 2026-11-30:
+   "vẫn là bảng thiết kế cũ nhưng bố cục này kia cần xem lại") */
+.panel { position: absolute; left: 150px; top: 36px; width: 980px; height: 648px; background: #1b1726f2; border: 3px solid #c9a65a; padding: 20px 30px; color: #f2ecd8; }
+.title { text-align: center; font-size: 40px; color: #e0b860; } .sub { text-align: center; font-size: 16px; color: #b9b2a0; margin-top: 2px; }
+.body { display: grid; grid-template-columns: 300px 1fr; gap: 26px; margin-top: 18px; }
+h4 { font-size: 15px; color: #c9a65a; font-weight: normal; margin: 0 0 8px; letter-spacing: 1px; }
+.st { display: flex; align-items: center; gap: 10px; height: 34px; border-bottom: 1px solid #3a3446; font-size: 17px; }
+.st img { width: 22px; height: 22px; } .st span { flex: 1; color: #b9b2a0; } .st b { font-weight: normal; font-size: 19px; }
+.chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px; }
+.chip { display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: #241e30; border: 1px solid #4a4458; font-size: 16px; }
+.chip img { width: 22px; height: 22px; } .chip small { color: #b9b2a0; font-size: 13px; margin-left: auto; }
+.tabs { display: flex; gap: 8px; margin-bottom: 8px; } .tabs span { padding: 4px 16px; border: 2px solid #4a4458; font-size: 17px; color: #b9b2a0; }
+.tabs span.on { border-color: #c9a65a; color: #f2ecd8; background: #2a2438; }
+.th, .tr { display: grid; grid-template-columns: 26px 140px 1fr 78px 44px 46px 40px 42px; align-items: center; gap: 6px; }
+.th { font-size: 13px; color: #b9b2a0; height: 22px; } .tr { font-size: 15px; height: 34px; border-bottom: 1px solid #2e2840; }
+.tr img { width: 22px; image-rendering: auto; } .tr .bar { height: 8px; background: #2e2840; } .tr .bar i { display: block; height: 100%; background: #c9a65a; }
+.r { text-align: right; } .tr.top { color: #ffd36b; }
+.btns { position: absolute; left: 30px; right: 30px; bottom: 22px; display: flex; gap: 14px; }
+.btn { flex: 1; text-align: center; padding: 11px; font-size: 20px; border: 2px solid #c9a65a; background: #2a2438; }
+.btn.on { background: #3b3352; color: #ffd36b; border-color: #ffd36b; }
+</style></head><body><div id="game"><div class="dim"></div><div class="panel">
+<div class="title">Vượt ải 1!</div><div class="sub">Kiếm sĩ · cấp 21 · 05:00 · Kỷ lục ải: 05:00 · cấp 19</div>
+<div class="body"><div><h4>TRẬN NÀY</h4><div id="st"></div><h4 style="margin-top:14px">NHẬN ĐƯỢC</h4><div class="chips" id="rw"></div></div>
+<div><div class="tabs"><span class="on">Gây ra</span><span>Nhận vào</span><span>Hồi máu</span></div>
+<div class="th"><span></span><span>Chiêu</span><span></span><span class="r">Sát thương</span><span class="r">%</span><span class="r">Trúng</span><span class="r">Hạ</span><span class="r">DPS</span></div><div id="tb"></div></div></div>
+<div class="btns"><span class="btn">Chơi lại (R)</span><span class="btn on">Ải tiếp ▶</span><span class="btn">Về sảnh</span></div>
+</div><div class="keys ol">← → chọn · Enter · R chơi lại · Tab đổi bảng</div></div>
+<script src="runend-data.js"></script><script>
+st.innerHTML=[["assets/levelup/stopwatch.svg","Thời gian",RUN.time],["assets/lobby/star.png","Cấp",RUN.level],["assets/lobby/stages.png","Quái hạ",RUN.kills],
+ ["assets/lobby/sword.png","Tổng sát thương",RUN.total],["assets/lobby/heart.png","Sát thương nhận",RUN.taken],["assets/lobby/regen.png","Máu đã hồi",RUN.healed]]
+ .map(s=>`<div class="st"><img src="${s[0]}"><span>${s[1]}</span><b>${s[2]}</b></div>`).join("");
+rw.innerHTML=RUN.rewards.map(r=>`<div class="chip"><img src="${r.icon}">${r.n}<small>${r.t}</small></div>`).join("")
+ +RUN.gear.map(g=>`<div class="chip" style="grid-column:1/-1;border-color:${g.r}"><img src="${g.icon}">${g.t}<small>trang bị</small></div>`).join("");
+const mx=RUN.skills[0][2];
+tb.innerHTML=RUN.skills.map((s,k)=>`<div class="tr${k==0?' top':''}"><img src="${ico(s[1])}"><span>${s[0]}</span><div class="bar"><i style="width:${s[2]/mx*100}%"></i></div><span class="r">${s[2]}</span><span class="r">${s[3]}%</span><span class="r">${s[4]}</span><span class="r">${s[5]}</span><span class="r">${s[6]}</span></div>`).join("");
+</script></body></html>
