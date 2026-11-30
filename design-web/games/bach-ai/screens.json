@@ -11,7 +11,8 @@
      "label": "Bản cũ sắp xếp lại",
      "note": "cùng màu, khung, nút của bảng cũ; số của trận gom một cột trái, phần thưởng / trang bị thành ô icon, bảng chiêu rộng bên phải",
      "page": "screen-runend-tidy.html",
-     "shot": "screen-runend-tidy.png"
+     "shot": "screen-runend-tidy.png",
+     "chosen": true
     },
     {
      "label": "A · Bia đá",
