@@ -39,17 +39,48 @@ OUT = "#14111c"
 SPAN, (D, M, L), BEAK, GLOW = _V
 
 
+def _wing(c, x, y, tip_dx, tip_dy, spread, far):
+    """One wing from the shoulder (x, y) to its tip (x + tip_dx, y + tip_dy): a covert block, then four primaries
+    fanned out like fingers (spread px apart), lit on top; the far wing is a shade darker."""
+    top, mid, low = (M, D, D) if far else (L, M, D)
+    ex, ey = x + tip_dx, y + tip_dy
+    c.polygon([(x - 3, y), (x + 3, y - 1), (round(x + tip_dx * 0.6) + 2, round(y + tip_dy * 0.6)),
+               (round(x + tip_dx * 0.6) - 3, round(y + tip_dy * 0.6) + 2)], mid)
+    for k in range(4):                                   # primaries, longest at the front
+        off = (k - 1.5) * spread
+        fx, fy = round(ex - off * 0.35 - k * 1.5), round(ey + off)
+        bx, by = round(x + tip_dx * 0.55), round(y + tip_dy * 0.55)
+        c.line(bx - 1 - k, by + 1, fx, fy, low, 3)
+        c.line(bx - 1 - k, by, fx, fy, top if k < 2 else mid, 1)
+    c.line(x - 2, y - 1, round(x + tip_dx * 0.55), round(y + tip_dy * 0.55), top, 2)   # the leading edge, lit
+
+
 def bird(c, x, y, beat):
-    """The hawk side-on facing right, centre (x, y); beat 0..3 = wings up, mid, down, mid."""
-    lift = (-SPAN, -SPAN // 2, SPAN // 2, -SPAN // 2)[beat]
+    """The hawk side-on facing right, centre (x, y), redrawn 2026-11-30 (user: "chim ưng thiết kế kì vậy"): a full
+    body with a pale streaked belly, a fanned tail, a light head with an eye stripe and a hooked beak, and broad
+    wings with four finger primaries; beat 0..3 = wings up, level, down, level."""
+    w = SPAN * 2 + 6                                     # wing length grows by tier
+    pose = [(-6, -w), (-w // 2 - 4, -6), (-6, w // 2 + 2), (-w // 2 - 4, -6)][beat]
     if GLOW:
-        c.line(x - 14, y + 1, x - 7, y, GLOW, 1)
-    c.polygon([(x - 7, y - 1), (x + 5, y - 2), (x + 8, y + 1), (x + 2, y + 3), (x - 8, y + 2)], M)     # body
-    c.polygon([(x - 8, y), (x - 13, y - 2), (x - 13, y + 3)], D)                                       # tail
-    c.polygon([(x - 2, y - 1), (x - 6, y + lift), (x + 3, y + lift // 2), (x + 3, y - 1)], L)           # wing
-    c.ellipse(x + 3, y - 5, x + 8, y, M)                                                               # head
-    c.polygon([(x + 8, y - 3), (x + 11, y - 1), (x + 8, y)], BEAK)                                     # beak
-    c.pixel(x + 6, y - 3, OUT)
+        for k in range(1, 5):
+            c.pixel(x - 18 - k * 3, y + 1 + (k % 2), GLOW)
+    _wing(c, x + 1, y - 2, pose[0] + 4, pose[1] + (2 if beat != 2 else -2), 3, True)    # far wing, behind
+    c.polygon([(x - 17, y - 2), (x - 9, y - 1), (x - 9, y + 3), (x - 17, y + 5), (x - 19, y + 2)], D)   # tail fan
+    c.line(x - 18, y, x - 10, y + 1, M, 1)
+    c.line(x - 18, y + 3, x - 10, y + 2, M, 1)
+    c.ellipse(x - 13, y - 4, x + 8, y + 4, M)                                         # body, long and lean
+    c.ellipse(x - 8, y + 1, x + 6, y + 4, L)                                          # pale belly
+    for k in range(3):
+        c.pixel(x - 5 + k * 4, y + 2 + (k % 2), D)                                    # belly streaks
+    c.ellipse(x + 5, y - 8, x + 13, y, L)                                             # head, small
+    c.line(x + 7, y - 5, x + 12, y - 5, D, 1)                                         # eye stripe
+    c.pixel(x + 10, y - 6, OUT)
+    c.pixel(x + 10, y - 7, "#ffffff")
+    c.polygon([(x + 12, y - 6), (x + 17, y - 4), (x + 15, y - 1), (x + 12, y - 3)], BEAK)   # hooked beak
+    c.pixel(x + 15, y - 2, D)
+    c.line(x - 2, y + 5, x - 1, y + 8, BEAK, 1)                                       # tucked talons
+    c.line(x + 2, y + 5, x + 3, y + 8, BEAK, 1)
+    _wing(c, x - 1, y - 1, pose[0], pose[1], 4, False)                                # near wing, in front
 
 
 def fly():
