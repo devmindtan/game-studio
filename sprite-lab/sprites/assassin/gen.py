@@ -219,6 +219,7 @@ def write_layers(anim_list, names, folder):
         strip([fr[k] for fr in every]).save(folder / f"{k}_strip.png")
 
 
+HOOD_SHADOW = (0x24, 0x1a, 0x22)   # inside the empty hood
 PIECES = {"weapon": (28, 23, 42, 32), "head": (10, 9, 23, 21), "chest": (12, 21, 23, 28)}
 GLOVE_PAL = {"d": "#2c1a10", "m": "#4e3121", "l": "#784a32", "h": "#a06a48", "t": "#ada56b"}
 
@@ -246,6 +247,10 @@ def write_icons(folder):
                 for xx in range(im.width):
                     p = im.getpixel((xx, yy))
                     if p[3]:
+                        if slot == "head" and p[:3] in SKIN:   # the face under the hood: shadow, not the hero's
+                            p = (*HOOD_SHADOW, p[3])          # face (user 2026-11-30: "sao nguyên cái đầu luôn vậy")
+                            col.putpixel((xx, yy), p)
+                            continue
                         col.putpixel((xx, yy), fn(p))
             c = Image.new("RGBA", (24, 24))
             c.alpha_composite(col, ((24 - im.width) // 2, (24 - im.height) // 2))
