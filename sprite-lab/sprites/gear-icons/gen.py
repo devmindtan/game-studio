@@ -34,7 +34,7 @@ SIZE = 24
 OUTLINE = "#1b1726"
 RARITIES = ["common", "rare", "epic", "legendary"]
 SLOTS = ["head", "chest", "legs", "arms", "feet", "weapon"]
-CLASS_SLOTS = {"knight": ["head", "chest", "feet", "weapon", "shield"], "mage": ["head", "chest", "feet", "weapon", "tome"],
+CLASS_SLOTS = {"knight": ["head", "chest", "feet", "weapon", "shield"], "mage": ["head", "chest", "feet", "weapon"],
                "archer": ["quiver", "chest", "weapon", "feet", "arms"],
                "assassin": ["head", "chest", "weapon", "feet", "arms"]}   # user 2026-11-25: knight set
 
@@ -67,28 +67,6 @@ PAL = {
 
 # --- base silhouettes: 20 x 20, one per class and slot ---------------------------
 BASE = {
-    ("mage", "tome"): [   # Sách phép (upgrade plan A4, 2026-11-30): a closed spellbook, cover facing, pages on the right
-        "....................",
-        "....................",
-        "...dmmmmmmmmmmmd....",
-        "...dlhllllllllmdc...",
-        "...dlttttttttlmdcC..",
-        "...dlt......tlmdcC..",
-        "...dlt..gG..tlmdcC..",
-        "...dlt.gGGg.tlmdcC..",
-        "...dlt.gGGg.tlmdcC..",
-        "...dlt..gG..tlmdcC..",
-        "...dlt......tlmdcC..",
-        "...dlttttttttlmdcC..",
-        "...dllllllllllmdcC..",
-        "...dmmmmmmmmmmmdcC..",
-        "...dbbbbbbbbbbbdcC..",
-        "....dddddddddddcCC..",
-        ".....CCCCCCCCCCCC...",
-        "....................",
-        "....................",
-        "....................",
-    ],
     ("knight", "head"): [
         "....................",
         "....................",
@@ -357,10 +335,6 @@ BASE = {
 
 # --- overlays: rarity extras drawn over the base ({row: row string}) ----------------
 OVER = {
-    ("mage", "tome", "common"): {6: "...dlt.......tlmdcC.", 7: "...dlt.......tlmdcC.", 8: "...dlt.......tlmdcC.", 9: "...dlt.......tlmdcC."},
-    ("mage", "tome", "epic"): {1: "..n.............n...", 2: "..N.............N..."},
-    ("mage", "tome", "legendary"): {4: "w..................w", 5: "Ww................wW", 6: "WWw..............wWW",
-                                    1: ".........gG.........", 2: "........gGGg........"},
     ("knight", "head", "epic"): {1: ".n................n.", 2: ".Nn..............nN.", 3: "..Nn............nN..",
                                  4: "...N............N...", 9: ".........gG........."},
     ("knight", "head", "legendary"): {3: "w..................w", 4: "Ww................wW", 5: "WWw..............wWW",
@@ -425,7 +399,6 @@ ITEMS = {
     ("mage", "chest"): ["cloth_robe", "mage_robe", "void_robe", "star_robe"],
     ("mage", "feet"): ["cloth_shoes", "mage_shoes", "void_shoes", "star_shoes"],
     ("mage", "weapon"): ["wood_staff", "crystal_staff", "void_staff", "star_staff"],
-    ("mage", "tome"): ["worn_tome", "rune_tome", "void_tome", "star_tome"],
 }
 
 
