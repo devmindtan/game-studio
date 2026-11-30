@@ -2,6 +2,63 @@
  "_doc": "Design Lab screens of Bách Ải. view: one way to see a screen (a direction or a state): page (+ query) in this folder, shot in shots/, chosen = the direction the user picked. spec: specs/<id>.md. game_shot: the screen as the game draws it now (production/ui).",
  "screens": [
   {
+   "id": "deck-name",
+   "title": "Bộ thẻ: đặt tên 3 bộ",
+   "spec": "specs/deck-loadout.md",
+   "views": [
+    {
+     "label": "A · Nhãn có sẵn",
+     "note": "chọn tên + biểu tượng trong danh sách (Destiny 2); đọc nhanh, không cần gõ",
+     "page": "screen-deck-name-preset.html",
+     "shot": "screen-deck-name-preset.png"
+    },
+    {
+     "label": "B · Tự đặt tên",
+     "note": "gõ tên tối đa 16 chữ, có Chép sang bộ khác (Neverwinter)",
+     "page": "screen-deck-name-free.html",
+     "shot": "screen-deck-name-free.png"
+    }
+   ]
+  },
+  {
+   "id": "stage-deck",
+   "title": "Chi tiết ải: đổi bộ thẻ trước khi vào trận",
+   "spec": "specs/deck-loadout.md",
+   "views": [
+    {
+     "label": "A · Mũi tên ◂ ▸",
+     "note": "một dòng tên bộ + 8 icon chiêu, Tab đổi",
+     "page": "screen-stage-deck-arrows.html",
+     "shot": "screen-stage-deck-arrows.png"
+    },
+    {
+     "label": "B · Ba ô",
+     "note": "ba ô cạnh nhau với điểm hiếm, B sửa bộ",
+     "page": "screen-stage-deck-tabs.html",
+     "shot": "screen-stage-deck-tabs.png"
+    }
+   ]
+  },
+  {
+   "id": "run-shrine",
+   "title": "Sự kiện giữa trận: đài tế / thương nhân",
+   "spec": "specs/run-shrine.md",
+   "views": [
+    {
+     "label": "A · Đài tế trên bản đồ",
+     "note": "vật thể trên sân, đứng cạnh giữ E (Risk of Rain); trận không dừng",
+     "page": "screen-shrine-field.html",
+     "shot": "screen-shrine-field.png"
+    },
+    {
+     "label": "B · Thương nhân (bảng)",
+     "note": "bảng như lên cấp: đổi / khoá / mua thẻ bằng vàng trong trận + huyết tế",
+     "page": "screen-shrine-merchant.html",
+     "shot": "screen-shrine-merchant.png"
+    }
+   ]
+  },
+  {
    "id": "skill-vector",
    "title": "Icon chiêu: pixel → vector",
    "spec": "specs/skill-vector.md",

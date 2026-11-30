@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Sự kiện · B Thương nhân</title><style>
+@font-face { font-family: "Game"; src: url("../../fonts/DejaVuSans.ttf"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; font-family: "Game", sans-serif; color: #f2ecd8; }
+img { image-rendering: pixelated; }
+#game { position: relative; width: 1280px; height: 720px; background: url(assets/levelup/field-clean.png); overflow: hidden; }
+.ol { text-shadow: -2px 0 #000, 2px 0 #000, 0 -2px #000, 0 2px #000; }
+.panel { position: absolute; background: #221c2ef2; border: 3px solid #c9a65a; box-shadow: 0 8px 0 #0008; padding: 18px 22px; }
+.card { background: #2a2438; border: 2px solid #4a4458; padding: 10px 12px; }
+.card.on { border-color: #ffd36b; background: #3b3352; }
+.btn { display: inline-block; border: 2px solid #c9a65a; padding: 6px 14px; font-size: 17px; background: #2a2438; }
+.btn.on { background: #c9a65a; color: #1b1726; }
+.muted { color: #b9b2a0; } .gold { color: #ffd36b; } .red { color: #ff7a6a; }
+</style></head><body><div id="game"><div style="position:absolute;inset:0;background:#0b081099"></div>
+<div class="panel" style="left:200px;top:110px;width:880px;height:470px">
+ <div style="display:flex;align-items:center;gap:16px">
+  <div style="width:72px;height:72px;border:3px solid #c9a65a;background:#3b3352 url(assets/lobby/coin.png) center/40px no-repeat"></div>
+  <div><div style="font-size:28px" class="gold">Thương nhân lang thang</div><div class="muted" style="font-size:16px">Ghé 1 lần mỗi trận · trả bằng vàng nhặt trong trận · <span class="gold">◎ 86 vàng</span></div></div></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px">
+  <div class="card on"><div style="font-size:19px">Đổi thẻ lần sau</div><div class="muted" style="font-size:15px;margin:6px 0 10px">Lần lên cấp tới được đổi cả 3 thẻ thêm 2 lượt.</div><div class="gold" style="font-size:18px">◎ 30</div></div>
+  <div class="card"><div style="font-size:19px">Khoá một thẻ</div><div class="muted" style="font-size:15px;margin:6px 0 10px">Giữ 1 thẻ đang được đề nghị sang lần lên cấp sau.</div><div class="gold" style="font-size:18px">◎ 40</div></div>
+  <div class="card"><div style="font-size:19px">Thẻ bí ẩn</div><div class="muted" style="font-size:15px;margin:6px 0 10px">Nhận ngay 1 thẻ Hiếm trở lên của lớp.</div><div class="gold" style="font-size:18px">◎ 80</div></div></div>
+ <div class="card" style="margin-top:14px;border-color:#7a2a3a"><span class="red" style="font-size:19px">Huyết tế</span> <span class="muted" style="font-size:15px">· không cần vàng: hiến 20% máu hiện tại, nâng 1 thẻ đang có lên Sử thi</span></div>
+ <div style="position:absolute;bottom:18px;right:22px;display:flex;gap:10px"><span class="btn on">Mua (Enter)</span><span class="btn">Rời đi (Esc)</span></div>
+ <div class="muted" style="position:absolute;bottom:22px;left:22px;font-size:15px">← → chọn · trận dừng khi bảng mở</div></div></div></body></html>
