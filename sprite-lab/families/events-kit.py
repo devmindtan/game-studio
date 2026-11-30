@@ -6,8 +6,8 @@ sự kiện ngẫu nhiên xuất hiện trên bản đồ … Tế đàn thì c�
 event-altar     Tế đàn: a three-step stone dais, two rune pillars, a stone bowl and a floating blood crystal that bobs
                 and pulses, embers rising ("idle", 8 frames, loops); "spent": the crystal gone dark, runes out.
 event-cart      Xe hàng rong: a covered trader's cart (striped awning, crates, a coin sack, a hanging lantern that
-                flickers, a pennant in the wind) ("idle", 6 frames, loops). An object, not a person (characters are
-                the user's own designs).
+                flickers, a pennant in the wind) and its trader beside it, waving ("idle", 6 frames, loops). The
+                trader is an NPC drawn by the agent on the user's go-ahead (2026-11-30); replace with the user's art.
 Chạy: gamekit art run <tên>
 """
 TIER_FILE = globals().get("TIER_FILE", __file__)
@@ -129,9 +129,54 @@ def altar(f, spent=False):
     return u, (float(C), float(G))
 
 
+SKIN = ("#b17d5f", "#d19b69", "#f1bf92")
+COAT = ("#3a2414", "#5a3a22", "#8a5a32")
+HAT = ("#4a2a14", "#6b4a2b", "#8a6a3a")
+
+
+def merchant(c, x, g, f):
+    """The trader by the cart (user 2026-11-30: "tất nhiên là có người bán"): a chibi, big head under a wide hat,
+    grey beard, brown coat, a pack on the back; waves (frames 0-3), then rests. x = feet centre, g = ground."""
+    bob = 1 if f % 2 else 0
+    # pack behind
+    c.rect(x + 6, g - 30 + bob, x + 16, g - 16 + bob, COAT[0])
+    c.rect(x + 7, g - 29 + bob, x + 15, g - 18 + bob, CLOTH[3])
+    c.rect(x + 7, g - 25 + bob, x + 15, g - 24 + bob, COAT[1])
+    # legs and boots
+    c.rect(x - 6, g - 8, x - 2, g, COAT[0]); c.rect(x + 2, g - 8, x + 6, g, COAT[0])
+    c.rect(x - 7, g - 2, x - 1, g, "#2a1a10"); c.rect(x + 1, g - 2, x + 7, g, "#2a1a10")
+    # coat body with a belt and a coin pouch
+    c.rect(x - 9, g - 24 + bob, x + 9, g - 7, COAT[1])
+    c.rect(x - 9, g - 24 + bob, x - 7, g - 7, COAT[2])
+    c.rect(x + 7, g - 24 + bob, x + 9, g - 7, COAT[0])
+    c.rect(x - 9, g - 15, x + 9, g - 13, "#2a1a10")
+    c.ellipse(x + 2, g - 14, x + 7, g - 9, GOLD[1]); c.pixel(x + 4, g - 12, GOLD[3])
+    # arms: the far one down, the near one waving
+    c.rect(x + 8, g - 22 + bob, x + 11, g - 13 + bob, COAT[1])
+    wave = (-40, -46, -40, -34, -24, -24)[f % 6]   # the hand up by the hat, waving, then lowered
+    c.line(x - 9, g - 22 + bob, x - 16, g + wave + 4, COAT[1], 3)
+    c.rect(x - 19, g + wave - 2, x - 14, g + wave + 3, SKIN[2])
+    # head: face, beard, eyes, nose
+    hy = g - 38 + bob
+    c.ellipse(x - 10, hy - 8, x + 10, hy + 10, SKIN[2])
+    c.ellipse(x + 2, hy - 6, x + 10, hy + 8, SKIN[1])
+    c.ellipse(x - 9, hy + 2, x + 9, hy + 14, "#c8c2d0")
+    c.ellipse(x - 6, hy + 5, x + 6, hy + 14, "#e8e2f0")
+    c.rect(x - 5, hy, x - 3, hy + 2, "#14111c"); c.rect(x + 3, hy, x + 5, hy + 2, "#14111c")
+    c.rect(x - 1, hy + 2, x + 1, hy + 4, SKIN[0])
+    # wide hat with a band and a feather
+    c.ellipse(x - 17, hy - 11, x + 17, hy - 3, HAT[1])
+    c.ellipse(x - 17, hy - 11, x + 17, hy - 8, HAT[2])
+    c.rect(x - 9, hy - 20, x + 9, hy - 7, HAT[1])
+    c.rect(x - 9, hy - 20, x - 7, hy - 7, HAT[2])
+    c.rect(x - 9, hy - 10, x + 9, hy - 8, CLOTH[1])
+    c.line(x + 7, hy - 12, x + 14, hy - 24, GOLD[2], 1)
+    c.pixel(x + 14, hy - 25, GOLD[3])
+
+
 def cart(f):
-    W, H = 132, 112
-    C, G = W // 2, H - 10
+    W, H = 168, 126
+    C, G = 66, H - 10
     c = Canvas(W, H)
     u = Canvas(W, H)
     u.ellipse(C - 56, G - 6, C + 56, G + 8, "#00000055")
@@ -181,9 +226,11 @@ def cart(f):
     u.ellipse(lx - 12 - flick, ly - 10 - flick, lx + 12 + flick, ly + 14 + flick, "#ffd36b38")
     c.rect(lx - 4, ly - 4, lx + 4, ly + 8, GOLD[0])
     c.rect(lx - 3, ly - 2, lx + 3, ly + 6, GOLD[3] if flick != 1 else GOLD[2])
+    merchant(c, C + 74, G, f)
+    u.ellipse(C + 56, G - 4, C + 92, G + 5, "#00000055")
     c.outline(OUT)
     u.img.alpha_composite(c.img)
-    return u, (float(C), float(G))
+    return u, (float(C + 14), float(G))
 
 
 if NAME == "event-altar":
