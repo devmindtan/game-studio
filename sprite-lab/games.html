@@ -589,6 +589,31 @@ function items(m){
   sec('Trang bị ('+game.items.equipment.length+' món: thắng ải và rương rơi ra, mặc ở sảnh)',game.items.equipment,'Game chưa có trang bị.');
 }
 
+/* ---------- real in-game clips (games/<g>/production/clips, tools/skill_clips.py; user 2026-11-30) ---------- */
+const CAST_HOW={nearest:'Đánh thẳng vào quái gần nhất (nhiều đòn thì mỗi đòn một quái gần kế tiếp).',
+  crowd:'Rơi vào chỗ quái đông nhất; đòn sau chọn đám đông khác.',
+  random:'Giáng xuống quái ngẫu nhiên trong tầm (kiểu riêng của Pháp sư).',
+  self:'Bung quanh người nhân vật.',orbit:'Xoay quanh người vài giây, cắt quái chạm vào (kiểu riêng của Sát thủ).',
+  trap:'Đặt bẫy nằm chờ giữa bạn và quái (kiểu riêng của Cung thủ).',pet:'Thú đồng hành lao vào quái nhiều máu nhất (kiểu riêng của Cung thủ).',
+  mark:'Đánh dấu quái nhiều máu nhất; mọi đòn lên nó mạnh hơn.',projectile:'Bắn đạn về phía quái gần nhất; nhiều đạn thì xoè quạt.',
+  wave:'Sóng bay thẳng về phía quái gần nhất, xuyên qua cả hàng.',active:'Bạn tự bấm (Space).'};
+const SPECIAL_HOW={stun_nova:'Theo nhịp: làm choáng mọi quái trong vòng quanh người.',reaction_boost:'Luôn bật: sát thương phản ứng trạng thái (Tan chảy, Dẫn điện…) tăng.',
+  volley:'Theo nhịp: mũi tên rơi xuống từng quái ngẫu nhiên trong tầm.',snipe:'Theo nhịp: bắn những quái XA nhất trong tầm.',
+  still_buff:'Đứng yên đủ lâu thì bật giáp; có thời gian nghỉ.',kill_proc:'Đếm số quái hạ; đủ thì kích hoạt.',
+  dash_proc:'Mỗi lần lướt (Space) thì kích hoạt.',burn_aura:'Luôn bật: quái đứng gần bị dính trạng thái liên tục.',
+  crit_burst:'Đòn chí mạng nổ thêm một vòng quanh mục tiêu; có thời gian nghỉ.',assassinate:'Theo nhịp: chém quái NHIỀU MÁU nhất gần đó.',
+  passive:'Chỉ số cộng thẳng, không có hiệu ứng riêng.'};
+function castHow(s){ const p=s.params||{}, h=p.seek?'Mỗi thanh tự bay vào một quái khác nhau (không xoè quạt).':CAST_HOW[p.cast];
+  return h?'Cách ra chiêu: '+h:''; }
+function clipBox(url,how,note){
+  const b=el('div',{class:'card',style:'margin:8px 0;padding:8px;background:#141020'},
+    el('div',{class:'small'},el('b',{},'Trong game thật'),' · clip quay từ Godot (quái tăng máu, đứng yên để dễ xem)'));
+  if(how) b.appendChild(el('div',{class:'small',style:'margin:4px 0;color:#ffd36b'},how));
+  if(url){ const im=el('img',{src:url,loading:'lazy',alt:'Clip trong game',style:'width:100%;max-width:560px;image-rendering:pixelated;border-radius:4px;display:block;cursor:zoom-in'});
+    im.onclick=()=>openLightbox(url,note||''); b.appendChild(im); }
+  return b;
+}
+
 /* ---------- item skills: legendary "special" effects + buff auras (user 2026-11-18) ------- */
 const ITEM_ICON={shield:'item_shield',low_hp_buff:'item_low_hp',hit_buff:'item_hit_buff',
   kill_proc:'item_kill_proc',retaliate:'item_retaliate',pulse:'item_pulse',chain_shock:'item_chain_shock',
@@ -690,6 +715,7 @@ function itemEffects(m){
       el('div',{},el('b',{},title),el('div',{class:'muted small'},cadence),
         buff?'':el('div',{class:'small'},rarityBadge(it.rarity),' · mốc cấp '+(it.milestone||'?')+' · '+((game.heroes.find(h=>h.id===it.class)||{}).name||it.class)),
         buff?'':el('div',{class:'muted small'},it.desc))));
+    if(!buff&&(it.clip||SPECIAL_HOW[kind])) card.appendChild(clipBox(it.clip,SPECIAL_HOW[kind]?'Cách hoạt động: '+SPECIAL_HOW[kind]:'',title));
     card.appendChild(el('div',{class:'stage',style:'margin-top:8px;padding:0'},cv));
     card.appendChild(el('div',{class:'small muted',style:'margin-top:6px'},(sp&&sp.desc)||it.desc||''));
     grid.appendChild(card);
@@ -830,6 +856,15 @@ function skills(m){
   m.appendChild(charSec);
   classBar(charSec,()=>{painters=[];history.replaceState(null,'','#'+game.slug+'/skills');render();});
   const mine=game.skills.filter(s=>s.class===classOf());
+  // what changed and how it plays, as real clips (user 2026-11-30: "để tôi biết mấy chiêu đó hoạt động thế nào")
+  const clipped=[...mine.filter(x=>x.clip).map(x=>({name:x.name,clip:x.clip,how:castHow(x),desc:x.desc,tag:'Chiêu'})),
+    ...(game.specials||[]).filter(x=>x.class===classOf()&&x.clip).map(x=>({name:x.name,clip:x.clip,how:SPECIAL_HOW[x.special.kind]||'',desc:x.desc,tag:'Thẻ đặc biệt'}))];
+  if(clipped.length){ const sec=el('details',{class:'card',open:'',style:'margin:0 0 14px'});
+    sec.appendChild(el('summary',{},el('b',{},'Vừa đổi: mỗi lớp một kiểu riêng ('+clipped.length+' clip quay trong game)')));
+    const g=el('div',{class:'grid g2',style:'margin-top:8px'});
+    clipped.forEach(c=>{ const b=clipBox(c.clip,c.how,c.name); b.insertBefore(el('div',{},el('b',{},c.name),el('span',{class:'muted small'},' · '+c.tag)),b.firstChild);
+      b.appendChild(el('div',{class:'small muted',style:'margin-top:4px'},c.desc)); g.appendChild(b); });
+    sec.appendChild(g); charSec.appendChild(sec); }
   const split=el('div',{class:'split'}); const list=el('div',{}); const pane=el('div',{});
   split.appendChild(list); split.appendChild(pane); charSec.appendChild(split);
   if(mine.some(x=>x.id===hb[2])) curSkillId=hb[2];
@@ -866,6 +901,8 @@ function skillPane(pane,s){
   const card=el('div',{class:'card'});
   card.appendChild(el('div',{class:'iconRow'},iconCanvas(s.icon||s.id,3),el('h3',{style:'margin:0'},s.name)));
   card.appendChild(el('p',{class:'muted',style:'margin:6px 0'},s.desc));
+  if(s.clip) card.appendChild(clipBox(s.clip,castHow(s),s.name));
+  else if(castHow(s)) card.appendChild(el('div',{class:'small',style:'margin:0 0 6px;color:#ffd36b'},castHow(s)));
   const SCALE_VI={damage:'sát thương',max_hp:'máu tối đa',armor:'giáp',move_speed:'tốc độ chạy',magnet:'tầm hút',regen:'hồi máu'};
   const sc=(s.params&&s.params.scale)||{damage:(s.params&&s.params.damage_mul)||1};
   card.appendChild(el('div',{class:'small',style:'margin:0 0 6px'},el('b',{},'Scale theo: '),
