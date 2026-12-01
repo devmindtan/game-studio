@@ -8,6 +8,9 @@ shield-slam  Khiên chấn (Kiếm sĩ): a shield drops onto the ground at the h
              telegraphs), procedural shock ring (inner/outer band); avoid the old looping spin.
 arcane-drop  Cầu phép rơi (Pháp sư): a violet warning ring on the ground, an arcane orb falls with a trail, then a
              violet splash (hit frames 7-9, telegraphed). Ref: survivors-like bombardment weapons (marker, then the strike).
+combo-slash  Liên trảm (Kiếm sĩ, replaces Kiếm bay 2026-12-01: "Kiếm sĩ không thể có kĩ năng kiếm bay"): three quick
+             cuts in a Z on the monster (top, diagonal, bottom), each a hit (rehit), then steel sparks. Ref: melee
+             combo strings (3-hit sword chains in action roguelites): readable wind-up, short arcs, last cut heaviest.
 crow-dive    Quạ bóng (Sát thủ): the shadow crow dives in from the upper left, three claw rakes, feathers scatter
              (hit frames 5-7). Ref: companion birds that fly to the target, not appear on it.
 Chạy: gamekit art run <tên>
@@ -186,7 +189,66 @@ def crow_dive():
         (float(C), float(C))
 
 
-MAKERS = {"shield-slam": shield_slam, "arcane-drop": arcane_drop, "crow-dive": crow_dive}
+def _cut(c, x0, y0, x1, y1, n, w, bulge=14):
+    """A crescent sword cut swept n (0..1) of the way from (x0, y0) to (x1, y1): bowed by bulge px, thick in the
+    middle and thin at both tips; dark rim, steel body, white edge on the outer side."""
+    dx, dy = x1 - x0, y1 - y0
+    L = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / L, dx / L                      # the side the arc bows to
+    steps = 48
+    pts = []
+    for i in range(int(steps * n) + 1):
+        t = i / steps
+        bow = math.sin(t * math.pi)
+        pts.append((x0 + dx * t + nx * bulge * bow, y0 + dy * t + ny * bulge * bow,
+                    max(0.8, w * 0.5 * bow * (0.5 + 0.5 * t))))   # widest past the middle: the cut accelerates
+    for layer, col, grow, off in ((0, STEEL[0], 1.5, -1.0), (1, STEEL[1], 0.0, 0.0), (2, STEEL[2], -0.6, 0.8)):
+        for x, y, r in pts:
+            rr = r + grow
+            if rr >= 0.5:
+                cx, cy = x + nx * off * r * 0.6, y + ny * off * r * 0.6
+                c.ellipse(int(cx - rr), int(cy - rr), int(cx + rr), int(cy + rr), col)
+
+
+def combo_slash():
+    W = H = 112
+    C = W // 2
+    cuts = (((C - 34, C - 20), (C + 34, C - 24), 4),    # 1: top, left to right
+            ((C + 30, C - 18), (C - 30, C + 18), 5),    # 2: the diagonal back
+            ((C - 36, C + 22), (C + 36, C + 18), 7))    # 3: bottom, the heaviest
+    out, masks = [], []
+    for f in range(13):
+        c = Canvas(W, H)
+        for k, (a, b, w) in enumerate(cuts):            # cut k swings on frames 2k..2k+1, lingers one frame thinner
+            g = f - 1 - 2 * k                           # frame 0 is the lead-in glint
+            if 0 <= g <= 2:
+                _cut(c, a[0], a[1], b[0], b[1], min(1.0, (g + 1) / 2.0), w if g < 2 else max(2, w - 3))
+        if f == 0:                                      # lead-in: the blade glints where the combo starts
+            x, y = C - 34, C - 20
+            c.polygon([(x - 6, y), (x, y - 2), (x + 6, y), (x, y + 2)], STEEL[2])
+            c.polygon([(x, y - 6), (x + 2, y), (x, y + 6), (x - 2, y)], STEEL[2])
+        if 6 <= f <= 7:                                 # the finishing flash where the last cut lands
+            L = 14 if f == 6 else 9                     # a four-point glint, not a blob
+            x, y = C + 30, C + 18
+            c.polygon([(x - L, y), (x, y - 3), (x + L, y), (x, y + 3)], STEEL[2])
+            c.polygon([(x, y - L), (x + 3, y), (x, y + L), (x - 3, y)], STEEL[2])
+        if f >= 7:                                      # steel sparks fly off
+            g = (f - 7) / 5.0
+            for k in range(8):
+                a = k * math.tau / 8 + 0.4
+                d = 10 + 34 * g
+                if f < 12 or k % 2:
+                    c.line(int(C + math.cos(a) * d), int(C + math.sin(a) * d), int(C + math.cos(a) * (d + 4)),
+                           int(C + math.sin(a) * (d + 4)), GOLD[1] if k % 2 else STEEL[2], 1)
+        c.outline(OUT)
+        out.append(c)
+        masks.append(mask_disk(W, H, C, C, 36 if 1 <= f <= 6 else 0))
+    return [("burst", FxFrames(out, masks), 14.0, False,
+             {"hitbox": {"shape": "circle", "center": [float(C), float(C)], "radius": 36.0, "active": [1, 6]}})], \
+        (float(C), float(C))
+
+
+MAKERS = {"shield-slam": shield_slam, "arcane-drop": arcane_drop, "crow-dive": crow_dive, "combo-slash": combo_slash}
 BASE, TIER = tierkit2.split(NAME)   # <name>, <name>-ii .. -v: the I..V looks (tierkit2)
 ANIM, ANCHOR = MAKERS[BASE]()
 ANIM = tierkit2.tierize(ANIM, TIER)
