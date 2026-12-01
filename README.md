@@ -17,7 +17,15 @@ Cursor, Aider…
 | `tools/gpuhost/` | Kết nối máy GPU `desktop-kndgm60` qua SSH tunnel để chạy ComfyUI/art nặng. Xem [README](tools/gpuhost/README.md) |
 | `tools/lpc-generator/` | Bộ tạo nhân vật LPC (web app) |
 
-Game hiện có: **dom-dom-dem-mua** (Đom Đóm Đêm Mưa).
+## Các game
+
+| Game | Phiên bản | Trạng thái | Chi tiết |
+|---|---|---|---|
+| **Bách Ải** (`bach-ai`) | 0.7.1 | bản demo đầu tiên, tag `v0.7.1-demo`; Android, Web, Linux, Windows | [README](games/bach-ai/README.md) · [ghi chú phát hành](games/bach-ai/docs/releases/v0.7.1-demo.md) |
+| Thất Tinh Ấn (`that-tinh-an`) | 0.1.0 | prototype, có build Android | [README](games/that-tinh-an/README.md) |
+| Đom Đóm Đêm Mưa (`dom-dom-dem-mua`) | 0.1.0 | prototype đầu tiên của workspace | [README](games/dom-dom-dem-mua/README.md) |
+
+`gamekit list` luôn cho danh sách và phiên bản mới nhất.
 
 ## Bắt đầu nhanh
 
@@ -28,9 +36,11 @@ gamekit list                            # danh sách game
 gamekit new space-miner "Space Miner"   # tạo game mới
 cd games/space-miner                    # mở agent ở đây (claude / opencode / codex …) rồi /prototype hoặc /start
 
-gamekit run dom-dom-dem-mua             # chơi
-gamekit test dom-dom-dem-mua            # chạy test
-gamekit export dom-dom-dem-mua          # build Linux + Windows + Web → games/<g>/builds/dist/
+gamekit run bach-ai                     # chơi
+gamekit test bach-ai                    # chạy test
+gamekit export bach-ai                  # build Linux + Windows + Web → games/<g>/builds/dist/
+
+sprite-lab/serve-viewer.sh              # dashboard http://localhost:8765/sprite-lab/games.html (mọi game: kỹ năng, quái, clip trong game)
 
 design-web/setup.sh                     # lần đầu: font + tool tham khảo cho Design Lab
 design-web/serve.sh                     # http://localhost:8770/design-web/ (mọi game, mọi màn, mọi hướng)
@@ -51,6 +61,18 @@ Ví dụ:
 - "Game khó quá": chỉnh `assets/data/*.json`, rồi test và chụp màn hình.
 - "Thiết kế lại menu/màn hình": dựng bản thử ở `design-web/` trước, chốt bằng ảnh 1280×720, rồi mới port sang Godot.
 - "Xuất bản web để đưa lên itch.io": `gamekit export <g> Web` rồi `gamekit smoke-web`.
+- "Xuất APK để chơi trên điện thoại": theo mục "Build cho Android" trong README của game; luôn chạy thử trên
+  emulator (`-gpu host`) và chụp màn hình trước khi giao.
+
+## Phát hành một bản
+
+1. Tăng `config/version` trong `project.godot` (với Android, cả `version/name` và `version/code` trong `export_presets.cfg`).
+2. `gamekit ui-shots <g>` → `gamekit export <g>` (tự chạy test, chặn khi test fail) → `gamekit smoke-web <g>`.
+3. APK: `godot --export-debug "Android"` (bản chơi thử) rồi cài lên emulator để xem.
+4. Viết `games/<g>/docs/releases/v<phiên bản>.md`, cập nhật README của game, commit, gắn tag
+   `v<phiên bản>` và push.
+5. Trên GitHub: tạo Release từ tag, đính kèm các file trong `games/<g>/builds/dist/` (thư mục `builds/` không
+   nằm trong git).
 
 Muốn làm việc sâu với một game (thiết kế, sprint, review), nên mở agent **ngay trong** `games/<slug>/`.
 Với Claude Code, hook và quy tắc của framework chỉ có hiệu lực khi mở ở đó.
