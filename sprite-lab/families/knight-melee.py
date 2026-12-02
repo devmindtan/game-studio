@@ -4,8 +4,8 @@ the knight is melee; Thương đâm and Liên trảm replaced, Tiếng hét a co
 fly_315, picked by run.gd _fly_anim), drawn per direction (no rotsprite smear) with an "arc" hitbox from the
 anchor = the hero. Tiers I-V by tierkit2 (<name>, <name>-ii .. -v).
 
-sweep-slash  Chém quét (Thường): a low half-moon sweep of steel in front, swept left to right over 4 frames,
-             then dust. Ref: Vampire Survivors Whip / Halls of Torment sweeping weapons: wide, low damage, readable.
+sweep-slash  Chém quét (Thường): a fat tapered crescent swept across the front over 4 frames (redrawn 2026-12-02),
+             then it thins, glints flung off. Ref: Vampire Survivors Whip / Halls of Torment sweeping weapons: wide, low damage, readable.
 great-sword  Trọng kiếm (Sử thi): a heavy overhead cleave, a long narrow blade path ahead with a ground crack and
              white flash at the end. Ref: greatsword "slam line" attacks (long telegraph-free line, high damage).
 roar-cone    Tiếng hét (Hiếm): a cone of sound: three widening arcs rolling out with a swirl inside (a sonic
@@ -60,7 +60,23 @@ def _hb(C, deg, r, half, a0, a1):
                        "dir_deg": float(deg), "half_angle_deg": float(half), "active": [a0, a1]}}
 
 
+def _taper(c, cx, cy, a0, a1, r, wmax, col, head=0.5):
+    """A crescent along the arc a0..a1 at radius r: thickness 0 at both tips, wmax at fraction `head` of the way
+    (a slash trail is fattest just behind its leading edge)."""
+    steps = max(8, int(abs(a1 - a0) * r / 3))
+    outer, inner = [], []
+    for i in range(steps + 1):
+        u = i / steps
+        a = a0 + (a1 - a0) * u
+        w = wmax * (math.sin(math.pi * min(1.0, u / (2 * head))) if u < head else math.sin(math.pi * (0.5 + 0.5 * (u - head) / max(0.01, 1 - head))))
+        outer.append(_pt(cx, cy, a, r))
+        inner.append(_pt(cx, cy, a, r - max(0.0, w)))
+    c.polygon([(int(round(x)), int(round(y))) for x, y in outer + inner[::-1]], col)
+
+
 def sweep(deg):
+    """Chém quét (redrawn 2026-12-02, user: "hơi xấu"): a fat crescent slash swept across the front, tapered at
+    both tips, white leading edge over steel, wind streaks trailing it, then a fading crescent and glints."""
     R, S = 72, 160
     C = S // 2
     d = math.radians(deg)
@@ -68,20 +84,29 @@ def sweep(deg):
     out = []
     for f in range(10):
         c = Canvas(S, S)
-        if f <= 4:                                       # the blade sweeps from one side to the other
+        if f <= 4:                                       # the swing: the crescent grows behind the blade tip
             head = -half + 2 * half * min(1.0, (f + 1) / 4.0)
-            tail = max(-half, head - math.radians(110))
-            _band(c, C, C, d + tail, d + head, R - 18, R - 12, STEEL[0])
-            _band(c, C, C, d + tail, d + head, R - 12, R - 3, STEEL[1])
-            _band(c, C, C, d + head - math.radians(40), d + head, R - 8, R - 1, STEEL[2])
-        elif f <= 6:                                     # the trail thins
-            w = 9 - (f - 5) * 4
-            _band(c, C, C, d - half, d + half, R - w, R - 2, STEEL[1])
-        for k in range(7):                               # dust kicked up along the edge
-            if 3 <= f <= 9 and (k + f) % 2:
-                a = d - half + 2 * half * k / 6
-                x, y = _pt(C, C, a, R + (f - 3) * 2)
-                c.pixel(int(x), int(y) - (f - 3), DUST[k % 2])
+            tail = max(-half, head - math.radians(150))
+            a0, a1 = d + tail, d + head
+            _taper(c, C, C, a0, a1, R + 2, 24, STEEL[0], head=0.75)
+            _taper(c, C, C, a0, a1, R, 19, STEEL[1], head=0.78)
+            _taper(c, C, C, a0 + (a1 - a0) * 0.35, a1, R - 1, 9, STEEL[2], head=0.85)
+            for k in range(4):                           # wind streaks inside the arc, behind the blade
+                a = a1 - math.radians(22 + k * 24)
+                if a > a0:
+                    x0, y0 = _pt(C, C, a, R - 26 - k * 3)
+                    x1, y1 = _pt(C, C, a - math.radians(14), R - 26 - k * 3)
+                    c.line(int(x0), int(y0), int(x1), int(y1), STEEL[1], 1)
+        elif f <= 7:                                     # the crescent thins and fades
+            w = 16 - (f - 5) * 5
+            _taper(c, C, C, d - half, d + half, R, w + 3, STEEL[0], head=0.6)
+            _taper(c, C, C, d - half, d + half, R - 1, w, STEEL[1] if f < 7 else STEEL[0], head=0.6)
+        for k in range(5):                               # glints flung off the edge
+            if 4 <= f <= 9 and (k + f) % 2 == 0:
+                a = d - half * 0.8 + 1.6 * half * k / 4
+                x, y = _pt(C, C, a, R + 4 + (f - 4) * 3)
+                c.pixel(int(x), int(y), STEEL[2])
+                c.pixel(int(x) + 1, int(y), STEEL[1])
         c.outline(OUT)
         out.append(c)
     return out, _hb(C, deg, R, 85, 1, 4)
