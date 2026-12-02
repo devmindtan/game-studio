@@ -1034,8 +1034,8 @@ function skillPane(pane,s){
     if(mode==='bounce'){ const n=lvNum(P.bounce,lv,2)+1; pts=[{x:hc.x+170,y:hc.y},{x:hc.x+250,y:hc.y-60},{x:hc.x+330,y:hc.y+10},{x:hc.x+400,y:hc.y-70},{x:hc.x+470,y:hc.y},{x:hc.x+540,y:hc.y-50}].slice(0,Math.min(6,n));
       path=[hc,...pts]; let t=0; for(let k=1;k<path.length;k++){ t+=Math.hypot(path[k].x-path[k-1].x,path[k].y-path[k-1].y)/speed; hits.push([k-1,lead+t]); } dur=t+0.2; }
     else if(mode==='line'){ pts=[0,1,2,3].map(k=>({x:hc.x+110+k*80,y:hc.y})); const beam=(P.cast==='beam');
-      const ch=beam?Number(P.charge||0.8):0, sp=beam?1e9:speed; pts.forEach((p,k)=>hits.push([k,lead+ch+(beam?0.02:(p.x-hc.x)/sp)]));
-      dur=beam?ch+Number(P.beam_life||0.45):(pts[3].x-hc.x+60)/speed; extra={beam,ch}; }
+      const ch=beam?Number(P.charge||0.8):0; pts.forEach((p,k)=>hits.push([k,lead+ch+(p.x-hc.x)/speed]));
+      dur=ch+(pts[3].x-hc.x+120)/speed; extra={beam,ch}; }
     else if(mode==='rain'){ const c={x:hc.x+260,y:hc.y}; pts=[[0,0],[-34,-20],[30,-24],[-26,26],[32,22]].map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}));
       const life=lvNum(P.duration,lv,2), ev=Number(P.every||0.08), R=Number(P.rain_radius||60); let seed=7; const drops=[];
       for(let t=0;t<life;t+=ev){ seed=(seed*1103515245+12345)&0x7fffffff; const a=(seed%628)/100, r=R*Math.sqrt(((seed>>9)%100)/100); const d={x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r*0.8,t:lead+t};
@@ -1057,8 +1057,9 @@ function skillPane(pane,s){
         if(mode==='bounce'){ let t=et; for(let k=1;k<path.length;k++){ const a=path[k-1], b=path[k], L=Math.hypot(b.x-a.x,b.y-a.y)/speed;
             if(t<=L){ const q=t/L; fx.draw(g,flyAnim(fx,Math.atan2(b.y-a.y,b.x-a.x)),et,a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q,sc);
               g.save(); g.strokeStyle='rgba(255,240,160,.5)'; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); g.restore(); break; } t-=L; } }
-        else if(mode==='line'){ if(extra.beam){ if(et<extra.ch){ fx.draw(g,'charge',et,hc.x,hc.y,sc); } else { const k=et-extra.ch, seg=fx.fs[0]*sc*(fx.meta.px_scale||1);
-              for(let j=0;j*seg<VW;j++) fx.draw(g,'beam',k,hc.x+seg*(j+0.5),hc.y,sc); } }
+        else if(mode==='line'){ if(extra.beam){ if(et<extra.ch){ fx.draw(g,'charge',et,hc.x,hc.y,sc); } else { const k=et-extra.ch, x=hc.x+speed*k;
+              g.save(); g.strokeStyle='rgba(230,240,255,.35)'; g.lineWidth=2; g.beginPath(); g.moveTo(hc.x,hc.y); g.lineTo(x,hc.y); g.stroke(); g.restore();
+              fx.draw(g,'arrow',k,x,hc.y,sc); } }
           else fx.draw(g,flyAnim(fx,0),et,hc.x+speed*et,hc.y,sc); }
         else if(mode==='rain'){ extra.drops.forEach(d=>{ const k=u-d.t; if(k>=0&&k<fx.duration('drop')) fx.draw(g,'drop',k,d.x,d.y,sc); }); }
         else if(mode==='cluster'){ const k=u-extra.hitAt; if(k<0) fx.draw(g,flyAnim(fx,0),et,hc.x+speed*et,hc.y,sc);
