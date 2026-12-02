@@ -88,12 +88,18 @@ def check_creature(here: Path, animations):
     return problems
 
 
+MAX_TEXTURE = 16384   # Godot 4 Image max width
+
+
 def export(here: Path, name: str, animations, anchor, ground=False, preview_scale=None, gif_scale=None, body=None):
     problems = check_creature(here, animations)
     if problems:
         raise ValueError("creature-v1 (sprite-lab/CREATURE_STANDARD.md): " + "; ".join(problems))
     flat = [f for _, frames, _, _, _ in animations for f in frames]
     w, h = flat[0].width, flat[0].height
+    if w * len(flat) > MAX_TEXTURE:   # lesson 2026-12-02: an 18432 px strip drew as a black box in Godot
+        raise ValueError(f"{name}: strip {w}x{len(flat)} = {w * len(flat)} px wide > Godot's {MAX_TEXTURE} px texture "
+                         "limit (it draws black): fewer frames/directions or a smaller frame")
     strip(flat).save(here / f"{name}_strip.png")
     flat[0].save(here / f"{name}.png")
     cols = max(len(frames) for _, frames, _, _, _ in animations)
