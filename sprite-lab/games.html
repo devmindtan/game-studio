@@ -1047,7 +1047,7 @@ function skillPane(pane,s){
     else if(mode==='cluster'){ const c={x:hc.x+240,y:hc.y}; pts=[[0,0],[-30,-18],[28,-20],[-24,24],[30,20]].map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}));
       const t=lead+(c.x-30-hc.x)/speed; pts.forEach((p,k)=>hits.push([k,t+0.05])); dur=(c.x-30-hc.x)/speed+0.7; extra={c,hitAt:t,boom:lv.impact&&sheets[lv.impact]?sheets[lv.impact]:(fx.has('impact')?fx:null)}; }
     const feet=p=>({x:p.x-(sb.center[0]-sl.anchor[0])*ssc,y:p.y-(sb.center[1]-sl.anchor[1])*ssc});
-    const cap=extra&&extra.beam?'kéo dây rồi bắn mũi tên rực lửa như thiên thạch, xuyên cả hàng và thiêu đốt':mode==='bounce'?'nảy lần lượt sang các quái gần đó':mode==='rain'?'mưa phi tiêu rơi xuống đám quái':mode==='cluster'?'nổ trúng cả đám':'xuyên qua cả hàng quái';
+    const cap=extra&&extra.beam?'kéo dây rồi bắn mũi tên xuyên cả hàng, để lại vệt lửa cháy dưới đất':mode==='bounce'?'nảy lần lượt sang các quái gần đó':mode==='rain'?'mưa phi tiêu rơi xuống đám quái':mode==='cluster'?'nổ trúng cả đám':'xuyên qua cả hàng quái';
     return {kind:'multi',cap,fx,hero,sl,hc,hits:hits.map(h=>h[1]).sort((a,b)=>a-b),period:lead+dur+0.8,lead,
       draw(g,u){ const et=u-lead, hp0=Number(dummy.stats.hp||10);
         pts.forEach((p,k)=>{ const mine=hits.filter(h=>h[0]===k&&h[1]<=u).map(h=>h[1]); const last=mine.length?mine[mine.length-1]:-9, f=feet(p);
@@ -1062,8 +1062,12 @@ function skillPane(pane,s){
             if(t<=L){ const q=t/L; fx.draw(g,flyAnim(fx,Math.atan2(b.y-a.y,b.x-a.x)),et,a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q,sc);
               g.save(); g.strokeStyle='rgba(255,240,160,.5)'; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); g.restore(); break; } t-=L; } }
         else if(mode==='line'){ if(extra.beam){ if(et<extra.ch){ fx.draw(g,'charge',et,hc.x,hc.y,sc); } else { const k=et-extra.ch, x=hc.x+speed*k;
-              if(fx.has('tail')){ const seg=fx.fs[0]*sc*(fx.meta.px_scale||1), behind=260;   // the blazing meteor streak
-                for(let s0=Math.max(hc.x,x-behind); s0+seg*0.5<=x; s0+=seg*0.5){ g.save(); g.globalAlpha=Math.max(0,1-(x-s0)/behind); fx.draw(g,'tail',k+s0*0.01,s0+seg*0.25,hc.y,sc); g.restore(); } }
+              if(s.params.fire_trail){ const FT=s.params.fire_trail, life=Number(FT.time||2), R=Number(FT.radius||20)*0.8;   // the fire line on the ground (particles, like run.gd _draw_flames)
+                const cols=['#ffe080','#ffa830','#f06a1a','#c8301a','#6a1008'];
+                for(let p0=hc.x+10;p0<=Math.min(x,VW);p0+=10){ const age=k-(p0-hc.x)/speed, lk=Math.min(1,age/0.2)*Math.min(1,(life-age)/0.6); if(age<0||lk<=0) continue;
+                  for(let i=0;i<8;i++){ const ph=((u*(1.3+((p0*0.37+i*0.77)%0.9))+i/8+p0*0.01)%1+1)%1, sx=Math.sin(p0*0.5+i*2.3)*R*0.6+Math.sin(u*3+i*1.9)*R*0.25*ph;
+                    const ci=ph*4, c0=cols[Math.floor(ci)], sz=R*0.3*(1-ph*0.8)*lk; g.save(); g.globalAlpha=(1-ph*ph)*0.9*lk; g.fillStyle=c0;
+                    g.beginPath(); g.ellipse(p0+sx,hc.y+6-ph*R*1.6*lk,sz*0.65,sz*1.5,Math.sin(u*4+i)*0.25,0,7); g.fill(); g.restore(); } } }
               fx.draw(g,'arrow',k,x,hc.y,sc); } }
           else fx.draw(g,flyAnim(fx,0),et,hc.x+speed*et,hc.y,sc); }
         else if(mode==='rain'){ extra.drops.forEach(d=>{ const k=u-d.t; if(k>=0&&k<fx.duration('drop')) fx.draw(g,'drop',k,d.x,d.y,sc); }); }
