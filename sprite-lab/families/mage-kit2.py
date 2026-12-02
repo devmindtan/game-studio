@@ -125,61 +125,73 @@ def _flame(c, x, base, h, f, k):
 
 
 def fire_wall():
-    R = 34
-    W, H = 2 * R + 16, 64
-    C, G = W // 2, H - 14
-    out = []
-    for f in range(14):
+    """Tường lửa (user 2026-12-02: "phải ngang, tồn tại một khoảng thời gian, sát thương duy trì và thiêu đốt"):
+    a long low wall of flames across the ground that rises, burns for ~2.5 s flickering, then sinks to embers.
+    The game hits every rehit s while it burns (rect hitbox) and each hit burns."""
+    R = 80
+    W, H = 2 * R + 16, 72
+    C, G = W // 2, H - 12
+    n = 8                                                                # a loop; the game keeps it "duration" s
+    out, masks = [], []
+    for f in range(n):
         c = Canvas(W, H)
-        rise = [0.15, 0.45, 0.8, 1.0, 1.0, 1.0, 1.0, 0.9, 0.7, 0.5, 0.35, 0.2, 0.1, 0.0][f]
-        c.ellipse(C - R, G - 5, C + R, G + 5, "#3a1810" if f < 12 else "#2a1410")         # scorched strip
-        for k in range(7):
-            x = C - R + 6 + k * (2 * R - 12) // 6
-            h = int((22 + (k % 3) * 7) * rise)
+        rise = 1.0
+        c.rect(C - R, G - 3, C + R, G + 4, "#3a1810")                    # the scorched strip under it
+        c.rect(C - R + 4, G - 1, C + R - 4, G + 2, FIRE[0])
+        for k in range(15):                                              # a row of flames along the strip
+            x = C - R + 6 + k * (2 * R - 12) // 14
+            h = int((18 + ((k * 7 + f) % 5) * 4) * rise)                 # each flame flickers on its own beat
             if h > 2:
                 _flame(c, x, G, h, f, k)
-        if f >= 9:                                                   # embers rising off the dying wall
-            for k in range(5):
-                c.pixel(C - R + 8 + k * 12, G - 10 - (f - 9) * 4 - (k % 2) * 3, FIRE[2])
+        for k in range(9):                                               # embers rising off the wall
+            c.pixel(C - R + 8 + k * 18, G - 30 - ((f * 3 + k * 5) % 14), FIRE[2 + (k % 2)])
         c.outline(OUT)
         out.append(c)
-    out = FxFrames(out, [mask_disk(W, H, C, G - 6, R if 2 <= k <= 7 else 0) for k in range(len(out))])
-    return [("burst", out, 12.0, False, {"hitbox": {"shape": "circle", "center": [C, G - 6], "radius": float(R), "active": [2, 7]}})], \
-        (float(C), float(G - 6))
+        m = Canvas(W, H)
+        m.rect(C - R, G - 22, C + R, G + 2, "#ffffff")
+        masks.append(m)
+    return [("burst", FxFrames(out, masks), 12.0, True, {"hitbox": {"shape": "rect", "center": [C, G - 10],
+                                                                    "active": [0, n - 1]}})], (float(C), float(G - 10))
 
 
 def black_hole():
-    R = 34
+    """Hố đen (user 2026-12-02: "ngoài gây sát thương phải có lực hút quái vào trung tâm trong thời gian tồn tại"):
+    opens, swirls for ~2.5 s (the game pulls monsters in and grinds them every rehit s), then collapses."""
+    R = 40
     S = 2 * R + 20
     C = S // 2
+    n = 8                                                           # a loop; the game keeps it "duration" s
     out = []
-    for f in range(18):
+    for f in range(n):
         c = Canvas(S, S)
-        if f <= 12:
-            g = min(1.0, (f + 1) / 3.0)
+        if True:
+            g = 1.0
             r = int(R * g)
-            for k in range(3):                                      # three spiral arms swirling in
-                for j in range(26):
-                    t = j / 26
-                    a = k * math.tau / 3 + t * 4.2 - f * 0.55
+            c.ellipse(C - r, int(C - r * 0.8), C + r, int(C + r * 0.8), VOID[0] if f % 2 else "#0e0818", fill=False)
+            for k in range(4):                                      # four spiral arms swirling in
+                for j in range(30):
+                    t = j / 30
+                    a = k * math.tau / 4 + t * 4.6 - f * math.tau / 16   # a quarter turn per loop: seamless
                     d = r * (1.0 - t * 0.85)
-                    c.pixel(int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.8), VOID[3] if j > 18 else VOID[2])
-            core = max(4, int(9 * g))
-            c.ellipse(C - core - 2, C - core - 2, C + core + 2, C + core + 2, VOID[2])
+                    col = VOID[3] if j > 22 else VOID[2] if j > 8 else VOID[1]
+                    c.ellipse(int(C + math.cos(a) * d) - 1, int(C + math.sin(a) * d * 0.8) - 1,
+                              int(C + math.cos(a) * d) + 1, int(C + math.sin(a) * d * 0.8) + 1, col)
+            core = max(4, int(11 * g))
+            c.ellipse(C - core - 3, C - core - 3, C + core + 3, C + core + 3, VOID[2])
             c.ellipse(C - core, C - core, C + core, C + core, VOID[0])
+            c.ellipse(C - 2, C - 2, C + 2, C + 2, "#000000")
         else:                                                       # it collapses with a flash and a last ring
-            k = f - 13
+            k = f - 32
             if k < 2:
-                c.ellipse(C - 6 + k * 2, C - 6 + k * 2, C + 6 - k * 2, C + 6 - k * 2, "#ffffff")
-            r = 10 + k * 7
-            for j in range(0, 40, 1 if k < 3 else 2):
+                c.ellipse(C - 7 + k * 2, C - 7 + k * 2, C + 7 - k * 2, C + 7 - k * 2, "#ffffff")
+            r = 12 + k * 8
+            for j in range(0, 40, 1 if k < 2 else 2):
                 a = j * math.tau / 40
-                c.pixel(int(C + math.cos(a) * r), int(C + math.sin(a) * r * 0.8), VOID[3] if k < 3 else VOID[2])
+                c.pixel(int(C + math.cos(a) * r), int(C + math.sin(a) * r * 0.8), VOID[3] if k < 2 else VOID[2])
         c.outline(OUT)
         out.append(c)
-    out = FxFrames(out, [mask_disk(S, S, C, C, R if 2 <= k <= 12 else 0) for k in range(len(out))])
-    return [("burst", out, 12.0, False, {"hitbox": {"shape": "circle", "center": [C, C], "radius": float(R), "active": [2, 12]}})], (float(C), float(C))
-
+    out = FxFrames(out, [mask_disk(S, S, C, C, R) for _ in range(len(out))])
+    return [("burst", out, 12.0, True, {"hitbox": {"shape": "circle", "center": [C, C], "radius": float(R), "active": [0, n - 1]}})], (float(C), float(C))
 
 MAKERS = {"ice-spikes": ice_spikes, "arcane-orbs": arcane_orbs, "chain-bolt": chain_bolt, "fire-wall": fire_wall,
           "black-hole": black_hole}
