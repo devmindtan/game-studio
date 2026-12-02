@@ -108,7 +108,7 @@ def _bomb(c, x, y, spark, flash=False):
 def bomb_blast():
     """Bom nổ (user 2026-12-03, chose "ném vòng cung + nổ to"). fly: the bomb tumbling with its fuse spitting (the run
     lobs it in an arc); fuse: landed, the fuse flashing red for a beat; burst: a white flash, a fireball swelling,
-    a shock ring running out, chunks flung, smoke rolling up, a scorched crater left (hits on frames 1-4)."""
+    chunks flung, smoke rolling up, a scorched crater left (hits on frames 1-4)."""
     R = 40
     S = 2 * R + 24
     C = S // 2
@@ -142,12 +142,6 @@ def bomb_blast():
             if f <= 4:
                 rc = int(r * 0.45)
                 c.ellipse(C - rc, C - rc - (f - 1), C + rc, C + rc - (f - 1), FIRE[3])
-        if 1 <= f <= 5:                                      # the shock ring
-            rr = int(10 + (R - 6) * f / 5)
-            for k in range(int(rr * 6) + 8):
-                a = k * math.tau / (int(rr * 6) + 8)
-                for j in range(3 if f < 4 else 2):
-                    c.pixel(int(C + math.cos(a) * (rr - j)), int(C + math.sin(a) * (rr - j) * 0.75), "#ffffff" if j == 0 else FIRE[2])
         if 2 <= f <= 9:                                      # chunks flung out and falling
             for k in range(9):
                 a = k * math.tau / 9 + 0.5
@@ -165,8 +159,7 @@ def bomb_blast():
                 if r2 > 1:
                     x, y = int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.6) - k * 3 - 6
                     c.ellipse(x - r2, y - r2, x + r2, y + r2, "#5a5468" if j % 2 else "#3a3448")
-        c.outline(OUT)
-        out.append(c)
+        out.append(c)   # no outline and no shock ring (user 2026-12-03: "cái border kì quá, bỏ đi")
     out = FxFrames(out, [mask_disk(S, S, C, C, int(10 + (R - 6) * k / 5) if 1 <= k <= 4 else 0) for k in range(13)])
     small = {"hitbox": {"shape": "circle", "center": [C, C], "radius": 6.0, "inner": 0.0, "active": [0, 0]}}   # no damage: the run's lob
     return [("burst", out, 14.0, False, {"hitbox": {"shape": "circle", "center": [C, C], "radius": float(R), "active": [1, 4]}}),
