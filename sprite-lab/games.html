@@ -1047,7 +1047,8 @@ function skillPane(pane,s){
     else if(mode==='cluster'){ const c={x:hc.x+240,y:hc.y}; pts=[[0,0],[-30,-18],[28,-20],[-24,24],[30,20]].map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}));
       const t=lead+(c.x-30-hc.x)/speed; pts.forEach((p,k)=>hits.push([k,t+0.05])); dur=(c.x-30-hc.x)/speed+0.7; extra={c,hitAt:t,boom:lv.impact&&sheets[lv.impact]?sheets[lv.impact]:(fx.has('impact')?fx:null)}; }
     const feet=p=>({x:p.x-(sb.center[0]-sl.anchor[0])*ssc,y:p.y-(sb.center[1]-sl.anchor[1])*ssc});
-    return {kind:'multi',fx,hero,sl,hc,hits:hits.map(h=>h[1]).sort((a,b)=>a-b),period:lead+dur+0.8,lead,
+    const cap=extra&&extra.beam?'kéo dây rồi bắn mũi tên rực lửa như thiên thạch, xuyên cả hàng và thiêu đốt':mode==='bounce'?'nảy lần lượt sang các quái gần đó':mode==='rain'?'mưa phi tiêu rơi xuống đám quái':mode==='cluster'?'nổ trúng cả đám':'xuyên qua cả hàng quái';
+    return {kind:'multi',cap,fx,hero,sl,hc,hits:hits.map(h=>h[1]).sort((a,b)=>a-b),period:lead+dur+0.8,lead,
       draw(g,u){ const et=u-lead, hp0=Number(dummy.stats.hp||10);
         pts.forEach((p,k)=>{ const mine=hits.filter(h=>h[0]===k&&h[1]<=u).map(h=>h[1]); const last=mine.length?mine[mine.length-1]:-9, f=feet(p);
           if(u-last<0.12) drawTint(sl,g,'hurt',u-last,f.x,f.y,ssc,true,'rgba(255,60,60,.55)'); else sl.draw(g,'move',u*0.6+k*0.3,f.x,f.y,ssc,true);
@@ -1061,7 +1062,8 @@ function skillPane(pane,s){
             if(t<=L){ const q=t/L; fx.draw(g,flyAnim(fx,Math.atan2(b.y-a.y,b.x-a.x)),et,a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q,sc);
               g.save(); g.strokeStyle='rgba(255,240,160,.5)'; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); g.restore(); break; } t-=L; } }
         else if(mode==='line'){ if(extra.beam){ if(et<extra.ch){ fx.draw(g,'charge',et,hc.x,hc.y,sc); } else { const k=et-extra.ch, x=hc.x+speed*k;
-              g.save(); g.strokeStyle='rgba(230,240,255,.35)'; g.lineWidth=2; g.beginPath(); g.moveTo(hc.x,hc.y); g.lineTo(x,hc.y); g.stroke(); g.restore();
+              if(fx.has('tail')){ const seg=fx.fs[0]*sc*(fx.meta.px_scale||1), behind=260;   // the blazing meteor streak
+                for(let s0=Math.max(hc.x,x-behind); s0+seg*0.5<=x; s0+=seg*0.5){ g.save(); g.globalAlpha=Math.max(0,1-(x-s0)/behind); fx.draw(g,'tail',k+s0*0.01,s0+seg*0.25,hc.y,sc); g.restore(); } }
               fx.draw(g,'arrow',k,x,hc.y,sc); } }
           else fx.draw(g,flyAnim(fx,0),et,hc.x+speed*et,hc.y,sc); }
         else if(mode==='rain'){ extra.drops.forEach(d=>{ const k=u-d.t; if(k>=0&&k<fx.duration('drop')) fx.draw(g,'drop',k,d.x,d.y,sc); }); }
@@ -1113,28 +1115,32 @@ function skillPane(pane,s){
   // pet (Chim ưng; user 2026-12-03 "bay từ trên trời chéo xuống"): perched by the hero, it climbs high behind the
   // target (a shadow marks the spot), stoops diagonally with folded wings, lands the big impact, flies back
   function petScene(lv,fx,hero,sl){
+    // user 2026-12-03: each extra cast is one more hawk (first on the left shoulder, second on the right), each on its
+    // own monster; the demo shows two
     setView(); FEET={x:70,y:VH/2+40};
     const hb0=hero.meta.body, hc={x:FEET.x+(hb0?(hb0.center[0]-hero.anchor[0])*2:0),y:FEET.y+(hb0?(hb0.center[1]-hero.anchor[1])*2:-26)};
     const ssc=dummy.stats.scale||2, sb=sl.meta.body||{center:sl.anchor,radius:8}, sc=2*lv.size, P=s.params;
-    const tg={x:hc.x+230,y:hc.y}, perch={x:hc.x-10,y:hc.y-38}, sky={x:tg.x-Number(P.stoop_dx||160)*0.6,y:tg.y-Number(P.stoop_dy||220)*0.6};
-    const cs=Number(P.climb_speed||900), ds=Number(P.dive_speed||1300), lead=0.3, idle=0.3;
-    const tc=Math.hypot(sky.x-perch.x,sky.y-perch.y)/cs, td=Math.hypot(tg.x-sky.x,tg.y-sky.y)/ds;
-    const hb=hbAt(fx,'strike'), [a0]=hbTimes(fx,'strike',hb), st=fx.duration('strike'), back=0.5;
-    const tHit=lead+idle+tc+td+a0, hits=[tHit];
-    const f={x:tg.x-(sb.center[0]-sl.anchor[0])*ssc,y:tg.y-(sb.center[1]-sl.anchor[1])*ssc};
+    const cs=Number(P.climb_speed||900), ds=Number(P.dive_speed||1300), lead=0.3, idle=0.3, back=0.5;
+    const hb=hbAt(fx,'strike'), [a0]=hbTimes(fx,'strike',hb), st=fx.duration('strike');
     const lerp=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
-    return {kind:'multi',cap:'chim vút lên cao rồi bổ chéo xuống quái nhiều máu nhất',fx,hero,sl,hc,hits,period:lead+idle+tc+td+st+back+0.6,lead,
-      draw(g,u){ const et=u-lead, q=u-tHit;
-        if(et>idle&&et<idle+tc){ const k=(et-idle)/tc; g.save(); g.fillStyle='rgba(0,0,0,'+(0.35*k)+')'; g.beginPath(); g.ellipse(tg.x,tg.y+8,8+14*k,(8+14*k)*0.45,0,0,7); g.fill(); g.restore(); }
-        if(q>=0&&q<0.12) drawTint(sl,g,'hurt',q,f.x,f.y,ssc,true,'rgba(255,60,60,.55)'); else sl.draw(g,'move',u*0.6,f.x,f.y,ssc,true);
-        if(q>=0&&q<0.7){ g.save(); g.font='bold '+Math.round(16/Z)+'px system-ui'; g.textAlign='center'; g.fillStyle='#fff0a0'; g.fillText(String(Math.round(lv.damage)),tg.x,tg.y-sb.radius*ssc-12-q*18); g.restore(); }
+    const birds=[{perch:{x:hc.x-22,y:hc.y-34},tg:{x:hc.x+210,y:hc.y-30},delay:0},{perch:{x:hc.x+22,y:hc.y-34},tg:{x:hc.x+300,y:hc.y+40},delay:0.15}].map(b=>{
+      b.sky={x:b.tg.x-Number(P.stoop_dx||160)*0.6,y:b.tg.y-Number(P.stoop_dy||220)*0.6};
+      b.tc=Math.hypot(b.sky.x-b.perch.x,b.sky.y-b.perch.y)/cs; b.td=Math.hypot(b.tg.x-b.sky.x,b.tg.y-b.sky.y)/ds;
+      b.hit=lead+idle+b.delay+b.tc+b.td+a0; return b; });
+    const end=Math.max(...birds.map(b=>idle+b.delay+b.tc+b.td+st+back));
+    return {kind:'multi',cap:'mỗi lượt thêm 1 chim (ở đây 2): bay lên rồi bổ chéo, mỗi con một quái',fx,hero,sl,hc,hits:birds.map(b=>b.hit),period:lead+end+0.6,lead,
+      draw(g,u){ const et=u-lead;
+        birds.forEach(b=>{ const f={x:b.tg.x-(sb.center[0]-sl.anchor[0])*ssc,y:b.tg.y-(sb.center[1]-sl.anchor[1])*ssc}, q=u-b.hit, e2=et-idle-b.delay;
+          if(e2>0&&e2<b.tc){ const k=e2/b.tc; g.save(); g.fillStyle='rgba(0,0,0,'+(0.35*k)+')'; g.beginPath(); g.ellipse(b.tg.x,b.tg.y+8,8+14*k,(8+14*k)*0.45,0,0,7); g.fill(); g.restore(); }
+          if(q>=0&&q<0.12) drawTint(sl,g,'hurt',q,f.x,f.y,ssc,true,'rgba(255,60,60,.55)'); else sl.draw(g,'move',u*0.6,f.x,f.y,ssc,true);
+          if(q>=0&&q<0.7){ g.save(); g.font='bold '+Math.round(16/Z)+'px system-ui'; g.textAlign='center'; g.fillStyle='#fff0a0'; g.fillText(String(Math.round(lv.damage)),b.tg.x,b.tg.y-sb.radius*ssc-12-q*18); g.restore(); } });
         hero.draw(g,'idle',u,FEET.x,FEET.y,2,false);
-        if(et<0) { fx.draw(g,'fly',u,perch.x,perch.y,sc); return; }
-        if(et<idle) fx.draw(g,'fly',u,perch.x,perch.y,sc);
-        else if(et<idle+tc) { const p=lerp(perch,sky,(et-idle)/tc); fx.draw(g,'fly',u,p.x,p.y,sc); }
-        else if(et<idle+tc+td) { const p=lerp(sky,tg,(et-idle-tc)/td); fx.draw(g,fx.has('dive')?'dive':'fly',u,p.x,p.y,sc); }
-        else if(et<idle+tc+td+st) fx.draw(g,'strike',et-idle-tc-td,tg.x,tg.y,sc);
-        else { const p=lerp(tg,perch,Math.min(1,(et-idle-tc-td-st)/back)); fx.draw(g,'fly',u,p.x,p.y,sc,true); } } };
+        birds.forEach(b=>{ const e2=et-idle-b.delay;
+          if(et<0||e2<0) fx.draw(g,'fly',u,b.perch.x,b.perch.y,sc);
+          else if(e2<b.tc){ const p=lerp(b.perch,b.sky,e2/b.tc); fx.draw(g,'fly',u,p.x,p.y,sc); }
+          else if(e2<b.tc+b.td){ const p=lerp(b.sky,b.tg,(e2-b.tc)/b.td); fx.draw(g,fx.has('dive')?'dive':'fly',u,p.x,p.y,sc); }
+          else if(e2<b.tc+b.td+st) fx.draw(g,'strike',e2-b.tc-b.td,b.tg.x,b.tg.y,sc);
+          else { const p=lerp(b.tg,b.perch,Math.min(1,(e2-b.tc-b.td-st)/back)); fx.draw(g,'fly',u,p.x,p.y,sc,true); } }); } };
   }
   // wire (Dây thép): two stakes across the dummy's way, the wire between their tops; it walks in and is cut every
   // rehit s until the wire's cuts run out or it times out (run.gd _step_wires)
