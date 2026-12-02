@@ -26,6 +26,18 @@ main{padding:16px 18px;min-width:0}
 h2{font-size:18px;margin:0 0 4px} h3{font-size:14px;margin:0 0 8px}
 .lead{color:var(--muted);margin:0 0 14px;max-width:980px}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px}
+/* skills page (user 2026-12-02: "tùm lum"): a compact tile grid on the left, one sticky detail on the right */
+.skLayout{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:14px;align-items:start}
+.skGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.skTile{display:flex;gap:8px;align-items:center;padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);cursor:pointer;min-width:0}
+.skTile:hover{border-color:#6a5aa0}.skTile.active{border-color:#a98bff;background:#251c3e}
+.skTile .t{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skTile .s{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.skTile .clipDot{font-size:10px;padding:0 5px;border-radius:6px;background:#2d4a2a;color:#a8e39a}
+.skDetail{position:sticky;top:60px}
+.skGroup{margin:10px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+details.fold>summary{cursor:pointer;font-weight:600;padding:4px 0}
+@media (max-width:900px){.skLayout{grid-template-columns:1fr}.skDetail{position:static}}
 .grid{display:grid;gap:12px}
 .g2{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 .g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
@@ -609,7 +621,7 @@ function clipBox(url,how,note){
   const b=el('div',{class:'card',style:'margin:8px 0;padding:8px;background:#141020'},
     el('div',{class:'small'},el('b',{},'Trong game thật'),' · clip quay từ Godot (quái tăng máu, đứng yên để dễ xem)'));
   if(how) b.appendChild(el('div',{class:'small',style:'margin:4px 0;color:#ffd36b'},how));
-  if(url){ const im=el('img',{src:url,loading:'lazy',alt:'Clip trong game',style:'width:100%;max-width:560px;image-rendering:pixelated;border-radius:4px;display:block;cursor:zoom-in'});
+  if(url){ const im=el('img',{src:url,loading:'lazy',alt:'Clip trong game',style:'width:100%;max-width:480px;image-rendering:pixelated;border-radius:4px;display:block;cursor:zoom-in'});
     im.onclick=()=>openLightbox(url,note||''); b.appendChild(im); }
   return b;
 }
@@ -856,28 +868,30 @@ function skills(m){
   m.appendChild(charSec);
   classBar(charSec,()=>{painters=[];history.replaceState(null,'','#'+game.slug+'/skills');render();});
   const mine=game.skills.filter(s=>s.class===classOf());
-  // what changed and how it plays, as real clips (user 2026-11-30: "để tôi biết mấy chiêu đó hoạt động thế nào")
-  const clipped=[...mine.filter(x=>x.clip).map(x=>({name:x.name,clip:x.clip,how:castHow(x),desc:x.desc,tag:'Chiêu'})),
-    ...(game.specials||[]).filter(x=>x.class===classOf()&&x.clip).map(x=>({name:x.name,clip:x.clip,how:SPECIAL_HOW[x.special.kind]||'',desc:x.desc,tag:'Thẻ đặc biệt'}))];
-  if(clipped.length){ const sec=el('details',{class:'card',open:'',style:'margin:0 0 14px'});
-    sec.appendChild(el('summary',{},el('b',{},'Vừa đổi: mỗi lớp một kiểu riêng ('+clipped.length+' clip quay trong game)')));
-    const g=el('div',{class:'grid g2',style:'margin-top:8px'});
-    clipped.forEach(c=>{ const b=clipBox(c.clip,c.how,c.name); b.insertBefore(el('div',{},el('b',{},c.name),el('span',{class:'muted small'},' · '+c.tag)),b.firstChild);
-      b.appendChild(el('div',{class:'small muted',style:'margin-top:4px'},c.desc)); g.appendChild(b); });
-    sec.appendChild(g); charSec.appendChild(sec); }
-  const split=el('div',{class:'split'}); const list=el('div',{}); const pane=el('div',{});
+  // a compact tile grid grouped by rarity, one sticky detail beside it (user 2026-12-02: the page was cluttered;
+  // the clips live in each skill's detail now, not in a block above the list)
+  const split=el('div',{class:'skLayout'}); const list=el('div',{}); const pane=el('div',{class:'skDetail'});
   split.appendChild(list); split.appendChild(pane); charSec.appendChild(split);
   if(mine.some(x=>x.id===hb[2])) curSkillId=hb[2];
   if(!mine.some(s=>s.id===curSkillId)) curSkillId=(mine[0]||{}).id;
+  const ORDER=['common','rare','epic','legendary'];
   const show=()=>{ list.innerHTML='';
-    mine.forEach(s=>{
-      const it=el('div',{class:'listItem iconRow'+(s.id===curSkillId?' active':'')},iconCanvas(s.icon||s.id,2),el('div',{},el('div',{class:'t'},s.name),
-        el('div',{class:'s'},rarityBadge(s.rarity),' · '+(s.start?'chiêu khởi đầu, 0 điểm':(s.cost||0)+' điểm bộ thẻ')+' · '+s.max_level+' cấp'+(s.tiers.length>1?' · '+s.tiers.length+' bậc hình':''))));
-      it.onclick=()=>{curSkillId=s.id; painters=[]; history.replaceState(null,'','#'+game.slug+'/skills/'+s.id); show();}; list.appendChild(it);});
+    const groups=[['Khởi đầu',mine.filter(s=>s.start)],...ORDER.map(r=>[RARITY_VI[r]||r,mine.filter(s=>!s.start&&(s.rarity||'common')===r)])];
+    groups.forEach(([title,arr])=>{ if(!arr.length) return;
+      list.appendChild(el('div',{class:'skGroup'},title+' · '+arr.length));
+      const g=el('div',{class:'skGrid'});
+      arr.forEach(s=>{
+        const it=el('div',{class:'skTile'+(s.id===curSkillId?' active':''),title:s.desc||''},iconCanvas(s.icon||s.id,2),
+          el('div',{style:'min-width:0'},el('div',{class:'t'},s.name),
+            el('div',{class:'s'},rarityBadge(s.rarity),s.clip?el('span',{class:'clipDot'},'clip'):'')));
+        it.onclick=()=>{curSkillId=s.id; painters=[]; history.replaceState(null,'','#'+game.slug+'/skills/'+s.id); show();
+          if(window.innerWidth<900) pane.scrollIntoView({behavior:'smooth',block:'start'});};   // narrow: the detail is below the grid
+        g.appendChild(it);});
+      list.appendChild(g); });
     const cur=mine.find(s=>s.id===curSkillId); if(cur){ skillPane(pane,cur); wrapTables(pane); } };
   show();
   // stat upgrades
-  const su=el('div',{class:'card',style:'margin-top:14px'},el('h3',{},'Nâng cấp chỉ số (thẻ lên cấp)'));
+  const su=el('details',{class:'card fold',style:'margin-top:14px'},el('summary',{},'Nâng cấp chỉ số (thẻ lên cấp)'));
   const ups=game.stat_ups.filter(u=>u.class===classOf());
   const t=el('table',{class:'mid'}); const maxL=Math.max(1,...ups.map(u=>u.max_level));
   t.appendChild(el('tr',{},el('th',{},'Thẻ'),el('th',{},'Độ hiếm'),el('th',{},'Mô tả'),...Array.from({length:maxL},(_,i)=>el('th',{class:'num'},'Cấp '+(i+1)))));
@@ -889,7 +903,7 @@ function skills(m){
   const lc=(game.card_rarity||{}).level_curve;
   if(lc){ const odds=lv=>{let w=lc.start.map((v,t)=>Math.min(lc.max[t],Math.max(lc.min[t],v+lc.per_level[t]*Math.max(0,lv-1))));
       const tot=w.reduce((a,b)=>a+b,0); return w.map(v=>v*100/tot);};
-    const tiers=['common','rare','epic','legendary'], oc=el('div',{class:'card',style:'margin-top:14px'},el('h3',{},'Tỉ lệ thẻ khi lên cấp (theo cấp trong trận)'));
+    const tiers=['common','rare','epic','legendary'], oc=el('details',{class:'card fold',style:'margin-top:14px'},el('summary',{},'Tỉ lệ thẻ khi lên cấp (theo cấp trong trận)'));
     const ot=el('table',{class:'mid'}); ot.appendChild(el('tr',{},el('th',{},'Cấp'),...tiers.map(t=>el('th',{class:'num'},rarityBadge(t)))));
     [1,5,10,15,20,25,30].forEach(lv=>{const w=odds(lv); ot.appendChild(el('tr',{},el('td',{},String(lv)),...w.map(v=>el('td',{class:'num'},(Math.round(v*10)/10).toString().replace('.',',')+'%'))));});
     oc.appendChild(ot); oc.appendChild(el('p',{class:'muted small'},'Thẻ chỉ số không giới hạn cấp: hết thẻ chiêu để nâng thì vẫn luôn có thẻ chỉ số. Rương báu / rương vàng có tỉ lệ riêng.'));
@@ -900,6 +914,7 @@ function skillPane(pane,s){
   pane.innerHTML='';
   const card=el('div',{class:'card'});
   card.appendChild(el('div',{class:'iconRow'},iconCanvas(s.icon||s.id,3),el('h3',{style:'margin:0'},s.name)));
+  card.appendChild(el('div',{class:'small',style:'margin:4px 0'},rarityBadge(s.rarity),' · '+(s.start?'chiêu khởi đầu, 0 điểm':(s.cost||0)+' điểm bộ thẻ')+' · '+s.max_level+' cấp'+(s.tiers.length>1?' · '+s.tiers.length+' bậc hình':'')));
   card.appendChild(el('p',{class:'muted',style:'margin:6px 0'},s.desc));
   if(s.clip) card.appendChild(clipBox(s.clip,castHow(s),s.name));
   else if(castHow(s)) card.appendChild(el('div',{class:'small',style:'margin:0 0 6px;color:#ffd36b'},castHow(s)));
