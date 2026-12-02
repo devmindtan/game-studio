@@ -47,13 +47,6 @@ def load(path, default=None):
         return {} if default is None else default
 
 
-def clip_url(root, cid):
-    """A real in-game clip of skill / special card cid (games/<g>/production/clips/<cid>.gif, made by the
-    game's tools/skill_clips.py), or "" when there is none."""
-    p = os.path.join(root, "production", "clips", cid + ".gif")
-    return rel(p) if os.path.exists(p) else ""
-
-
 def rel(path):
     """URL of a workspace file as seen from sprite-lab/ (with a cache buster)."""
     v = int(os.path.getmtime(path)) if os.path.exists(path) else 0
@@ -629,14 +622,12 @@ def build_game(slug):
             if u.get("kind") == "skill" and isinstance(defs.get(sid), dict):
                 e = skill_entry(sid, defs[sid], u, cls, root)
                 e["class"] = cid
-                e["clip"] = clip_url(root, sid)
                 e["cost"] = 0 if e["start"] else int(cost_of.get(e["rarity"], 0))
                 skills.append(e)
             elif "special" in u:   # a special card: a one-level level-milestone reward (user 2026-11-20)
                 specials.append({"id": sid, "class": cid, "name": u.get("name", sid), "desc": u.get("desc", ""),
                                  "icon": u.get("icon", sid), "rarity": u.get("rarity", "epic"),
-                                 "milestone": ms_level.get(sid, 0), "special": u.get("special", {}),
-                                 "clip": clip_url(root, sid)})
+                                 "milestone": ms_level.get(sid, 0), "special": u.get("special", {})})
             else:
                 stat_ups.append({"id": sid, "class": cid, "name": u.get("name", sid), "desc": u.get("desc", ""),
                                  "icon": u.get("icon", sid), "rarity": u.get("rarity", "common"),
