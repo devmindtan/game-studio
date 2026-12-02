@@ -4,7 +4,8 @@ One sprite per skill and tier (<name>, <name>-ii .. -v, tierkit2), picked by the
 
 throw-star      Phi tiêu: a four-point star spinning in flight (fly + 16 fly_ directions, all the same spin).
 knife-venom     Dao độc: a dagger with a green-dripping blade, turned to 16 directions.
-bomb-blast      Bom nổ: a fuse bomb drops, flashes and blows up (hit frames 3-6).
+bomb-blast      Bom nổ: lobbed in an arc (fly), lands and flashes (fuse), then a big blast with a shock ring, chunks, smoke and a
+                crater (burst, hit frames 1-4; redrawn 2026-12-03).
 steel-wire      Dây thép: two pegs with a slack wire (armed look, frames 0-3), the wire snaps tight and cuts (4-6).
 flurry-cuts     Liên trảm: five quick cuts criss-cross the target one after another (hit frames 1-9).
 shuriken-storm  Lốc phi tiêu: five stars circle the hero on a widening ring (looping "spin").
@@ -93,53 +94,83 @@ def knife_venom():
     return [("fly",) + tuple(out[0][1:])] + out, anchor
 
 
+def _bomb(c, x, y, spark, flash=False):
+    """A round black bomb with a lit fuse: body, a highlight, a short fuse and its spark."""
+    c.ellipse(x - 7, y - 7, x + 7, y + 7, "#c8304a" if flash else "#2a2438")
+    c.ellipse(x - 5, y - 5, x - 1, y - 1, "#ffb0b8" if flash else "#6a6480")
+    c.rect(x - 2, y - 9, x + 2, y - 7, "#4a4458")
+    c.line(x + 1, y - 9, x + 4, y - 13, "#8a6a3a", 1)
+    for k in range(3):
+        a = spark + k * 2.1
+        c.pixel(int(x + 4 + math.cos(a) * 2), int(y - 14 + math.sin(a) * 2), FIRE[3] if k == 0 else FIRE[2])
+
+
 def bomb_blast():
-    R = 34
-    S = 2 * R + 16
+    """Bom nổ (user 2026-12-03, chose "ném vòng cung + nổ to"). fly: the bomb tumbling with its fuse spitting (the run
+    lobs it in an arc); fuse: landed, the fuse flashing red for a beat; burst: a white flash, a fireball swelling,
+    a shock ring running out, chunks flung, smoke rolling up, a scorched crater left (hits on frames 1-4)."""
+    R = 40
+    S = 2 * R + 24
     C = S // 2
-    out = []
-    for f in range(12):
+    fly, fuse, out = [], [], []
+    for f in range(4):
         c = Canvas(S, S)
-        if f <= 2:                                          # the bomb lands, its fuse spits
-            y = C - 10 + f * 5
-            c.ellipse(C - 6, y - 6, C + 6, y + 6, "#2a2438")
-            c.pixel(C - 2, y - 3, "#6a6480")
-            c.line(C + 3, y - 6, C + 6, y - 10, "#8a6a3a", 1)
-            c.pixel(C + 6, y - 11, FIRE[3] if f % 2 else FIRE[2])
-        elif f <= 8:                                          # puffs of flame, ragged, burning out to embers
-            g = min(1.0, (f - 2) / 3.0)
-            r = R * g
-            hot = f <= 5
-            for j in range(9):
-                a = j * math.tau / 9 + (j % 3) * 0.4
-                d = r * (0.45 + 0.15 * (j % 2))
-                pr = int(r * (0.42 - 0.05 * (j % 3)) * (1.0 if f <= 6 else 0.8))
-                x, y = int(C + math.cos(a) * d), int(C + math.sin(a) * d)
-                c.ellipse(x - pr, y - pr, x + pr, y + pr, FIRE[1] if hot else ("#5a5468" if f >= 7 else FIRE[0]))
-                if f <= 6:
-                    c.ellipse(x - pr // 2, y - pr // 2, x + pr // 2, y + pr // 2, FIRE[2])
-            if f <= 5:
+        _bomb(c, C, C, f * 1.6)
+        c.outline(OUT)
+        fly.append(c)
+        c = Canvas(S, S)
+        _bomb(c, C, C + 4, f * 1.6, flash=f % 2 == 1)
+        c.outline(OUT)
+        fuse.append(c)
+    for f in range(13):
+        c = Canvas(S, S)
+        if f >= 3:                                           # the crater left behind
+            c.ellipse(C - 18, C + 2, C + 18, C + 14, "#2a1a14")
+            c.ellipse(C - 12, C + 4, C + 12, C + 11, "#14100c")
+        if f == 0:                                           # the flash
+            c.ellipse(C - 14, C - 14, C + 14, C + 14, "#ffffff")
+        elif f <= 6:                                         # the fireball swells, then breaks into flames
+            g = min(1.0, f / 3.0)
+            r = int(R * 0.75 * g)
+            for j in range(8):
+                a = j * math.tau / 8 + 0.3
+                d = r * 0.5
+                pr = int(r * 0.55)
+                x, y = int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.85) - (f - 1)
+                c.ellipse(x - pr, y - pr, x + pr, y + pr, FIRE[0] if f >= 5 else FIRE[1])
+                c.ellipse(x - pr // 2, y - pr // 2, x + pr // 2, y + pr // 2, FIRE[1] if f >= 5 else FIRE[2])
+            if f <= 4:
                 rc = int(r * 0.45)
-                c.ellipse(C - rc, C - rc, C + rc, C + rc, FIRE[3])
-            for k in range(10):                              # sparks flung out
-                a = k * math.tau / 10 + 0.2
-                d = r + 3 + (f - 3) * 2
-                if d < C - 1:
-                    c.rect(int(C + math.cos(a) * d), int(C + math.sin(a) * d), int(C + math.cos(a) * d) + 1,
-                           int(C + math.sin(a) * d) + 1, FIRE[3] if f < 6 else FIRE[2])
-        else:                                                 # smoke left, thinning
-            k = f - 8
-            for j in range(5):
-                a = j * math.tau / 5 + k * 0.3
-                d = 8 + k * 4
-                r2 = 7 - k
+                c.ellipse(C - rc, C - rc - (f - 1), C + rc, C + rc - (f - 1), FIRE[3])
+        if 1 <= f <= 5:                                      # the shock ring
+            rr = int(10 + (R - 6) * f / 5)
+            for k in range(int(rr * 6) + 8):
+                a = k * math.tau / (int(rr * 6) + 8)
+                for j in range(3 if f < 4 else 2):
+                    c.pixel(int(C + math.cos(a) * (rr - j)), int(C + math.sin(a) * (rr - j) * 0.75), "#ffffff" if j == 0 else FIRE[2])
+        if 2 <= f <= 9:                                      # chunks flung out and falling
+            for k in range(9):
+                a = k * math.tau / 9 + 0.5
+                d = 12 + (f - 2) * 5
+                if d < C - 3:
+                    x = int(C + math.cos(a) * d)
+                    y = int(C + math.sin(a) * d * 0.75 - 10 * math.sin(math.pi * min(1.0, (f - 2) / 7)) + (f - 2))
+                    c.rect(x - 1, y - 1, x + 1, y + 1, "#3a3448" if k % 2 else FIRE[0])
+        if f >= 6:                                           # smoke rolling up and thinning
+            k = f - 6
+            for j in range(6):
+                a = j * math.tau / 6 + k * 0.25
+                d = 8 + k * 3
+                r2 = 9 - k
                 if r2 > 1:
-                    c.ellipse(int(C + math.cos(a) * d) - r2, int(C + math.sin(a) * d) - r2, int(C + math.cos(a) * d) + r2,
-                              int(C + math.sin(a) * d) + r2, "#5a5468" if j % 2 else "#3a3448")
+                    x, y = int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.6) - k * 3 - 6
+                    c.ellipse(x - r2, y - r2, x + r2, y + r2, "#5a5468" if j % 2 else "#3a3448")
         c.outline(OUT)
         out.append(c)
-    out = FxFrames(out, [mask_disk(S, S, C, C, R if 3 <= k <= 6 else 0) for k in range(len(out))])
-    return [("burst", out, 12.0, False, {"hitbox": {"shape": "circle", "center": [C, C], "radius": float(R), "active": [3, 6]}})], (float(C), float(C))
+    out = FxFrames(out, [mask_disk(S, S, C, C, int(10 + (R - 6) * k / 5) if 1 <= k <= 4 else 0) for k in range(13)])
+    small = {"hitbox": {"shape": "circle", "center": [C, C], "radius": 6.0, "inner": 0.0, "active": [0, 0]}}   # no damage: the run's lob
+    return [("burst", out, 14.0, False, {"hitbox": {"shape": "circle", "center": [C, C], "radius": float(R), "active": [1, 4]}}),
+            ("fly", fly, 12.0, True, small), ("fuse", fuse, 12.0, True, small)], (float(C), float(C))
 
 
 def steel_wire():
