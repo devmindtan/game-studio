@@ -130,8 +130,8 @@ def dive():
 
 
 def strike(R):
-    """The dive lands (user 2026-12-03: "sát thương cực lớn"): a white flash, a shock ring running out to R, three
-    deep claw rakes across the spot, dust and feathers flung out, then it settles."""
+    """The dive lands (user 2026-12-03: "sát thương cực lớn"; must not look like Quạ bóng's rakes): a white flash, a
+    shock ring running out to R, a crater with the talon print pressed in, dust and spinning feathers, then it settles."""
     out = []
     for f in range(12):
         c = Canvas(S, S)
@@ -147,11 +147,20 @@ def strike(R):
                 a = k * math.tau / (int(r * 6) + 8)
                 for j in range(5 if f < 4 else 3):
                     c.pixel(int(C + math.cos(a) * (r - j)), int(C + math.sin(a) * (r - j) * 0.7), "#ffffff" if j == 0 else "#ffd860" if j < 3 else "#e0601a")
-        if 1 <= f <= 8:                                  # claw rakes, long and deep
-            L_ = int(R * 1.1 * min(1.0, f / 2.0))
-            for d in (-9, 0, 9):
-                c.line(C - L_ // 2 + d, C - L_ // 2, C + L_ // 2 + d, C + L_ // 2, "#3a0a0a", 5)
-                c.line(C - L_ // 2 + d, C - L_ // 2, C + L_ // 2 + d, C + L_ // 2, "#ffffff" if f < 4 else "#ffd860" if f < 7 else L, 2)
+        if 1 <= f <= 9:                                  # a crater and the talon print pressed in (not the crow's rakes)
+            c.ellipse(C - 14, C - 8, C + 14, C + 8, "#3a2a1a")
+            c.ellipse(C - 10, C - 5, C + 10, C + 4, "#24180e")
+            for sx in (-6, 6):                           # two feet, three toes forward and one back each
+                for a, ln in ((-2.2, 9), (-1.57, 10), (-0.9, 9), (1.57, 6)):
+                    x1, y1 = C + sx + math.cos(a) * ln, C + math.sin(a) * ln * 0.7
+                    c.line(C + sx, C, int(x1), int(y1), "#ffd860" if f < 4 else BEAK, 2)
+        if 3 <= f <= 10:                                 # feathers spun off the impact
+            for k in range(6 + (SPAN - 8)):
+                a = k * math.tau / (6 + (SPAN - 8)) + 0.5
+                d = 14 + (f - 3) * (R / 6)
+                x, y = C + math.cos(a) * d, C + math.sin(a) * d * 0.7 - (f - 3) * 2
+                ax, ay = math.cos(a + f * 0.6) * 3, math.sin(a + f * 0.6) * 3
+                c.line(int(x - ax), int(y - ay), int(x + ax), int(y + ay), L if k % 2 else M, 2)
         if f >= 2:                                       # dust and feathers flung out
             n = 10 + (SPAN - 8) * 2
             for k in range(n):
