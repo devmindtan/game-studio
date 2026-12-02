@@ -971,6 +971,8 @@ function skillPane(pane,s){
     if(!fx||!hero||!sl) return null;
     fitView(fx,lv);
     const how=s.params.cast||'';
+    const P0=s.params, mm=lvNum(P0.bounce,lv,0)>0?'bounce':how==='rain'?'rain':how==='beam'||how==='wave'||(how==='projectile'&&!P0.boomerang&&lvNum(P0.pierce,lv,0)>=1)?'line':how==='projectile'&&P0.explode?'cluster':'';
+    if(mm) return multiScene(lv,fx,hero,sl,mm);
     if(how==='active'||how==='wave'||how==='projectile') return moveScene(lv,fx,hero,sl,how);
     if(how==='wire') return wireScene(lv,fx,hero,sl);
     const kind=fx.anims.some(a=>a.name.startsWith('slash_'))?'melee':fx.has('spin')?'orbit':s.params.cast_range?'cast':'self';
@@ -1016,6 +1018,51 @@ function skillPane(pane,s){
       speed:Number(FN.speed||480),life:Number(FN.duration||0.6),r:Number(FN.from_radius||60)}; }
     const end=Math.max(D+(fling?fling.life:0),zone?a0+zone.life:0);
     return {fx,hero,sl,kind,anim,sc,hs,hb,lead,dur:D,loop,zone,fling,a0,a1,hits,fxAt,hcx,hcy,slFeet,target,ssc,sb,hc,period:lead+end+0.8};
+  }
+  // user 2026-12-03 ("tên nảy phải cần nhiều quái để biết là nảy thế nào"): several dummies for the skills whose
+  // point is how they spread: bounce (Tên nảy, Xích sét), line (piercing shots, waves, the sky arrow), rain (Mưa phi
+  // tiêu), cluster (a shot that explodes on a group). Each dummy flashes and loses hp on its own hits.
+  function flyAnim(sh,ang){ const deg=((ang*180/Math.PI)%360+360)%360;
+    for(const step of [22.5,45,90]){ const k=Math.round(deg/step)*step%360, n='fly_'+String(Math.round(k)).padStart(3,'0'); if(sh.has(n)) return n; }
+    return sh.has('fly_right')?'fly_right':sh.has('fly')?'fly':sh.anims[0].name; }
+  function multiScene(lv,fx,hero,sl,mode){
+    setView(); FEET={x:70,y:VH/2+24};
+    const hb0=hero.meta.body, hc={x:FEET.x+(hb0?(hb0.center[0]-hero.anchor[0])*2:0),y:FEET.y+(hb0?(hb0.center[1]-hero.anchor[1])*2:-26)};
+    const ssc=dummy.stats.scale||2, sb=sl.meta.body||{center:sl.anchor,radius:8}, P=s.params, sc=2*lv.size;
+    const speed=Number(P.speed||420), lead=0.3;
+    let pts=[], hits=[], path=[], dur=1.5, extra=null;
+    if(mode==='bounce'){ const n=lvNum(P.bounce,lv,2)+1; pts=[{x:hc.x+170,y:hc.y},{x:hc.x+250,y:hc.y-60},{x:hc.x+330,y:hc.y+10},{x:hc.x+400,y:hc.y-70},{x:hc.x+470,y:hc.y},{x:hc.x+540,y:hc.y-50}].slice(0,Math.min(6,n));
+      path=[hc,...pts]; let t=0; for(let k=1;k<path.length;k++){ t+=Math.hypot(path[k].x-path[k-1].x,path[k].y-path[k-1].y)/speed; hits.push([k-1,lead+t]); } dur=t+0.2; }
+    else if(mode==='line'){ pts=[0,1,2,3].map(k=>({x:hc.x+110+k*80,y:hc.y})); const beam=(P.cast==='beam');
+      const ch=beam?Number(P.charge||0.8):0, sp=beam?1e9:speed; pts.forEach((p,k)=>hits.push([k,lead+ch+(beam?0.02:(p.x-hc.x)/sp)]));
+      dur=beam?ch+Number(P.beam_life||0.45):(pts[3].x-hc.x+60)/speed; extra={beam,ch}; }
+    else if(mode==='rain'){ const c={x:hc.x+260,y:hc.y}; pts=[[0,0],[-34,-20],[30,-24],[-26,26],[32,22]].map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}));
+      const life=lvNum(P.duration,lv,2), ev=Number(P.every||0.08), R=Number(P.rain_radius||60); let seed=7; const drops=[];
+      for(let t=0;t<life;t+=ev){ seed=(seed*1103515245+12345)&0x7fffffff; const a=(seed%628)/100, r=R*Math.sqrt(((seed>>9)%100)/100); const d={x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r*0.8,t:lead+t};
+        drops.push(d); pts.forEach((p,k)=>{ if(Math.hypot(p.x-d.x,p.y-d.y)<26) hits.push([k,d.t+0.21]); }); }
+      dur=life+0.8; extra={drops}; }
+    else if(mode==='cluster'){ const c={x:hc.x+240,y:hc.y}; pts=[[0,0],[-30,-18],[28,-20],[-24,24],[30,20]].map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}));
+      const t=lead+(c.x-30-hc.x)/speed; pts.forEach((p,k)=>hits.push([k,t+0.05])); dur=(c.x-30-hc.x)/speed+0.7; extra={c,hitAt:t,boom:lv.impact&&sheets[lv.impact]?sheets[lv.impact]:(fx.has('impact')?fx:null)}; }
+    const feet=p=>({x:p.x-(sb.center[0]-sl.anchor[0])*ssc,y:p.y-(sb.center[1]-sl.anchor[1])*ssc});
+    return {kind:'multi',fx,hero,sl,hc,hits:hits.map(h=>h[1]).sort((a,b)=>a-b),period:lead+dur+0.8,lead,
+      draw(g,u){ const et=u-lead, hp0=Number(dummy.stats.hp||10);
+        pts.forEach((p,k)=>{ const mine=hits.filter(h=>h[0]===k&&h[1]<=u).map(h=>h[1]); const last=mine.length?mine[mine.length-1]:-9, f=feet(p);
+          if(u-last<0.12) drawTint(sl,g,'hurt',u-last,f.x,f.y,ssc,true,'rgba(255,60,60,.55)'); else sl.draw(g,'move',u*0.6+k*0.3,f.x,f.y,ssc,true);
+          if(mine.length){ const r=sb.radius*ssc, w=Math.max(16,r*2), hp=Math.max(0,hp0-mine.length*lv.damage);
+            g.fillStyle='#1a0d14'; g.fillRect(Math.round(p.x-w/2)-1,Math.round(p.y-r-8)-1,w+2,5); g.fillStyle='#e6404d'; g.fillRect(Math.round(p.x-w/2),Math.round(p.y-r-8),Math.round(w*hp/hp0),3); }
+          mine.forEach(h=>{ const q=(u-h)/0.7; if(q<0||q>1) return; g.save(); g.font='bold '+Math.round(16/Z)+'px system-ui'; g.textAlign='center'; g.lineWidth=4/Z; g.strokeStyle='#1a0d14';
+            const y=p.y-sb.radius*ssc-10-q*18; g.strokeText(String(Math.round(lv.damage)),p.x,y); g.fillStyle='#fff0a0'; g.fillText(String(Math.round(lv.damage)),p.x,y); g.restore(); }); });
+        hero.draw(g,'idle',u,FEET.x,FEET.y,2,false);
+        if(et<0||et>dur) return;
+        if(mode==='bounce'){ let t=et; for(let k=1;k<path.length;k++){ const a=path[k-1], b=path[k], L=Math.hypot(b.x-a.x,b.y-a.y)/speed;
+            if(t<=L){ const q=t/L; fx.draw(g,flyAnim(fx,Math.atan2(b.y-a.y,b.x-a.x)),et,a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q,sc);
+              g.save(); g.strokeStyle='rgba(255,240,160,.5)'; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke(); g.restore(); break; } t-=L; } }
+        else if(mode==='line'){ if(extra.beam){ if(et<extra.ch){ fx.draw(g,'charge',et,hc.x,hc.y,sc); } else { const k=et-extra.ch, seg=fx.fs[0]*sc*(fx.meta.px_scale||1);
+              for(let j=0;j*seg<VW;j++) fx.draw(g,'beam',k,hc.x+seg*(j+0.5),hc.y,sc); } }
+          else fx.draw(g,flyAnim(fx,0),et,hc.x+speed*et,hc.y,sc); }
+        else if(mode==='rain'){ extra.drops.forEach(d=>{ const k=u-d.t; if(k>=0&&k<fx.duration('drop')) fx.draw(g,'drop',k,d.x,d.y,sc); }); }
+        else if(mode==='cluster'){ const k=u-extra.hitAt; if(k<0) fx.draw(g,flyAnim(fx,0),et,hc.x+speed*et,hc.y,sc);
+          else if(extra.boom&&k<extra.boom.duration('impact')) extra.boom.draw(g,'impact',k,extra.c.x,extra.c.y,sc); } } };
   }
   // wire (Dây thép): two stakes across the dummy's way, the wire between their tops; it walks in and is cut every
   // rehit s until the wire's cuts run out or it times out (run.gd _step_wires)
@@ -1072,6 +1119,8 @@ function skillPane(pane,s){
     drawGround(g,FEET.x,FEET.y,1,1e9,VW,VH);
     if(Z<2){ g.setTransform(1,0,0,1,0,0); g.fillStyle='rgba(0,0,0,0)'; g.setTransform(Z,0,0,Z,0,0); }
     const u=clock%sc.period, et=u-sc.lead, hp0=Number(dummy.stats.hp||10);
+    if(sc.kind==='multi'){ sc.draw(g,u); g.setTransform(1,0,0,1,0,0); g.font='12px system-ui'; g.textAlign='left'; g.fillStyle='#e9eef8';
+      g.fillText('×'+Z.toFixed(2).replace(/\.?0+$/,'')+' · Cấp '+lv.level+' · '+lv.sprite+' · nhiều hình nhân: xem chiêu lan ra thế nào · sát thương '+lv.damage,10,18); return; }
     const done=sc.hits.filter(h=>h<=u), hp=Math.max(0,hp0-done.length*lv.damage), lastHit=done.length?done[done.length-1]:-9;
     const lethal=hp<=0;
     // the dummy never dies or fades: red flash on each hit, hp bar from the first hit, full hp next loop
