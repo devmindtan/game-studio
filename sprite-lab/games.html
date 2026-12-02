@@ -615,7 +615,7 @@ const SPECIAL_HOW={stun_nova:'Theo nhịp: làm choáng mọi quái trong vòng 
   dash_proc:'Mỗi lần lướt (Space) thì kích hoạt.',burn_aura:'Luôn bật: quái đứng gần bị dính trạng thái liên tục.',
   crit_burst:'Đòn chí mạng nổ thêm một vòng quanh mục tiêu; có thời gian nghỉ.',assassinate:'Theo nhịp: chém quái NHIỀU MÁU nhất gần đó.',
   passive:'Chỉ số cộng thẳng, không có hiệu ứng riêng.'};
-function castHow(s){ const p=s.params||{}, h=p.seek?'Mỗi thanh tự bay vào một quái khác nhau (không xoè quạt).':CAST_HOW[p.cast];
+function castHow(s){ const p=s.params||{}, h=p.recast_on_return?'Dao bay tới quái gần nhất rồi quay về tay; về tay là phóng lại ngay (không hồi chiêu), quái càng gần càng nhanh.':p.seek?'Mỗi thanh tự bay vào một quái khác nhau (không xoè quạt).':CAST_HOW[p.cast];
   return h?'Cách ra chiêu: '+h:''; }
 
 /* ---------- item skills: legendary "special" effects + buff auras (user 2026-11-18) ------- */
@@ -1042,13 +1042,18 @@ function skillPane(pane,s){
     FEET={x:60,y:VH/2+24};
     const hb0=hero.meta.body, hc={x:FEET.x+(hb0?(hb0.center[0]-hero.anchor[0])*2:0),y:FEET.y+(hb0?(hb0.center[1]-hero.anchor[1])*2:-26)};
     const ssc=dummy.stats.scale||2, sb=sl.meta.body||{center:sl.anchor,radius:8};
-    const dist=travel*0.6, target={x:hc.x+dist,y:hc.y};
+    const boomer=shot&&s.params.boomerang;   // Dao hồi (user 2026-12-03): out to the monster, back, thrown again at once
+    const dist=boomer?Math.min(110,travel*0.6):travel*0.6, target={x:hc.x+dist,y:hc.y};
     const slFeet={x:target.x-(sb.center[0]-sl.anchor[0])*ssc,y:target.y-(sb.center[1]-sl.anchor[1])*ssc};
     const hitAt=dash?time*0.5:dist/speed;
     // the hit's explosion: the level's impact sprite (impact_tiers) like the game, else the shot's own
     const boom=lv.impact&&sheets[lv.impact]?sheets[lv.impact]:(fx.has('impact')?fx:null);
     // a wave flies for its own duration (its anim loops), not one pass of the anim
     const lead=0.3, dur=dash?time+0.35:shot?hitAt+(boom?boom.duration('impact'):0.2):lvNum(s.params.duration,lv,fx.duration(fly));
+    if(boomer){ const out=dist/speed, loops=4, cyc=2*out; const hits=[];
+      for(let k=0;k<loops;k++){ hits.push(0.3+k*cyc+out-0.02); hits.push(0.3+k*cyc+out+0.04); }
+      return {fx,boom:null,hero,sl,kind:'boomer',anim:fly,sc:2*lv.size,hb:null,lead:0.3,dur:loops*cyc,a0:out,a1:out+0.1,
+        hits,fxAt:{x:hc.x,y:hc.y},hcx:hc.x,hcy:hc.y,slFeet,target,ssc,sb,hc,period:0.3+loops*cyc+0.8,time,speed,travel,out,cyc}; }
     return {fx,boom,hero,sl,kind:dash?'dash':shot?'shot':'wave',anim:dash?'dash':fly,sc:2*lv.size,hb:null,lead,dur,a0:hitAt,a1:hitAt+0.1,
       hits:[lead+hitAt],fxAt:{x:hc.x,y:hc.y},hcx:hc.x,hcy:hc.y,slFeet,target,ssc,sb,hc,period:lead+dur+0.8,time,speed,travel};
   }
@@ -1090,7 +1095,7 @@ function skillPane(pane,s){
       if(et>0.25){ g.strokeStyle='#e8eef8'; g.lineWidth=2; g.beginPath(); g.moveTo(w.x,w.y0-40); g.lineTo(w.x,w.y1-40); g.stroke(); } }
     if(done.length){ const r=sc.sb.radius*sc.ssc, w=Math.max(16,r*2), top={x:Math.round(TX-w/2),y:Math.round(TY-r-8)};
       g.fillStyle='#1a0d14'; g.fillRect(top.x-1,top.y-1,w+2,5); g.fillStyle='#e6404d'; g.fillRect(top.x,top.y,Math.round(w*hp/hp0),3); }
-    if(underHero&&sc.kind!=='dash'&&sc.kind!=='shot'&&sc.kind!=='wire'&&et>=0&&et<sc.dur){
+    if(underHero&&sc.kind!=='dash'&&sc.kind!=='shot'&&sc.kind!=='wire'&&sc.kind!=='boomer'&&et>=0&&et<sc.dur){
       const at=(sc.kind==='orbit'||sc.loop)?et%sc.fx.duration(sc.anim):et;
       sc.fx.draw(g,sc.anim,at,sc.fxAt.x,sc.fxAt.y,sc.sc);   // ring/ground wave behind the hero
     }
@@ -1100,11 +1105,13 @@ function skillPane(pane,s){
         sc.hero.draw(g,'dash',et,x,FEET.y,2,false); }
       else sc.hero.draw(g,'idle',u,et>=sc.dur?FEET.x+sc.travel:FEET.x,FEET.y,2,false);
     } else sc.hero.draw(g,'idle',u,FEET.x,FEET.y,2,false);
+    if(sc.kind==='boomer'&&et>=0&&et<sc.dur){ const k=et%sc.cyc, back=k>sc.out, d=sc.speed*(back?sc.cyc-k:k);
+      const an=back&&sc.fx.has('fly_180')?'fly_180':sc.anim; sc.fx.draw(g,an,et,sc.fxAt.x+d,sc.fxAt.y,sc.sc); }
     if(sc.kind==='wave'&&et>=0&&et<sc.dur){ sc.fx.draw(g,sc.anim,et,sc.fxAt.x+sc.speed*et,sc.fxAt.y,sc.sc); }
     else if(sc.kind==='shot'&&et>=0&&et<sc.dur){
       if(et<sc.a0) sc.fx.draw(g,sc.anim,et%sc.fx.duration(sc.anim),sc.fxAt.x+sc.speed*et,sc.fxAt.y,sc.sc);   // flying
       else if(sc.boom) sc.boom.draw(g,'impact',et-sc.a0,sc.target.x,sc.target.y,sc.sc); }         // hit
-    else if(sc.kind!=='dash'&&sc.kind!=='shot'&&sc.kind!=='wire'){
+    else if(sc.kind!=='dash'&&sc.kind!=='shot'&&sc.kind!=='wire'&&sc.kind!=='boomer'){
       const active=sc.kind==='orbit'||(et>=sc.a0&&et<sc.a1);
       if(showHb&&sc.hb) drawHb(g,sc.hb,sc.hcx,sc.hcy,sc.hs||sc.sc,true);
       if(showHb){ g.strokeStyle='rgba(110,255,140,.8)'; g.lineWidth=1.5; g.beginPath(); g.arc(sc.target.x,sc.target.y,sc.sb.radius*sc.ssc,0,Math.PI*2); g.stroke(); }
@@ -1123,7 +1130,7 @@ function skillPane(pane,s){
     const hitNow=done.length&&u-lastHit<0.3;
     g.setTransform(1,0,0,1,0,0);
     g.font='12px system-ui'; g.textAlign='left'; g.fillStyle='#e9eef8';
-    g.fillText('×'+Z.toFixed(2).replace(/\.?0+$/,'')+' · Cấp '+lv.level+' · '+lv.sprite+' · '+({melee:'chém gần',orbit:'xoáy quanh người',cast:'bắn ra '+(s.params.cast_range||0)+' px',self:'quanh người',wave:'bay '+(s.params.speed||0)+' px/s',shot:'đạn bay '+(s.params.speed||0)+' px/s'+(s.params.explode?', nổ':'')+(s.params.pierce?', xuyên':''),dash:'lướt '+(s.params.distance||0)+' px (Space)',wire:'dây giăng '+(s.params.wire_len||0)+' px'})[sc.kind]+(s.params.cast==='on_hit'?' · '+(s.params.charge_frac?'bung khi bạn nhận đủ '+Math.round(s.params.charge_frac*100)+'% máu':'bung khi bị đánh'):'')+(sc.zone?' · để lại vùng '+sc.zone.life+' s':'')+(sc.loop?' · tồn tại '+sc.dur+' s':'')+' · sát thương '+lv.damage+' · slime '+hp0+' máu',10,18);
+    g.fillText('×'+Z.toFixed(2).replace(/\.?0+$/,'')+' · Cấp '+lv.level+' · '+lv.sprite+' · '+({melee:'chém gần',orbit:'xoáy quanh người',cast:'bắn ra '+(s.params.cast_range||0)+' px',self:'quanh người',wave:'bay '+(s.params.speed||0)+' px/s',boomer:'dao hồi: về tay là phóng lại ngay, không hồi chiêu',shot:'đạn bay '+(s.params.speed||0)+' px/s'+(s.params.explode?', nổ':'')+(s.params.pierce?', xuyên':''),dash:'lướt '+(s.params.distance||0)+' px (Space)',wire:'dây giăng '+(s.params.wire_len||0)+' px'})[sc.kind]+(s.params.cast==='on_hit'?' · '+(s.params.charge_frac?'bung khi bạn nhận đủ '+Math.round(s.params.charge_frac*100)+'% máu':'bung khi bị đánh'):'')+(sc.zone?' · để lại vùng '+sc.zone.life+' s':'')+(sc.loop?' · tồn tại '+sc.dur+' s':'')+' · sát thương '+lv.damage+' · slime '+hp0+' máu',10,18);
     if(!sc.hits.length){ g.fillStyle='#ff8a8a'; g.fillText('Không trúng hình nhân ở vị trí này',10,36); }
     if(hitNow){ g.font='bold 22px system-ui'; g.fillStyle='#ffd36b'; g.textAlign='center'; g.fillText(lethal?'HẠ!':'TRÚNG!',W/2,40); }
   });
