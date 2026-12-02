@@ -836,6 +836,8 @@ function classBar(m,onPick){
 }
 const PREF=['slash_right','spin','fly','burst','spell','attack'];
 function effectAnim(sh){ for(const p of PREF) if(sh.has(p)) return p; return sh.anims[0].name; }
+// a skill number that may be one value or one per level (blade_ring duration [2.5, 2.8, ...])
+function lvNum(v,lv,dflt){ if(Array.isArray(v)) v=v[Math.min((lv&&lv.level||1)-1,v.length-1)]; const n=Number(v); return v==null||isNaN(n)?dflt:n; }
 function hbAt(sh,anim){ const a=sh.anim(anim); return a.hitbox||null; }
 function hbTimes(sh,anim,hb){ const a=sh.anim(anim); const tt=i=>{let s=0; for(let k=0;k<i;k++) s+=sh.ms(a,k); return s/1000;};
   return hb&&hb.active?[tt(hb.active[0]),tt(hb.active[1]+1)]:[0,sh.duration(anim)];}
@@ -990,7 +992,7 @@ function skillPane(pane,s){
     const dist=kind==='cast'?cast:reach+sb.radius*ssc*0.4;
     const fxAt=kind==='cast'?{x:hc.x+cast,y:hc.y}:hc;
     const target={x:hc.x+dist,y:hc.y}, slFeet={x:target.x-(sb.center[0]-sl.anchor[0])*ssc,y:target.y-(sb.center[1]-sl.anchor[1])*ssc};
-    const lead=0.3, dur=kind==='orbit'?Number(s.params.duration||fx.duration(anim)):fx.duration(anim);
+    const lead=0.3, dur=kind==='orbit'?lvNum(s.params.duration,lv,fx.duration(anim)):fx.duration(anim);
     const [a0,a1]=hbTimes(fx,anim,hb);
     const ticks=kind==='orbit'?Math.max(1,Number(s.params.ticks||1)):1;
     const hcx=fxAt.x+((hb&&hb.center?hb.center[0]:fx.anchor[0])-fx.anchor[0])*hs, hcy=fxAt.y+((hb&&hb.center?hb.center[1]:fx.anchor[1])-fx.anchor[1])*hs;
@@ -1000,7 +1002,7 @@ function skillPane(pane,s){
     // again every "rehit" s; a zone (Độc vụ, đất cháy, Bom khói, hố hút) stays "time" s after the hit
     const P=s.params, li=lv.level-1;
     let D=dur, loop=false;
-    if(kind!=='orbit'&&Number(P.duration)>fx.duration(anim)+0.05){ D=Number(P.duration); loop=true;
+    if(kind!=='orbit'&&lvNum(P.duration,lv,0)>fx.duration(anim)+0.05){ D=lvNum(P.duration,lv,0); loop=true;
       if(lands){ hits=[]; for(let t=a0;t<D;t+=Number(P.rehit||0.5)) hits.push(lead+t); } }
     let zone=null;
     if(ZD){ const zn=zoneNames[Math.min(li,zoneNames.length-1)]; const r0=(hb&&hb.radius?hb.radius*hs:40)*Number(ZD.radius_mul||1);
@@ -1031,7 +1033,7 @@ function skillPane(pane,s){
     const dash=how==='active', shot=how==='projectile', time=Number(s.params.time||0.18), speed=Number(s.params.speed||300);
     // the flight anim the sheet has: fly_right (4-way), fly_000 (16 directions drawn per angle), sweep_right (old wave)
     const fly=['fly_right','fly_000','sweep_right'].find(n=>fx.has(n))||'fly_right';
-    const travel=dash?Number(s.params.distance||130):shot?Math.min(speed*Number(s.params.duration||1),260):Math.min(speed*Number(s.params.duration||fx.duration(fly)),420);
+    const travel=dash?Number(s.params.distance||130):shot?Math.min(speed*lvNum(s.params.duration,lv,1),260):Math.min(speed*lvNum(s.params.duration,lv,fx.duration(fly)),420);
     setView(); fitView(fx,lv);
     FEET={x:60,y:VH/2+24};
     const hb0=hero.meta.body, hc={x:FEET.x+(hb0?(hb0.center[0]-hero.anchor[0])*2:0),y:FEET.y+(hb0?(hb0.center[1]-hero.anchor[1])*2:-26)};
@@ -1042,7 +1044,7 @@ function skillPane(pane,s){
     // the hit's explosion: the level's impact sprite (impact_tiers) like the game, else the shot's own
     const boom=lv.impact&&sheets[lv.impact]?sheets[lv.impact]:(fx.has('impact')?fx:null);
     // a wave flies for its own duration (its anim loops), not one pass of the anim
-    const lead=0.3, dur=dash?time+0.35:shot?hitAt+(boom?boom.duration('impact'):0.2):Number(s.params.duration||fx.duration(fly));
+    const lead=0.3, dur=dash?time+0.35:shot?hitAt+(boom?boom.duration('impact'):0.2):lvNum(s.params.duration,lv,fx.duration(fly));
     return {fx,boom,hero,sl,kind:dash?'dash':shot?'shot':'wave',anim:dash?'dash':fly,sc:2*lv.size,hb:null,lead,dur,a0:hitAt,a1:hitAt+0.1,
       hits:[lead+hitAt],fxAt:{x:hc.x,y:hc.y},hcx:hc.x,hcy:hc.y,slFeet,target,ssc,sb,hc,period:lead+dur+0.8,time,speed,travel};
   }
