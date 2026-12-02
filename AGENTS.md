@@ -94,7 +94,7 @@ xuất kéo dài thì khuyên người dùng mở phiên mới ở đó.
   người dùng lưu nguyên ở `sprite-lab/sources/user/` và là bản gốc. Agent chỉ dựng animation, chỉnh sửa hoặc nâng cấp
   **trên chính bản vẽ đó**, không tự tạo nhân vật hay thiết kế mới; thấy cần đổi thiết kế thì hỏi trước. Sprite không
   phải nhân vật (hiệu ứng, icon…) vẫn theo skill `pixel-sprite`.
-- **Chỉ sửa đúng cái người dùng chỉ ra** (người dùng 2026-11-22): một nhận xét chung đi kèm yêu cầu cụ thể (ví dụ "game 2D nên thiết kế kiểu 2D") chỉ áp cho những thứ được chỉ; thứ khác có thể liên quan thì liệt kê và hỏi trước, không tự sửa (đã lỡ vẽ lại ấn Cột thánh quang, phải hoàn tác).
+- **Chỉ sửa đúng cái người dùng chỉ ra** (người dùng 2026-11-22): một nhận xét chung đi kèm yêu cầu cụ thể (ví dụ "game 2D nên thiết kế kiểu 2D") chỉ áp cho những thứ được chỉ; thứ khác có thể liên quan thì liệt kê và hỏi trước, không tự sửa (đã lỡ vẽ lại ấn Cột thánh quang, phải hoàn tác). Lời nhận xét về hình khớp với hơn một chi tiết ("cái border": vòng sóng, viền tối hay lớp trắng?) thì hỏi lại chi tiết nào trước khi xoá (bài học 2026-12-03).
 - **Việc "tạm dừng" / "tuỳ chọn" trong tài liệu không phải việc còn dở** (người dùng 2026-11-23): không đưa vào danh sách việc cần làm và không làm tiếp khi chưa hỏi; khi báo việc còn lại, ghi rõ "tuỳ chọn, chỉ làm khi bạn muốn" (đã lỡ vẽ lại Chém kiếm, vốn chỉ là nhầm tên với Sóng kiếm).
 - **Nhân vật giữ thiết kế minifig 48×48 gốc** (người dùng 2026-11-23, sau khi thử chibi tự vẽ rồi LPC adult:
   "giữ cái cũ đi"). Bản LPC vẫn nằm sau công tắc `hero_art` ("minifig" | "lpc") trong `run_config.json` của
