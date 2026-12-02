@@ -398,7 +398,7 @@ def check_ground(meta, strip_img):
 
 
 HITBOX_ALPHA = 96  # pixels fainter than this (glow, haze) never count as the hit area
-HITBOX_SHAPES = ("arc", "circle", "rect")
+HITBOX_SHAPES = ("arc", "circle", "rect", "line")
 
 
 def _hit_pixels(frames, centre, alpha_min=HITBOX_ALPHA):
@@ -457,6 +457,7 @@ def fit_hitbox(frames, spec):
     Shapes:
       circle: radius (outer), inner (min distance from center)
       arc:    circle + dir_deg, half_angle_deg
+      line:   dir_deg + half_w (along it), half_h (across it): a turned box around center
       rect:   half_w, half_h (axis-aligned bounding box of solid pixels),
               and center is set to the box centre (the spec's center is ignored
               for measurement but kept for reference; we store measured center).
@@ -481,6 +482,12 @@ def fit_hitbox(frames, spec):
     pts = _hit_pixels(active_frames, spec["center"])
     if not pts:
         raise ValueError("hitbox: the active frames have no solid pixels")
+    if shape == "line":   # a box turned to dir_deg (Tường lửa across the monsters' way): extent along and across
+        direction = float(spec.get("dir_deg", 0.0))
+        along = [abs(d * math.cos(math.radians(a - direction))) for d, a in pts]
+        across = [abs(d * math.sin(math.radians(a - direction))) for d, a in pts]
+        return {"shape": "line", "center": [float(v) for v in spec["center"]], "active": [int(first), int(last)],
+                "dir_deg": direction, "half_w": float(math.ceil(max(along))), "half_h": float(math.ceil(max(across)))}
     box = {"shape": shape, "center": [float(v) for v in spec["center"]], "active": [int(first), int(last)],
            "radius": float(math.ceil(max(d for d, _ in pts))),
            "inner": float(math.floor(min(d for d, _ in pts)))}
