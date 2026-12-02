@@ -125,33 +125,45 @@ def _flame(c, x, base, h, f, k):
 
 
 def fire_wall():
-    """Tường lửa (user 2026-12-02: "phải ngang, tồn tại một khoảng thời gian, sát thương duy trì và thiêu đốt"):
-    a long low wall of flames across the ground that rises, burns for ~2.5 s flickering, then sinks to embers.
-    The game hits every rehit s while it burns (rect hitbox) and each hit burns."""
-    R = 80
-    W, H = 2 * R + 16, 72
-    C, G = W // 2, H - 12
-    n = 8                                                                # a loop; the game keeps it "duration" s
-    out, masks = [], []
-    for f in range(n):
-        c = Canvas(W, H)
-        rise = 1.0
-        c.rect(C - R, G - 3, C + R, G + 4, "#3a1810")                    # the scorched strip under it
-        c.rect(C - R + 4, G - 1, C + R - 4, G + 2, FIRE[0])
-        for k in range(15):                                              # a row of flames along the strip
-            x = C - R + 6 + k * (2 * R - 12) // 14
-            h = int((18 + ((k * 7 + f) % 5) * 4) * rise)                 # each flame flickers on its own beat
-            if h > 2:
-                _flame(c, x, G, h, f, k)
-        for k in range(9):                                               # embers rising off the wall
-            c.pixel(C - R + 8 + k * 18, G - 30 - ((f * 3 + k * 5) % 14), FIRE[2 + (k % 2)])
-        c.outline(OUT)
-        out.append(c)
-        m = Canvas(W, H)
-        m.rect(C - R, G - 22, C + R, G + 2, "#ffffff")
-        masks.append(m)
-    return [("burst", FxFrames(out, masks), 12.0, True, {"hitbox": {"shape": "rect", "center": [C, G - 10],
-                                                                    "active": [0, n - 1]}})], (float(C), float(G - 10))
+    """Tường lửa (user 2026-12-02: "phải ngang, tồn tại một khoảng thời gian, sát thương duy trì và thiêu đốt"; 2026-12-03:
+    "cast theo hướng của quái vật… linh hoạt ngang dọc chéo"): a long low wall of flames laid ACROSS the way to the
+    monster, so fly_<deg> (the direction to it, 8 ways) draws the strip square to <deg>; flames always rise upward.
+    It burns as a loop the game keeps "duration" s, hitting every rehit s (a "line" hitbox turned with the strip)."""
+    R = 72
+    S = 192
+    C = S // 2
+    n = 8
+    anims = []
+    for deg in (0, 45, 90, 135, 180, 225, 270, 315):
+        wa = math.radians(deg + 90)                                      # the wall's own axis
+        ux, uy = math.cos(wa), math.sin(wa)
+        px, py = -uy, ux
+        out, masks = [], []
+        for f in range(n):
+            c = Canvas(S, S)
+            def band(hw, col):
+                c.polygon([(int(C - ux * R + px * hw), int(C - uy * R + py * hw)), (int(C + ux * R + px * hw), int(C + uy * R + py * hw)),
+                           (int(C + ux * R - px * hw), int(C + uy * R - py * hw)), (int(C - ux * R - px * hw), int(C - uy * R - py * hw))], col)
+            band(5, "#3a1810")                                           # the scorched strip
+            band(2, FIRE[0])
+            spots = sorted(range(15), key=lambda k: uy * (k - 7))        # back flames first (higher on screen)
+            for k in spots:
+                s_ = -R + 6 + k * (2 * R - 12) / 14
+                x, y = int(C + ux * s_), int(C + uy * s_)
+                h = 16 + ((k * 7 + f) % 5) * 4
+                _flame(c, x, y + 2, h, f, k)
+            for k in range(7):                                           # embers rising off it
+                s_ = -R + 10 + k * (2 * R - 20) / 6
+                c.pixel(int(C + ux * s_), int(C + uy * s_) - 26 - ((f * 3 + k * 5) % 12), FIRE[2 + (k % 2)])
+            c.outline(OUT)
+            out.append(c)
+            m = Canvas(S, S)
+            m.polygon([(int(C - ux * R + px * 12), int(C - uy * R + py * 12)), (int(C + ux * R + px * 12), int(C + uy * R + py * 12)),
+                       (int(C + ux * R - px * 12), int(C + uy * R - py * 12)), (int(C - ux * R - px * 12), int(C - uy * R - py * 12))], "#ffffff")
+            masks.append(m)
+        anims.append(("fly_%03d" % deg, FxFrames(out, masks), 12.0, True,
+                      {"hitbox": {"shape": "line", "center": [C, C], "dir_deg": float(deg + 90) % 360.0, "active": [0, n - 1]}}))
+    return anims, (float(C), float(C))
 
 
 def black_hole():
