@@ -96,49 +96,67 @@ def frost_arrow():
     return _flying(W, H, draw, 38, 88)
 
 
-def land_mine():
-    R = 34
-    S = 2 * R + 16
+def land_mine(tier=0):
+    """Mìn nổ (user 2026-12-03): the mine itself is the same at every tier (no tier dress, no white rim); only the
+    blast grows: wider (R 34..58), more fire layers, more chunks and smoke, a darker crater. Frames 0-3: the buried
+    mine, its light blinking (the run shows frame 3 while it waits); 4-7 the blast hits; then smoke and crater."""
+    R = 34 + tier * 6
+    S = 2 * R + 20
     C = S // 2
     out = []
-    for f in range(14):
+    for f in range(16):
         c = Canvas(S, S)
         if f <= 3:                                           # buried: a steel lid, the light blinking
             c.ellipse(C - 9, C - 4, C + 9, C + 4, "#3a3448")
             c.ellipse(C - 7, C - 3, C + 7, C + 2, STEEL[0])
             c.ellipse(C - 2, C - 2, C + 2, C + 1, "#ff3a3a" if f % 2 else "#7a1410")
-        elif f <= 9:                                         # the blast: a ragged fireball and a ring of dirt
-            g = min(1.0, (f - 3) / 2.0)
-            r = R * g
-            for j in range(8):
-                a = j * math.tau / 8 + 0.4
-                d = r * 0.5
-                pr = int(r * 0.4 * (1.0 if f <= 7 else 0.7))
-                x, y = int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.8)
-                c.ellipse(x - pr, y - pr, x + pr, y + pr, FIRE[1] if f <= 7 else "#5a5468")
+        else:
+            if f >= 6:                                       # the crater, bigger with the blast
+                cr = 10 + tier * 2
+                c.ellipse(C - cr, C - cr // 2 + 2, C + cr, C + cr // 2 + 2, "#2a1e18")
+                c.ellipse(C - cr + 4, C - cr // 2 + 4, C + cr - 4, C + cr // 2, "#14100c")
+            if f == 4:                                       # the flash
+                c.ellipse(C - R // 2, C - R // 3, C + R // 2, C + R // 3, FIRE[3])
+            if 4 <= f <= 10:                                 # the fireball: rising, layered, breaking up
+                g = min(1.0, (f - 3) / 2.5)
+                r = R * g * (0.85 if f <= 8 else 0.7)
+                lift = (f - 4) * (1 + tier // 2)
+                for j in range(9 + tier * 2):
+                    a = j * math.tau / (9 + tier * 2) + 0.4
+                    d = r * (0.45 + 0.12 * (j % 2))
+                    pr = int(r * (0.38 - 0.04 * (j % 3)))
+                    x, y = int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.75) - lift
+                    c.ellipse(x - pr, y - pr, x + pr, y + pr, FIRE[0] if f >= 9 else FIRE[1])
+                    if f <= 8:
+                        c.ellipse(x - pr // 2, y - pr // 2, x + pr // 2, y + pr // 2, FIRE[2])
                 if f <= 7:
-                    c.ellipse(x - pr // 2, y - pr // 2, x + pr // 2, y + pr // 2, FIRE[2])
-            if f <= 6:
-                rc = int(r * 0.4)
-                c.ellipse(C - rc, C - rc, C + rc, C + rc, FIRE[3])
-            for k in range(10):
-                a = k * math.tau / 10
-                d = r + 2 + (f - 4) * 2
-                if d < C - 1:
-                    c.rect(int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.8), int(C + math.cos(a) * d) + 1,
-                           int(C + math.sin(a) * d * 0.8) + 1, "#7a5a3a")
-        else:                                                # a crater, smoke thinning
-            k = f - 10
-            c.ellipse(C - 12, C - 6, C + 12, C + 6, "#2a1e18")
-            for j in range(4):
-                a = j * math.tau / 4 + k * 0.4
-                r2 = 6 - k
-                if r2 > 1:
-                    x, y = int(C + math.cos(a) * (8 + k * 3)), int(C - 6 - k * 3 + math.sin(a) * 3)
-                    c.ellipse(x - r2, y - r2, x + r2, y + r2, "#5a5468")
+                    rc = int(r * (0.35 + 0.03 * tier))
+                    c.ellipse(C - rc, C - rc - lift, C + rc, C + rc - lift, FIRE[3])
+            if 4 <= f <= 8:                                  # the shock ring along the ground (orange, no white)
+                rr = int(12 + (R - 10) * (f - 4) / 4)
+                for k in range(int(rr * 6) + 8):
+                    a = k * math.tau / (int(rr * 6) + 8)
+                    for j in range(2 + (tier >= 2)):
+                        c.pixel(int(C + math.cos(a) * (rr - j)), int(C + math.sin(a) * (rr - j) * 0.6), FIRE[2] if j == 0 else FIRE[1])
+            if 5 <= f <= 12:                                 # dirt chunks thrown up and falling
+                for k in range(8 + tier * 3):
+                    a = k * math.tau / (8 + tier * 3) + 0.2
+                    d = R * 0.7 + (f - 5) * (R / 10)   # from the fireball edge outward
+                    if d < C - 3:
+                        x = int(C + math.cos(a) * d)
+                        y = int(C + math.sin(a) * d * 0.7 - 14 * math.sin(math.pi * min(1.0, (f - 5) / 7)) + (f - 5))
+                        c.rect(x - 1, y - 1, x + 1, y + 1, "#7a5a3a" if k % 2 else "#4a3424")
+            if f >= 9:                                       # smoke rolling up and thinning
+                k = f - 9
+                for j in range(5 + tier):
+                    a = j * math.tau / (5 + tier) + k * 0.3
+                    r2 = 7 + tier - k
+                    if r2 > 1:
+                        x, y = int(C + math.cos(a) * (8 + k * 3)), int(C - 8 - k * 3 + math.sin(a) * 4)
+                        c.ellipse(x - r2, y - r2, x + r2, y + r2, "#5a5468" if j % 2 else "#3a3448")
         c.outline(OUT)
         out.append(c)
-    out = FxFrames(out, [mask_disk(S, S, C, C, R if 4 <= k <= 7 else 0) for k in range(len(out))])
+    out = FxFrames(out, [mask_disk(S, S, C, C, int(12 + (R - 10) * (k - 4) / 4) if 4 <= k <= 7 else 0) for k in range(len(out))])
     return [("burst", out, 12.0, False, {"hitbox": {"shape": "circle", "center": [C, C], "radius": float(R), "active": [4, 7]}})], (float(C), float(C))
 
 
@@ -189,8 +207,11 @@ def thunder_arrow():
 MAKERS = {"long-arrow": long_arrow, "fan-arrow": fan_arrow, "frost-arrow": frost_arrow, "land-mine": land_mine,
           "thunder-arrow": thunder_arrow}
 BASE, TIER = tierkit2.split(NAME)   # <name>, <name>-ii .. -v: the I..V looks (tierkit2)
-ANIM, ANCHOR = MAKERS[BASE]()
-ANIM = tierkit2.tierize(ANIM, TIER)
+if BASE == "land-mine":   # its tiers change the blast, not the mine (user 2026-12-03): no tierkit2 dress
+    ANIM, ANCHOR = land_mine(TIER)
+else:
+    ANIM, ANCHOR = MAKERS[BASE]()
+    ANIM = tierkit2.tierize(ANIM, TIER)
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=ANCHOR, preview_scale=2, gif_scale=2)
