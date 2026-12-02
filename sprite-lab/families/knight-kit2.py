@@ -141,45 +141,63 @@ def flying_sword():
 
 
 def judgement():
-    R = 34
-    W, H = 2 * R + 20, 120
-    C, G = W // 2, H - 26                                    # centre x, ground y
+    """Phán quyết (user 2026-12-02: "một thanh kiếm to cắm xuống đất gây chấn động, sao có cột thánh quang"):
+    a warning mark, a big steel sword drops and plunges in, a white flash, a quake ring with radial cracks and
+    dust; the sword shakes, then fades. No light column."""
+    R = 56
+    W, H = 2 * R + 24, 176
+    C, G = W // 2, H - 34                                    # centre x, ground y
+    STL = ("#4a5468", "#9aa6bc", "#e8eef8")
+    DST = ("#6a5a48", "#9a8a70")
     out = []
-    for f in range(18):
+    hit = (8, 10)
+    def sword(tipy, dx=0):
+        x = C + dx
+        top = tipy - 96
+        c.polygon([(x - 8, top + 22), (x + 8, top + 22), (x + 8, tipy - 12), (x, tipy), (x - 8, tipy - 12)], STL[1])
+        c.polygon([(x - 8, top + 22), (x - 2, top + 22), (x - 2, tipy - 8), (x - 8, tipy - 12)], STL[0])
+        c.line(x + 3, top + 24, x + 3, tipy - 10, STL[2], 1)
+        c.rect(x - 20, top + 16, x + 20, top + 21, GOLD[1])                        # the cross-guard
+        c.rect(x - 20, top + 19, x + 20, top + 21, GOLD[0])
+        c.rect(x - 3, top, x + 3, top + 15, "#5a3a1e")                             # the grip
+        c.ellipse(x - 5, top - 6, x + 5, top + 3, GOLD[1])                         # the pommel
+    for f in range(16):
         c = Canvas(W, H)
-        rr = int(R * 0.9)
-        c.ellipse(C - rr, G - rr // 2, C + rr, G + rr // 2, LIGHT[0], fill=False)   # the mark on the ground
-        if f < 6:                                             # the sword falls from above
-            tip = 8 + f * (G - 8) // 6
+        if f <= 7:                                                                  # the mark on the ground
+            rr = R - 6
+            c.ellipse(C - rr, G - rr // 2, C + rr, G + rr // 2, GOLD[1] if f % 2 else GOLD[0], fill=False)
+        if f <= 6:                                                                  # it falls, faster and faster
+            tip = int(4 + (G + 10 - 4) * (f / 6.0) ** 1.7) - 10
+            if f >= 3:
+                c.line(C, max(0, tip - 150), C, tip - 100, STL[2], 1)               # a speed streak above it
+            sword(min(tip, G + 6))
         else:
-            tip = G
-        if f < 11:
-            top = tip - 54
-            c.line(C, max(0, top - 10), C, top + 4, LIGHT[1], 2)                       # its light trail
-            c.polygon([(C - 4, top + 12), (C + 4, top + 12), (C + 4, tip - 6), (C, tip), (C - 4, tip - 6)], LIGHT[2])
-            c.line(C, top + 12, C, tip - 2, "#ffffff", 1)
-            c.rect(C - 9, top + 9, C + 9, top + 11, GOLD[2])                           # guard
-            c.rect(C - 1, top, C + 1, top + 8, GOLD[1])                               # grip
-            if f >= 6:                                            # stuck: the mark fills, pulsing
-                c.ellipse(C - rr + 3, G - rr // 2 + 2, C + rr - 3, G + rr // 2 - 2, LIGHT[1] if f % 2 else LIGHT[0], fill=False)
-        else:                                                    # it bursts in a column of light
-            k = f - 11
-            hw = int(R * (1.0 if k < 3 else max(0.2, 1.0 - (k - 2) * 0.2)))
-            c.ellipse(C - hw, G - hw // 2, C + hw, G + hw // 2, LIGHT[1] if k < 4 else LIGHT[0])
-            if k < 5:
-                c.rect(C - hw // 2, max(0, G - 90 + k * 6), C + hw // 2, G, LIGHT[2] if k < 3 else LIGHT[1])
-                c.rect(C - hw // 5, max(0, G - 90 + k * 6), C + hw // 5, G, "#ffffff")
-            for j in range(6):
-                a = j * math.tau / 6 + k * 0.4
-                d = hw + 2 + k * 3
-                if k < 6:
-                    c.pixel(int(C + math.cos(a) * d), int(G + math.sin(a) * d * 0.5), LIGHT[3])
+            k = f - 7
+            if k <= 1:                                                              # impact flash
+                c.ellipse(C - 34, G - 14, C + 34, G + 14, STL[2])
+            if 1 <= k <= 6:                                                         # the quake ring runs out
+                g = min(1.0, k / 3.0)
+                r = 14 + (R - 14) * g
+                for w, col in ((5, DST[0]), (3, STL[1]), (1, STL[2])):
+                    c.ellipse(int(C - r), int(G - r / 2), int(C + r), int(G + r / 2), col, fill=False)
+                    r -= w / 2
+                for j in range(8):                                                  # dust thrown up on the ring
+                    a = j * math.tau / 8 + k * 0.3
+                    c.pixel(int(C + math.cos(a) * (R * g + 3)), int(G + math.sin(a) * (R * g + 3) / 2) - k, DST[1])
+            for j in range(7):                                                      # radial cracks
+                a = j * math.tau / 7 + 0.3
+                L = min(R - 6, 10 + k * 12)
+                mx, my = C + math.cos(a) * L * 0.5 + (3 if j % 2 else -3), G + math.sin(a) * L * 0.25
+                if k < 8 or j % 2:
+                    c.line(C, G, int(mx), int(my), DST[0], 2)
+                    c.line(int(mx), int(my), int(C + math.cos(a) * L), int(G + math.sin(a) * L / 2), DST[0], 2)
+            if k <= 6:                                                              # stuck in, shaking
+                sword(G + 6, (1 if k % 2 else -1) if k <= 3 else 0)
         c.outline(OUT)
         out.append(c)
-    out = FxFrames(out, [mask_disk(W, H, C, G, R if 11 <= k <= 13 else 0) for k in range(len(out))])
-    return [("burst", out, 12.0, False, {"hitbox": {"shape": "circle", "center": [C, G], "radius": float(R), "active": [11, 13]}})], \
-        (float(C), float(G))
-
+    out = FxFrames(out, [mask_disk(W, H, C, G, R if hit[0] <= i <= hit[1] else 0) for i in range(len(out))])
+    return [("burst", out, 14.0, False, {"hitbox": {"shape": "circle", "center": [C, G], "radius": float(R),
+                                                   "active": list(hit)}})], (float(C), float(G))
 
 MAKERS = {"spear-thrust": spear_thrust, "shield-orbit": shield_orbit, "war-cry": war_cry, "flying-sword": flying_sword,
           "judgement": judgement}
