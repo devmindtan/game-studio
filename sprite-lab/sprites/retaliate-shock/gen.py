@@ -40,7 +40,7 @@ RADIUS = 52
 TAU = math.tau
 
 # 16 frames ~1.52 s; the hits end at 0.565 s and the outro is 0.95 s (rules)
-MS = [75, 75, 75, 80, 80, 85, 95, 100, 105, 110, 115, 120, 100, 100, 100, 100]
+MS = [45, 45, 45, 50, 50, 55, 60, 65, 65, 70, 70, 70, 60, 60, 60, 60]   # user 2026-12-02: the shock felt slow (was 1.5 s, now 0.93 s)
 
 
 def _crack(c, a, length, seed, hot):
