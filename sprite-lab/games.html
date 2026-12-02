@@ -976,6 +976,7 @@ function skillPane(pane,s){
     if(how==='active'||how==='wave'||how==='projectile') return moveScene(lv,fx,hero,sl,how);
     if(how==='wire') return wireScene(lv,fx,hero,sl);
     if(how==='trap') return trapScene(lv,fx,hero,sl);
+    if(s.params.lob) return lobScene(lv,fx,hero,sl);
     if(how==='pet') return petScene(lv,fx,hero,sl);
     const kind=fx.anims.some(a=>a.name.startsWith('slash_'))?'melee':fx.has('spin')?'orbit':s.params.cast_range?'cast':'self';
     // tall effects (cột sáng, búa thần) draw far above their anchor: place the
@@ -1086,6 +1087,28 @@ function skillPane(pane,s){
         hero.draw(g,'idle',u,FEET.x,FEET.y,2,false);
         if(et<wait){ g.save(); g.font=Math.round(12/Z)+'px system-ui'; g.textAlign='center'; g.fillStyle='#ffd36b';
           g.fillText(forever?'nằm chờ tới khi bị giẫm':'nằm chờ '+P.trap_life+' s',at.x,at.y+30); g.restore(); } } };
+  }
+  // lob (Bom nổ; user 2026-12-03 "ném vòng cung + nổ to"): thrown in an arc onto a cluster of dummies, a small
+  // bounce, the fuse flashes, then the blast hits them all (run.gd _step_lobs)
+  function lobScene(lv,fx,hero,sl){
+    setView(); FEET={x:70,y:VH/2+40};
+    const hb0=hero.meta.body, hc={x:FEET.x+(hb0?(hb0.center[0]-hero.anchor[0])*2:0),y:FEET.y+(hb0?(hb0.center[1]-hero.anchor[1])*2:-26)};
+    const ssc=dummy.stats.scale||2, sb=sl.meta.body||{center:sl.anchor,radius:8}, sc=2*lv.size, L=s.params.lob;
+    const fl=Number(L.flight||0.5), fu=Number(L.fuse||0.3), H=Number(L.height||70), lead=0.3;
+    const c={x:hc.x+240,y:hc.y}, pts=[[0,0],[-28,-16],[26,-18],[-22,22],[28,18]].map(([dx,dy])=>({x:c.x+dx,y:c.y+dy}));
+    const hb=hbAt(fx,'burst'), [a0]=hbTimes(fx,'burst',hb), tHit=lead+fl+fu+a0;
+    return {kind:'multi',cap:'ném vòng cung, chạm đất ngòi chớp rồi nổ cả đám',fx,hero,sl,hc,hits:pts.map(()=>tHit),period:lead+fl+fu+fx.duration('burst')+0.8,lead,
+      draw(g,u){ const et=u-lead, q=u-tHit;
+        pts.forEach((p,k)=>{ const f={x:p.x-(sb.center[0]-sl.anchor[0])*ssc,y:p.y-(sb.center[1]-sl.anchor[1])*ssc};
+          if(q>=0&&q<0.12) drawTint(sl,g,'hurt',q,f.x,f.y,ssc,true,'rgba(255,60,60,.55)'); else sl.draw(g,'move',u*0.6+k*0.3,f.x,f.y,ssc,true);
+          if(q>=0&&q<0.7){ g.save(); g.font='bold '+Math.round(16/Z)+'px system-ui'; g.textAlign='center'; g.fillStyle='#fff0a0'; g.fillText(String(Math.round(lv.damage)),p.x,p.y-sb.radius*ssc-12-q*18); g.restore(); } });
+        hero.draw(g,'idle',u,FEET.x,FEET.y,2,false);
+        if(et<0) return;
+        if(et<fl){ const k=et/fl, x=hc.x+(c.x-hc.x)*k, y=hc.y+(c.y-hc.y)*k;
+          g.save(); g.fillStyle='rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x,y+6,5+3*k,(5+3*k)*0.45,0,0,7); g.fill(); g.restore();
+          fx.draw(g,fx.has('fly')?'fly':'burst',et,x,y-Math.sin(Math.PI*k)*H,sc); }
+        else if(et<fl+fu){ const b=et-fl; fx.draw(g,fx.has('fuse')?'fuse':'burst',b,c.x,c.y-Math.sin(Math.PI*Math.min(1,b/0.15))*6,sc); }
+        else if(et<fl+fu+fx.duration('burst')) fx.draw(g,'burst',et-fl-fu,c.x,c.y,sc); } };
   }
   // pet (Chim ưng; user 2026-12-03 "bay từ trên trời chéo xuống"): perched by the hero, it climbs high behind the
   // target (a shadow marks the spot), stoops diagonally with folded wings, lands the big impact, flies back
