@@ -607,7 +607,8 @@ const CAST_HOW={nearest:'Đánh thẳng vào quái gần nhất (nhiều đòn t
   self:'Bung quanh người nhân vật.',orbit:'Xoay quanh người vài giây, cắt quái chạm vào (kiểu riêng của Sát thủ).',
   trap:'Đặt bẫy nằm chờ giữa bạn và quái (kiểu riêng của Cung thủ).',pet:'Thú đồng hành lao vào quái nhiều máu nhất (kiểu riêng của Cung thủ).',
   mark:'Đánh dấu quái nhiều máu nhất; mọi đòn lên nó mạnh hơn.',projectile:'Bắn đạn về phía quái gần nhất; nhiều đạn thì xoè quạt.',
-  wave:'Sóng bay thẳng về phía quái gần nhất, xuyên qua cả hàng.',active:'Bạn tự bấm (Space).'};
+  wave:'Sóng bay thẳng về phía quái gần nhất, xuyên qua cả hàng.',
+  on_hit:'Không theo nhịp: bung ra quanh người khi bạn bị đánh (xem mô tả).',wire:'Giăng dây giữa hai cọc chắn đường quái đông nhất; quái đi qua bị cắt tới khi dây đứt.',active:'Bạn tự bấm (Space).'};
 const SPECIAL_HOW={stun_nova:'Theo nhịp: làm choáng mọi quái trong vòng quanh người.',reaction_boost:'Luôn bật: sát thương phản ứng trạng thái (Tan chảy, Dẫn điện…) tăng.',
   volley:'Theo nhịp: mũi tên rơi xuống từng quái ngẫu nhiên trong tầm.',snipe:'Theo nhịp: bắn những quái XA nhất trong tầm.',
   still_buff:'Đứng yên đủ lâu thì bật giáp; có thời gian nghỉ.',kill_proc:'Đếm số quái hạ; đủ thì kích hoạt.',
@@ -952,7 +953,9 @@ function skillPane(pane,s){
   const heroInfo=(game.heroes.find(h=>h.id===s.class)||game.heroes[0]||{}).sprite;
   const dummy=game.monsters.find(x=>x.id==='slime')||game.monsters[0];
   const sheets={};
-  [...new Set([...s.tiers,...s.levels.map(l=>l.impact),heroInfo&&heroInfo.name,dummy&&dummy.sprite&&dummy.sprite.name].filter(Boolean))]
+  const ZD=s.params.zone||null;   // what the skill leaves on the field (run.gd spawn_zone)
+  const zoneNames=ZD?(ZD.sprite_tiers||[ZD.sprite||(ZD.kind==='burn'?'scorch':'')]):[];
+  [...new Set([...s.tiers,...s.levels.map(l=>l.impact),...zoneNames,s.params.post_sprite,heroInfo&&heroInfo.name,dummy&&dummy.sprite&&dummy.sprite.name].filter(Boolean))]
     .forEach(n=>{const info=anySprite(n); if(info) sheetOf(info).then(x=>{sheets[n]=x;});});
   const tmp=document.createElement('canvas');
   function drawTint(sh,g,anim,t,x,y,sc,flip,col){ const [w,h]=sh.fs; tmp.width=w*sc; tmp.height=h*sc; const c=tmp.getContext('2d'); c.imageSmoothingEnabled=false;
@@ -967,6 +970,7 @@ function skillPane(pane,s){
     fitView(fx,lv);
     const how=s.params.cast||'';
     if(how==='active'||how==='wave'||how==='projectile') return moveScene(lv,fx,hero,sl,how);
+    if(how==='wire') return wireScene(lv,fx,hero,sl);
     const kind=fx.anims.some(a=>a.name.startsWith('slash_'))?'melee':fx.has('spin')?'orbit':s.params.cast_range?'cast':'self';
     // tall effects (cột sáng, búa thần) draw far above their anchor: place the
     // hero so the whole effect, including its pool below the anchor, fits the view
@@ -991,8 +995,35 @@ function skillPane(pane,s){
     const ticks=kind==='orbit'?Math.max(1,Number(s.params.ticks||1)):1;
     const hcx=fxAt.x+((hb&&hb.center?hb.center[0]:fx.anchor[0])-fx.anchor[0])*hs, hcy=fxAt.y+((hb&&hb.center?hb.center[1]:fx.anchor[1])-fx.anchor[1])*hs;
     const lands=hb&&hitTest(hb,hcx,hcy,target.x,target.y,hs,sb.radius*ssc);
-    const hits=lands?Array.from({length:ticks},(_,k)=>lead+(kind==='orbit'?k*dur/ticks:a0)):[];
-    return {fx,hero,sl,kind,anim,sc,hs,hb,lead,dur,a0,a1,hits,fxAt,hcx,hcy,slFeet,target,ssc,sb,hc,period:lead+dur+0.8};
+    let hits=lands?Array.from({length:ticks},(_,k)=>lead+(kind==='orbit'?k*dur/ticks:a0)):[];
+    // like the run: a skill with its own "duration" (Tường lửa, Hố đen) loops its effect that long and hits
+    // again every "rehit" s; a zone (Độc vụ, đất cháy, Bom khói, hố hút) stays "time" s after the hit
+    const P=s.params, li=lv.level-1;
+    let D=dur, loop=false;
+    if(kind!=='orbit'&&Number(P.duration)>fx.duration(anim)+0.05){ D=Number(P.duration); loop=true;
+      if(lands){ hits=[]; for(let t=a0;t<D;t+=Number(P.rehit||0.5)) hits.push(lead+t); } }
+    let zone=null;
+    if(ZD){ const zn=zoneNames[Math.min(li,zoneNames.length-1)]; const r0=(hb&&hb.radius?hb.radius*hs:40)*Number(ZD.radius_mul||1);
+      zone={kind:ZD.kind,sh:zn&&sheets[zn],r:r0,t0:lead+a0,life:Number(ZD.time||(a1-a0)),spread:Number(ZD.spread||0),
+            from:Number(ZD.grow_from||1),at:{x:hcx,y:hcy}};
+      if(lands&&(ZD.kind==='burn'||ZD.kind==='poison')) for(let t=Number(ZD.tick||0.5);t<zone.life;t+=Number(ZD.tick||0.5)) hits.push(zone.t0+t);
+      hits.sort((p,q)=>p-q); }
+    const end=Math.max(D,zone?a0+zone.life:0);
+    return {fx,hero,sl,kind,anim,sc,hs,hb,lead,dur:D,loop,zone,a0,a1,hits,fxAt,hcx,hcy,slFeet,target,ssc,sb,hc,period:lead+end+0.8};
+  }
+  // wire (Dây thép): two stakes across the dummy's way, the wire between their tops; it walks in and is cut every
+  // rehit s until the wire's cuts run out or it times out (run.gd _step_wires)
+  function wireScene(lv,fx,hero,sl){
+    setView(); FEET={x:70,y:VH/2+24};
+    const hb0=hero.meta.body, hc={x:FEET.x+(hb0?(hb0.center[0]-hero.anchor[0])*2:0),y:FEET.y+(hb0?(hb0.center[1]-hero.anchor[1])*2:-26)};
+    const ssc=dummy.stats.scale||2, sb=sl.meta.body||{center:sl.anchor,radius:8}, P=s.params, li=lv.level-1;
+    const pick=v=>Array.isArray(v)?Number(v[Math.min(li,v.length-1)]):Number(v);
+    const L=Math.min(VH-60,Number(P.wire_len||150)), life=pick(P.wire_life||5), cuts=pick(P.wire_cuts||6), rh=Number(P.rehit||0.6);
+    const wx=hc.x+Math.min(220,VW*0.45), target={x:wx,y:hc.y};
+    const slFeet={x:target.x-(sb.center[0]-sl.anchor[0])*ssc,y:target.y-(sb.center[1]-sl.anchor[1])*ssc};
+    const lead=0.3, walk=0.6, hits=[]; for(let k=0;k<cuts;k++){ const t=lead+0.25+walk+k*rh; if(t<lead+life) hits.push(t); }
+    return {fx,hero,sl,kind:'wire',anim:'',sc:2*lv.size,hb:null,lead,dur:life,a0:0.25+walk,a1:life,hits,fxAt:hc,hcx:hc.x,hcy:hc.y,
+      slFeet,target,ssc,sb,hc,period:lead+life+0.8,wire:{x:wx,y0:hc.y-L/2,y1:hc.y+L/2,walk,post:sheets[P.post_sprite]}};
   }
   // wave: the effect flies right at its speed and hits the dummy on the way;
   // active (dash): the hero dashes right with its dash animation and slashes the dummy
@@ -1034,12 +1065,27 @@ function skillPane(pane,s){
     const lethal=hp<=0;
     // the dummy never dies or fades: red flash on each hit, hp bar from the first hit, full hp next loop
     const flash=u-lastHit<0.12;
-    if(flash) drawTint(sc.sl,g,'hurt',u-lastHit,sc.slFeet.x,sc.slFeet.y,sc.ssc,true,'rgba(255,60,60,.55)');
-    else sc.sl.draw(g,'move',u*0.6,sc.slFeet.x,sc.slFeet.y,sc.ssc,true);
-    if(done.length){ const r=sc.sb.radius*sc.ssc, w=Math.max(16,r*2), top={x:Math.round(sc.target.x-w/2),y:Math.round(sc.target.y-r-8)};
+    // the dummy moves like in the run: drawn into a pull zone, wandering off confused in smoke, walking into a wire
+    let ox=0, oy=0; const Zn=sc.zone, zu=Zn?u-Zn.t0:-1, inZone=Zn&&zu>=0&&zu<Zn.life;
+    if(inZone&&Zn.kind==='pull'){ const k=Math.min(0.85,zu/Zn.life*1.6); ox=(Zn.at.x-sc.target.x)*k; oy=(Zn.at.y-sc.target.y)*k; }
+    if(Zn&&Zn.kind==='smoke'&&zu>=0){ const k=Math.min(zu,Zn.life); ox=Math.sin(k*1.3)*18+k*14; oy=-k*22; }
+    if(sc.wire){ const k=Math.max(0,Math.min(1,(et-0.25)/sc.wire.walk)); ox=(1-k)*70; }
+    const DX=sc.slFeet.x+ox, DY=sc.slFeet.y+oy, TX=sc.target.x+ox, TY=sc.target.y+oy;
+    if(inZone&&sc.zone.sh&&Zn.kind!=='smoke'){ const zr=Zn.r, fade=Math.min(1,(Zn.life-zu)/0.6);
+      g.save(); g.globalAlpha=fade; sc.zone.sh.draw(g,'loop',u,Zn.at.x,Zn.at.y,zr/(sc.zone.sh.fs[0]*0.5*(sc.zone.sh.meta.px_scale||1))); g.restore(); }
+    if(flash) drawTint(sc.sl,g,'hurt',u-lastHit,DX,DY,sc.ssc,true,'rgba(255,60,60,.55)');
+    else sc.sl.draw(g,'move',u*0.6,DX,DY,sc.ssc,true);
+    if(inZone&&sc.zone.sh&&Zn.kind==='smoke'){ const gr=Zn.spread>0?Math.min(1,zu/Zn.spread):1, zr=Zn.r*(Zn.from+(1-Zn.from)*gr), fade=Math.min(1,(Zn.life-zu)/0.6);
+      g.save(); g.globalAlpha=0.85*fade; sc.zone.sh.draw(g,'loop',u,Zn.at.x,Zn.at.y,zr/(sc.zone.sh.fs[0]*0.5*(sc.zone.sh.meta.px_scale||1))); g.restore(); }
+    if(Zn&&Zn.kind==='smoke'&&zu>=0&&zu<Zn.life+1.5){ g.save(); g.font='bold '+Math.round(16/Z)+'px system-ui'; g.fillStyle='#d59cff'; g.textAlign='center';
+      g.fillText('?',TX+Math.sin(u*6)*6,TY-sc.sb.radius*sc.ssc-12); g.restore(); }
+    if(sc.wire&&et>=0&&et<sc.dur){ const w=sc.wire, ps=w.post, cut=done.length>=Number(s.params.wire_cuts&&[].concat(s.params.wire_cuts)[0]||99);
+      if(ps){ ps.draw(g,et<ps.duration('set')?'set':'idle',et,w.x,w.y0,2); ps.draw(g,et<ps.duration('set')?'set':'idle',et,w.x,w.y1,2); }
+      if(et>0.25){ g.strokeStyle='#e8eef8'; g.lineWidth=2; g.beginPath(); g.moveTo(w.x,w.y0-40); g.lineTo(w.x,w.y1-40); g.stroke(); } }
+    if(done.length){ const r=sc.sb.radius*sc.ssc, w=Math.max(16,r*2), top={x:Math.round(TX-w/2),y:Math.round(TY-r-8)};
       g.fillStyle='#1a0d14'; g.fillRect(top.x-1,top.y-1,w+2,5); g.fillStyle='#e6404d'; g.fillRect(top.x,top.y,Math.round(w*hp/hp0),3); }
-    if(underHero&&sc.kind!=='dash'&&sc.kind!=='shot'&&et>=0&&et<sc.dur){
-      const at=sc.kind==='orbit'?et%sc.fx.duration(sc.anim):et;
+    if(underHero&&sc.kind!=='dash'&&sc.kind!=='shot'&&sc.kind!=='wire'&&et>=0&&et<sc.dur){
+      const at=(sc.kind==='orbit'||sc.loop)?et%sc.fx.duration(sc.anim):et;
       sc.fx.draw(g,sc.anim,at,sc.fxAt.x,sc.fxAt.y,sc.sc);   // ring/ground wave behind the hero
     }
     if(sc.kind==='dash'){
@@ -1052,22 +1098,22 @@ function skillPane(pane,s){
     else if(sc.kind==='shot'&&et>=0&&et<sc.dur){
       if(et<sc.a0) sc.fx.draw(g,sc.anim,et%sc.fx.duration(sc.anim),sc.fxAt.x+sc.speed*et,sc.fxAt.y,sc.sc);   // flying
       else if(sc.boom) sc.boom.draw(g,'impact',et-sc.a0,sc.target.x,sc.target.y,sc.sc); }         // hit
-    else if(sc.kind!=='dash'&&sc.kind!=='shot'){
+    else if(sc.kind!=='dash'&&sc.kind!=='shot'&&sc.kind!=='wire'){
       const active=sc.kind==='orbit'||(et>=sc.a0&&et<sc.a1);
       if(showHb&&sc.hb) drawHb(g,sc.hb,sc.hcx,sc.hcy,sc.hs||sc.sc,true);
       if(showHb){ g.strokeStyle='rgba(110,255,140,.8)'; g.lineWidth=1.5; g.beginPath(); g.arc(sc.target.x,sc.target.y,sc.sb.radius*sc.ssc,0,Math.PI*2); g.stroke(); }
-      if(!underHero&&et>=0&&et<sc.dur){ const at=sc.kind==='orbit'?et%sc.fx.duration(sc.anim):et;
+      if(!underHero&&et>=0&&et<sc.dur){ const at=(sc.kind==='orbit'||sc.loop)?et%sc.fx.duration(sc.anim):et;
         sc.fx.draw(g,sc.anim,at,sc.fxAt.x,sc.fxAt.y,sc.sc); } }
     // damage numbers like the game: rise and fade over 0.7 s
     done.forEach((h,i)=>{ const k=(u-h)/0.7; if(k<0||k>1) return; g.save();
       // ~18 px on screen at any zoom
       g.font='bold '+Math.round(18/Z)+'px system-ui'; g.textAlign='center'; g.lineWidth=5/Z; g.strokeStyle='#1a0d14';
-      const y=sc.target.y-sc.sb.radius*sc.ssc-10-k*20+(i%2)*4;
-      g.strokeText(String(Math.round(lv.damage)),sc.target.x,y); g.fillStyle='#fff0a0'; g.fillText(String(Math.round(lv.damage)),sc.target.x,y); g.restore(); });
+      const y=TY-sc.sb.radius*sc.ssc-10-k*20+(i%2)*4;
+      g.strokeText(String(Math.round(lv.damage)),TX,y); g.fillStyle='#fff0a0'; g.fillText(String(Math.round(lv.damage)),TX,y); g.restore(); });
     const hitNow=done.length&&u-lastHit<0.3;
     g.setTransform(1,0,0,1,0,0);
     g.font='12px system-ui'; g.textAlign='left'; g.fillStyle='#e9eef8';
-    g.fillText('×'+Z.toFixed(2).replace(/\.?0+$/,'')+' · Cấp '+lv.level+' · '+lv.sprite+' · '+({melee:'chém gần',orbit:'xoáy quanh người',cast:'bắn ra '+(s.params.cast_range||0)+' px',self:'quanh người',wave:'bay '+(s.params.speed||0)+' px/s',shot:'đạn bay '+(s.params.speed||0)+' px/s'+(s.params.explode?', nổ':'')+(s.params.pierce?', xuyên':''),dash:'lướt '+(s.params.distance||0)+' px (Space)'})[sc.kind]+' · sát thương '+lv.damage+' · slime '+hp0+' máu',10,18);
+    g.fillText('×'+Z.toFixed(2).replace(/\.?0+$/,'')+' · Cấp '+lv.level+' · '+lv.sprite+' · '+({melee:'chém gần',orbit:'xoáy quanh người',cast:'bắn ra '+(s.params.cast_range||0)+' px',self:'quanh người',wave:'bay '+(s.params.speed||0)+' px/s',shot:'đạn bay '+(s.params.speed||0)+' px/s'+(s.params.explode?', nổ':'')+(s.params.pierce?', xuyên':''),dash:'lướt '+(s.params.distance||0)+' px (Space)',wire:'dây giăng '+(s.params.wire_len||0)+' px'})[sc.kind]+(s.params.cast==='on_hit'?' · '+(s.params.charge_frac?'bung khi bạn nhận đủ '+Math.round(s.params.charge_frac*100)+'% máu':'bung khi bị đánh'):'')+(sc.zone?' · để lại vùng '+sc.zone.life+' s':'')+(sc.loop?' · tồn tại '+sc.dur+' s':'')+' · sát thương '+lv.damage+' · slime '+hp0+' máu',10,18);
     if(!sc.hits.length){ g.fillStyle='#ff8a8a'; g.fillText('Không trúng hình nhân ở vị trí này',10,36); }
     if(hitNow){ g.font='bold 22px system-ui'; g.fillStyle='#ffd36b'; g.textAlign='center'; g.fillText(lethal?'HẠ!':'TRÚNG!',W/2,40); }
   });
