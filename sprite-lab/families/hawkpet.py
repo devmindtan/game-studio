@@ -33,7 +33,7 @@ from fxkit import FxFrames, mask_disk  # noqa: E402
 from sheet import export  # noqa: E402
 
 NAME = HERE.name
-S = 64
+S = 112   # 2026-12-03: room for the heavy dive impact (the bird stays the same size)
 C = S // 2
 OUT = "#14111c"
 SPAN, (D, M, L), BEAK, GLOW = _V
@@ -93,32 +93,84 @@ def fly():
     return out
 
 
-def strike(R):
-    """Three claw rakes slash down across the target, sparks fly, fade."""
+def dive():
+    """The stoop (user 2026-12-03: "bay từ trên trời chéo xuống"): wings folded back, the hawk a dart pointing down
+    and to the right, talons forward, speed streaks trailing up-left; 4 frames, the streaks flicker."""
     out = []
-    for f in range(12):
+    for f in range(4):
         c = Canvas(S, S)
-        if f >= 1 and f <= 7:
-            L_ = int(R * min(1.0, f / 2.0))
-            for d in (-6, 0, 6):
-                c.line(C - L_ // 2 + d, C - L_, C + L_ // 2 + d, C + L_ // 2, D, 3)
-                c.line(C - L_ // 2 + d, C - L_, C + L_ // 2 + d, C + L_ // 2, BEAK if f < 4 else L, 1)
-        if f >= 3:
-            for k in range(6 + (SPAN - 8) * 2):
-                a = k * math.tau / (6 + (SPAN - 8) * 2)
-                d = 6 + (f - 3) * 3
-                if d < C - 2:
-                    c.pixel(int(C + math.cos(a) * d), int(C + math.sin(a) * d), BEAK if f < 9 else D)
+        ux, uy = 0.7071, 0.7071                          # heading: down-right
+        px, py = -uy, ux
+        for k in range(5):                               # speed streaks behind
+            o = (k - 2) * 4 + (1 if (k + f) % 2 else -1)
+            ln = 18 + ((k * 7 + f * 3) % 10)
+            x0, y0 = C - ux * 12 + px * o, C - uy * 12 + py * o
+            c.line(int(x0), int(y0), int(x0 - ux * ln), int(y0 - uy * ln), L if k % 2 else M, 1)
+        for side, col in ((1, D), (-1, M)):              # folded wings: long swept triangles
+            c.polygon([(int(C + px * 3 * side), int(C + py * 3 * side)),
+                       (int(C - ux * (16 + SPAN) + px * (7 + SPAN // 3) * side), int(C - uy * (16 + SPAN) + py * (7 + SPAN // 3) * side)),
+                       (int(C - ux * 6 + px * 2 * side), int(C - uy * 6 + py * 2 * side))], col)
+        c.polygon([(int(C - ux * 12 + px * 3), int(C - uy * 12 + py * 3)), (int(C + ux * 8 + px * 4), int(C + uy * 8 + py * 4)),
+                   (int(C + ux * 12), int(C + uy * 12)), (int(C + ux * 8 - px * 4), int(C + uy * 8 - py * 4)),
+                   (int(C - ux * 12 - px * 3), int(C - uy * 12 - py * 3))], M)     # body
+        c.line(int(C - ux * 8), int(C - uy * 8), int(C + ux * 8), int(C + uy * 8), L, 2)
+        hx, hy = C + ux * 13, C + uy * 13                # head and hooked beak
+        c.ellipse(int(hx - 4), int(hy - 4), int(hx + 4), int(hy + 4), L)
+        c.polygon([(int(hx + ux * 3 - px * 2), int(hy + uy * 3 - py * 2)), (int(hx + ux * 8), int(hy + uy * 8)),
+                   (int(hx + ux * 3 + px * 2), int(hy + uy * 3 + py * 2))], BEAK)
+        c.pixel(int(hx + px * 1), int(hy + py * 1) - 1, OUT)
+        for side in (1, -1):                             # talons thrust forward
+            tx, ty = C + ux * 6 + px * 5 * side, C + uy * 6 + py * 5 * side
+            c.line(int(tx), int(ty), int(tx + ux * 7), int(ty + uy * 7), BEAK, 1)
+        if GLOW:
+            c.line(int(C - ux * 30), int(C - uy * 30), int(C - ux * 14), int(C - uy * 14), GLOW, 2)
         c.outline(OUT)
         out.append(c)
     return out
 
 
-R = 18 + (SPAN - 8) * 2
+def strike(R):
+    """The dive lands (user 2026-12-03: "sát thương cực lớn"): a white flash, a shock ring running out to R, three
+    deep claw rakes across the spot, dust and feathers flung out, then it settles."""
+    out = []
+    for f in range(12):
+        c = Canvas(S, S)
+        if f == 1:
+            c.ellipse(C - 16, C - 12, C + 16, C + 12, "#ffffff")
+        if 2 <= f <= 7:                                  # a dust cloud thrown up where it hit
+            r = int(8 + (R * 0.55) * (f - 2) / 5)
+            c.ellipse(C - r, C - int(r * 0.7), C + r, C + int(r * 0.7), "#8a7a62" if f < 6 else "#6a5a48")
+            c.ellipse(C - r + 4, C - int(r * 0.7) + 2, C + r - 6, C, "#b0a080" if f < 6 else "#8a7a62")
+        if 1 <= f <= 6:                                  # the shock ring, thick and bright
+            r = int(12 + (R - 12) * (f - 1) / 5)
+            for k in range(int(r * 6) + 8):
+                a = k * math.tau / (int(r * 6) + 8)
+                for j in range(5 if f < 4 else 3):
+                    c.pixel(int(C + math.cos(a) * (r - j)), int(C + math.sin(a) * (r - j) * 0.7), "#ffffff" if j == 0 else "#ffd860" if j < 3 else "#e0601a")
+        if 1 <= f <= 8:                                  # claw rakes, long and deep
+            L_ = int(R * 1.1 * min(1.0, f / 2.0))
+            for d in (-9, 0, 9):
+                c.line(C - L_ // 2 + d, C - L_ // 2, C + L_ // 2 + d, C + L_ // 2, "#3a0a0a", 5)
+                c.line(C - L_ // 2 + d, C - L_ // 2, C + L_ // 2 + d, C + L_ // 2, "#ffffff" if f < 4 else "#ffd860" if f < 7 else L, 2)
+        if f >= 2:                                       # dust and feathers flung out
+            n = 10 + (SPAN - 8) * 2
+            for k in range(n):
+                a = k * math.tau / n + 0.3
+                d = 10 + (f - 2) * (R / 7)
+                if d < C - 3:
+                    x, y = int(C + math.cos(a) * d), int(C + math.sin(a) * d * 0.7) - (f - 2)
+                    c.ellipse(x - 1, y - 1, x + 1, y + 1, (M if k % 2 else D) if f < 10 else D)
+        c.outline(OUT)
+        out.append(c)
+    return out
+
+
+R = 34 + (SPAN - 8) * 4
 _ST = strike(R)
 ANIM = [("fly", fly(), 10.0, True, {"hitbox": {"shape": "circle", "center": [C, C], "active": [0, 3], "radius": 8.0, "inner": 0.0}}),
         ("strike", FxFrames(_ST, [mask_disk(S, S, C, C, R if 1 <= k <= 6 else 0) for k in range(12)]), 12.0, False,
-         {"hitbox": {"shape": "circle", "center": [C, C], "active": [1, 6]}})]
+         {"hitbox": {"shape": "circle", "center": [C, C], "active": [1, 6]}}),
+        ("dive", dive(), 14.0, True, {})]
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=(float(C), float(C)), preview_scale=2, gif_scale=2)
