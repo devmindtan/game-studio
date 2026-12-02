@@ -1,7 +1,7 @@
 """tierkit2: the I..V look of a family-drawn skill sprite (2026-11-29, skills-expansion). Tier I is the drawing as
 is; II..V mix the light pixels toward ice, fire, violet, then gold, and from III a glow rim (stronger each tier) rings the art
 (the game's rule: every skill changes its look by level, tests/integration/data/skill_tiers_test.gd)."""
-from PIL import Image
+from PIL import Image, ImageFilter
 
 SUFFIX = ["", "-ii", "-iii", "-iv", "-v"]
 TINT = [None, (158, 224, 255), (255, 154, 42), (195, 141, 245), (242, 193, 78)]
@@ -15,15 +15,26 @@ def split(name):
     return name, 0
 
 
-def apply(canvas, tier, outline=(20, 17, 28)):
-    """Tint and rim one frame (a spritekit Canvas) in place for tier 0..4."""
+def _grow(alpha, n):
+    """The silhouette (alpha > 0) grown by n px, as a 0/255 mask (pixel exact, no blur)."""
+    m = alpha.point(lambda v: 255 if v else 0)
+    return m.filter(ImageFilter.MaxFilter(2 * n + 1)) if n > 0 else m
+
+
+def apply(canvas, tier, outline=(20, 17, 28), index=0):
+    """Tint and dress one frame (a spritekit Canvas) in place for tier 0..4. User 2026-12-03: a thin rim was not an
+    upgrade ("thêm mỗi cái đường line màu vàng làm gì"); each tier now adds something you see at a glance:
+    II  a clear ice tint and a solid 2 px light rim
+    III + a banded glow aura round the art (fire)
+    IV  + a wider aura and sparkles flying round the edge (violet)
+    V   + a three-band gold aura, dense sparkles and a white-hot core (the brightest pixels)."""
     if tier <= 0:
         return canvas
     im = canvas.img
     px = im.load()
     w, h = im.size
     tr, tg, tb = TINT[tier]
-    mix = 0.3 + 0.05 * tier
+    mix = 0.45 + 0.08 * tier
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
@@ -31,21 +42,35 @@ def apply(canvas, tier, outline=(20, 17, 28)):
                 continue
             lum = (r * 3 + g * 6 + b) / 10
             sat = (max(r, g, b) - min(r, g, b)) / max(1, max(r, g, b))
-            if lum > 90 and sat < 0.4:                     # only grey / white / pale parts (steel, light) take it
+            if lum > 80 and sat < 0.55:
                 px[x, y] = (int(r + (tr - r) * mix), int(g + (tg - g) * mix), int(b + (tb - b) * mix), a)
-    if tier >= 2:
-        rim = Image.new("RGBA", (w, h))
-        rp = rim.load()
-        for y in range(h):
-            for x in range(w):
-                if px[x, y][3]:
-                    continue
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx, ny = x + dx, y + dy
-                    if 0 <= nx < w and 0 <= ny < h and px[nx, ny][3] and px[nx, ny][:3] == outline:
-                        rp[x, y] = (tr, tg, tb, 90 + 40 * tier)
-                        break
-        im.alpha_composite(rim)
+            if tier >= 4 and lum > 200:                    # V: the hottest parts burn white
+                px[x, y] = (255, 250, 230, a)
+    alpha = im.getchannel("A")
+    art = im.copy()
+    back = Image.new("RGBA", (w, h))
+    bands = [(2, 230)] + ([(4, 120)] if tier >= 2 else []) + ([(6, 70)] if tier >= 3 else []) + ([(9, 45)] if tier >= 4 else [])
+    for n, a in reversed(bands):                           # outer (faint) first, the rim last
+        layer = Image.new("RGBA", (w, h), (tr, tg, tb, a))
+        back.paste(layer, (0, 0), _grow(alpha, n))
+    if tier >= 3:                                          # sparkles round the edge, moving frame by frame
+        edge = _grow(alpha, 7).load()
+        bp = back.load()
+        seed = 1234 + index * 977
+        n_sp = 10 if tier == 3 else 22
+        tries = 0
+        while n_sp > 0 and tries < 4000:
+            tries += 1
+            seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+            x, y = seed % w, (seed >> 12) % h
+            if not edge[x, y] or alpha.getpixel((x, y)):
+                continue
+            n_sp -= 1
+            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                if 0 <= x + dx < w and 0 <= y + dy < h:
+                    bp[x + dx, y + dy] = (255, 255, 255, 255) if (dx, dy) == (0, 0) else (tr, tg, tb, 255)
+    back.alpha_composite(art)
+    canvas.img = back
     return canvas
 
 
@@ -55,8 +80,8 @@ def tierize(anims, tier):
         return anims
     seen = {}
     for a in anims:
-        for f in a[1]:
+        for k, f in enumerate(a[1]):
             if id(f) not in seen:
                 seen[id(f)] = True
-                apply(f, tier)
+                apply(f, tier, index=k)
     return anims
