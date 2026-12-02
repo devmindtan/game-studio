@@ -179,7 +179,7 @@ _ST = strike(R)
 ANIM = [("fly", fly(), 10.0, True, {"hitbox": {"shape": "circle", "center": [C, C], "active": [0, 3], "radius": 8.0, "inner": 0.0}}),
         ("strike", FxFrames(_ST, [mask_disk(S, S, C, C, R if 1 <= k <= 6 else 0) for k in range(12)]), 12.0, False,
          {"hitbox": {"shape": "circle", "center": [C, C], "active": [1, 6]}}),
-        ("dive", dive(), 14.0, True, {})]
+        ("dive", dive(), 14.0, True, {"hitbox": {"shape": "circle", "center": [C + 8, C + 8], "active": [0, 3], "radius": 8.0, "inner": 0.0}})]
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=(float(C), float(C)), preview_scale=2, gif_scale=2)
