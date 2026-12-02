@@ -12,6 +12,7 @@ except stun (anchor at the bottom of the star orbit, placed on top of the head).
   bleed   a wound, drops running down, a small pool under the feet
   slow    a sticky blue puddle at the feet, down-arrows sinking along the sides
   shock   jagged arcs crackling round the body, sparks
+  confuse violet question marks circling the head (Bom khói's Rối loạn)
 """
 import math
 
@@ -272,10 +273,32 @@ def shock(i):
     return c
 
 
-DRAW = {"slow": slow, "stun": stun, "freeze": freeze, "bleed": bleed, "burn": burn, "shock": shock}
+_QMARK = [".###.", "##.##", "...##", "..##.", "..#..", ".....", "..#.."]
+
+
+def confuse(i):
+    """Rối loạn (user 2026-12-02, Bom khói): three violet question marks circling the head like the stun stars
+    (back ones smaller and dimmer), so a monster wandering off reads as "lost", not stunned. Anchor like stun."""
+    c = Canvas(S, 14)
+    cx, cy = 15.5, 7.0
+    order = sorted(range(3), key=lambda k: math.sin(i * math.tau / N + k * math.tau / 3))
+    for k in order:
+        a = i * math.tau / N + k * math.tau / 3
+        x, y = cx + math.cos(a) * 10, cy + math.sin(a) * 2.5
+        front = math.sin(a) > 0
+        col, sz = ("#d59cff", 1) if front else ("#8a5ab8", 0)
+        rows = _QMARK if front else [".##.", "#..#", "..#.", ".#..", "....", ".#.."]
+        for ry, row in enumerate(rows):
+            for rx, ch in enumerate(row):
+                if ch == "#":
+                    _px(c, x - len(row) / 2 + rx, y - 3.5 + ry, col)
+    return c.outline("#2a1440")
+
+
+DRAW = {"confuse": confuse, "slow": slow, "stun": stun, "freeze": freeze, "bleed": bleed, "burn": burn, "shock": shock}
 
 
 def build(here, name, kind, export_fn):
     frames = [DRAW[kind](i) for i in range(N if kind != "shock" else 6)]
-    anchor = (15.5, 13.0) if kind == "stun" else (C, C)
+    anchor = (15.5, 13.0) if kind in ("stun", "confuse") else (C, C)
     export_fn(here, name, [("loop", frames, 10, True, {})], anchor=anchor, preview_scale=6, gif_scale=5)
