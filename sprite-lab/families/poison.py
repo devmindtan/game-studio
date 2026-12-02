@@ -75,23 +75,48 @@ def splash():
 
 
 def pool():
+    """The pool left on the ground (user 2026-12-02: "đẹp hơn, giống một vũng độc"): an uneven puddle of lobes with a
+    dark rim, a glossy surface sheen, bubbles that swell and pop into rings, stray droplets and rising fumes; 8-frame loop."""
     S = 96
     C = S // 2
+    lobes = [(0, 0, 26, 13), (-20, -5, 16, 10), (19, 4, 17, 10), (-6, 9, 15, 8), (12, -9, 13, 7), (-33, 5, 8, 6), (34, -3, 7, 5)]
+    drops = [(-44, -10, 2), (44, -13, 2), (38, 19, 3), (-38, 19, 2), (4, -24, 2), (-14, 23, 2)]
     out = []
-    for f in range(6):
+    for f in range(8):
         c = Canvas(S, S)
-        c.ellipse(4, C - 22, S - 4, C + 22, D)
-        c.ellipse(10, C - 17, S - 10, C + 17, M)
-        for k in range(4 + TN * 2):                           # bubbles rising and popping
-            x = 14 + (k * 23 + TN * 7) % (S - 28)
-            y = C - 10 + (k * 13) % 20
-            ph = (f + k) % 6
-            if ph < 4:
-                c.ellipse(x - 1 - ph // 2, y - 1 - ph // 2, x + 1 + ph // 2, y + 1 + ph // 2, L, fill=ph < 2)
+        for dx, dy, rx, ry in lobes:                          # the dark rim, a bit bigger than the body
+            c.ellipse(C + dx - rx - 3, C + dy - ry - 2, C + dx + rx + 3, C + dy + ry + 2, D)
+        for dx, dy, rx, ry in lobes:                          # the liquid
+            c.ellipse(C + dx - rx, C + dy - ry, C + dx + rx, C + dy + ry, M)
+        c.ellipse(C - 14, C - 3, C + 12, C + 7, D)            # the deep middle, darker
+        for x, y, r in drops:                                 # splashed droplets round it
+            c.ellipse(C + x - r, C + y - r, C + x + r, C + y + r, D)
+            c.pixel(C + x, C + y - 1, M)
+        w = 2 if f % 4 < 2 else 3                             # the glossy sheen, shimmering
+        c.ellipse(C - 24, C - 11, C - 4, C - 11 + w, L)
+        c.ellipse(C + 8, C - 4, C + 22, C - 4 + w - 1, L)
+        for k in range(3 + TN):                               # bubbles: swell, pop into a ring, gone
+            x = C - 26 + (k * 19 + TN * 5) % 52
+            y = C - 4 + (k * 11) % 14
+            ph = (f + k * 3) % 8
+            if ph < 3:
+                r = 1 + ph
+                c.ellipse(x - r, y - r, x + r, y + r, L)
+                c.pixel(x - r + 1, y - r + 1, "#ffffff")
+            elif ph == 3:
+                c.ellipse(x - 4, y - 3, x + 4, y + 3, L, fill=False)
+        for k in range(3):                                    # fumes drifting up off it
+            ph = (f + k * 3) % 8
+            x = C - 20 + k * 20 + (1 if ph % 4 < 2 else -1)
+            y = C - 14 - ph * 3
+            if ph < 6:
+                c.pixel(x, y, L)
+                c.pixel(x + 1, y - 1, L)
+                if ph < 3:
+                    c.pixel(x - 1, y - 2, M)
         c.outline(OUT)
         out.append(c)
     return S, out
-
 
 if HERE.name.startswith("poison-splash"):
     S, FR, spec = splash()
