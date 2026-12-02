@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Family generator for Phát tên xuyên trời (Cung thủ; replaces Tên tích lực's plain arrow, user 2026-12-03).
-charge: light gathers round the bow, rings closing in, sparks drawn in (8 frames, centred on the hero).
-beam:   one 96 px segment of the shot, facing right: a white-hot core, gold edges, flickering streaks (6-frame loop);
-        the run repeats it along the line and turns it to the shot's direction.
-head:   the arrowhead of energy at the far end (6-frame loop).
+charge: the arrow nocked and drawn back, light gathering at its tip (8 frames).
+arrow:  (redrawn 2026-12-03, user: "giống chưởng quá, không giống tên") a real big arrow, steel broadhead, wooden
+        shaft, red fletching, wind rings tearing off its head and speed streaks; the run flies it fast along the line.
 Ref: charged "piercing shot" lines in action games (Rangers' charged volley): a held draw, then one long screen-wide
 line; avoid a slightly bigger normal arrow. Tiers by tierkit2. Chạy: gamekit art run sky-arrow
 """
@@ -35,55 +34,57 @@ S = 96
 C = S // 2
 
 
+WOOD = ("#4a2a14", "#8a5a2c", "#c08a4a")
+STEEL = ("#4a5468", "#9aa6bc", "#e8eef8")
+FEATHER = ("#7a1a2a", "#d04a5a", "#ffd0d8")
+
+
+def _arrow(c, x, y, L, glint):
+    """A big arrow facing right, its tip at (x, y): steel broadhead, wooden shaft L long, red fletching."""
+    c.rect(x - L, y - 1, x - 14, y + 1, WOOD[1])                       # shaft
+    c.line(x - L, y - 1, x - 14, y - 1, WOOD[2], 1)
+    for k in range(3):                                               # fletching: three swept vanes
+        bx = x - L + 4 + k * 5
+        c.polygon([(bx, y - 1), (bx - 8, y - 7), (bx - 3, y - 1)], FEATHER[1])
+        c.polygon([(bx, y + 1), (bx - 8, y + 7), (bx - 3, y + 1)], FEATHER[0])
+    c.line(x - L + 2, y - 6, x - L + 10, y - 2, FEATHER[2], 1)
+    c.polygon([(x - 16, y - 7), (x, y), (x - 16, y + 7), (x - 12, y)], STEEL[1])   # broadhead
+    c.polygon([(x - 14, y - 4), (x - 2, y), (x - 14, y)], STEEL[2])
+    if glint:
+        c.pixel(x - 6, y - 2, "#ffffff")
+
+
 def charge():
+    """The draw: the arrow nocked and pulled back, light gathering at its tip (8 frames)."""
     out = []
     for f in range(8):
         c = Canvas(S, S)
-        k = f / 7.0
-        r = int(40 - 30 * k)
-        for q in range(int(r * 5) + 6):                  # a ring closing in
-            a = q * math.tau / (int(r * 5) + 6)
-            c.pixel(int(C + math.cos(a) * r), int(C + math.sin(a) * r), GOLD[2] if q % 3 else GOLD[3])
-        for q in range(8):                               # sparks drawn in toward the bow
-            a = q * math.tau / 8 + f * 0.3
-            d = 44 - f * 5
-            if d > 6:
-                x, y = C + math.cos(a) * d, C + math.sin(a) * d
-                c.line(int(x), int(y), int(x - math.cos(a) * 5), int(y - math.sin(a) * 5), GOLD[2], 1)
-        g = 3 + int(7 * k)                               # the glow at the bow, swelling
-        c.ellipse(C - g, C - g, C + g, C + g, GOLD[2])
-        c.ellipse(C - g // 2, C - g // 2, C + g // 2, C + g // 2, GOLD[3])
+        pull = int(f * 1.5)
+        _arrow(c, C + 26 - pull, C, 52, f % 2 == 0)
+        g = 2 + f // 2                                               # the tip glows brighter as it is drawn
+        c.ellipse(C + 26 - pull - g, C - g, C + 26 - pull + g, C + g, GOLD[2])
+        c.pixel(C + 26 - pull, C, "#ffffff")
         c.outline(OUT)
         out.append(c)
     return out
 
 
-def beam():
+def arrow():
+    """In flight (the run moves and turns it): the arrow with wind rings tearing round its head and speed streaks
+    trailing it (4-frame loop)."""
     out = []
-    for f in range(6):
+    for f in range(4):
         c = Canvas(S, S)
-        c.rect(0, C - 7, S - 1, C + 7, GOLD[1])
-        c.rect(0, C - 4, S - 1, C + 4, GOLD[2])
-        c.rect(0, C - 2, S - 1, C + 2, GOLD[3])
-        for q in range(5):                               # streaks running along it
-            x = (q * 23 + f * 16) % S
-            c.line(x, C - 6 + (q % 3) * 6, min(S - 1, x + 12), C - 6 + (q % 3) * 6, "#ffffff", 1)
-        for q in range(4):                               # sparks off the edges
-            x = (q * 29 + f * 11) % S
-            y = C - 9 - (f + q) % 3 if q % 2 else C + 9 + (f + q) % 3
-            c.pixel(x, y, GOLD[2])
-        out.append(c)
-    return out
-
-
-def head():
-    out = []
-    for f in range(6):
-        c = Canvas(S, S)
-        g = 1 if f % 2 else 0
-        c.polygon([(C - 30, C - 12 - g), (C + 22, C), (C - 30, C + 12 + g), (C - 20, C)], GOLD[1])
-        c.polygon([(C - 22, C - 7), (C + 16, C), (C - 22, C + 7), (C - 14, C)], GOLD[2])
-        c.polygon([(C - 14, C - 3), (C + 10, C), (C - 14, C + 3)], GOLD[3])
+        tip = C + 40
+        for q in range(6):                                           # speed streaks behind
+            y = C - 9 + q * 4 + (1 if (q + f) % 2 else -1)
+            x0 = C - 44 + ((q * 7 + f * 5) % 12)
+            c.line(x0, y, x0 + 16 + (q % 3) * 6, y, "#e8f0ff" if q % 2 else "#9ab0d0", 1)
+        _arrow(c, tip, C, 64, f % 2 == 0)
+        for k in range(2):                                           # wind rings tearing off the head
+            rx = tip - 20 - k * 14 - (f % 2) * 3
+            h = 9 + k * 5
+            c.ellipse(rx - 3, C - h, rx + 3, C + h, "#e8f0ff", fill=False)
         c.outline(OUT)
         out.append(c)
     return out
@@ -92,8 +93,7 @@ def head():
 BASE, TIER = tierkit2.split(NAME)
 _HB = {"hitbox": {"shape": "circle", "center": [float(C), float(C)], "radius": 6.0, "inner": 0.0, "active": [0, 0]}}   # the beam's damage is the run's line, not these
 ANIM = tierkit2.tierize([("charge", charge(), 10.0, True, _HB),
-                         ("beam", beam(), 16.0, True, {"hitbox": {"shape": "rect", "center": [float(C), float(C)], "half_w": 48.0, "half_h": 7.0, "active": [0, 5]}}),
-                         ("head", head(), 16.0, True, _HB)], TIER)
+                         ("arrow", arrow(), 16.0, True, {"hitbox": {"shape": "circle", "center": [float(C + 34), float(C)], "radius": 10.0, "inner": 0.0, "active": [0, 3]}})], TIER)
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=(float(C), float(C)), preview_scale=2, gif_scale=2)
