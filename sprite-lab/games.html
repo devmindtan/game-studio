@@ -957,7 +957,7 @@ function skillPane(pane,s){
   const sheets={};
   const ZD=s.params.zone||null;   // what the skill leaves on the field (run.gd spawn_zone)
   const zoneNames=ZD?(ZD.sprite_tiers||[ZD.sprite||(ZD.kind==='burn'?'scorch':'')]):[];
-  [...new Set([...s.tiers,...s.levels.map(l=>l.impact),...zoneNames,s.params.post_sprite,heroInfo&&heroInfo.name,dummy&&dummy.sprite&&dummy.sprite.name].filter(Boolean))]
+  [...new Set([...s.tiers,...s.levels.map(l=>l.impact),...zoneNames,...((s.params.finale||{}).tier_sprites||[]),s.params.post_sprite,heroInfo&&heroInfo.name,dummy&&dummy.sprite&&dummy.sprite.name].filter(Boolean))]
     .forEach(n=>{const info=anySprite(n); if(info) sheetOf(info).then(x=>{sheets[n]=x;});});
   const tmp=document.createElement('canvas');
   function drawTint(sh,g,anim,t,x,y,sc,flip,col){ const [w,h]=sh.fs; tmp.width=w*sc; tmp.height=h*sc; const c=tmp.getContext('2d'); c.imageSmoothingEnabled=false;
@@ -1010,8 +1010,12 @@ function skillPane(pane,s){
             from:Number(ZD.grow_from||1),at:{x:hcx,y:hcy}};
       if(lands&&(ZD.kind==='burn'||ZD.kind==='poison')) for(let t=Number(ZD.tick||0.5);t<zone.life;t+=Number(ZD.tick||0.5)) hits.push(zone.t0+t);
       hits.sort((p,q)=>p-q); }
-    const end=Math.max(D,zone?a0+zone.life:0);
-    return {fx,hero,sl,kind,anim,sc,hs,hb,lead,dur:D,loop,zone,a0,a1,hits,fxAt,hcx,hcy,slFeet,target,ssc,sb,hc,period:lead+end+0.8};
+    // Lốc dao (user 2026-12-03): when the spin ends its blades fly straight out (run.gd _fling_blades)
+    const FN=P.finale||null; let fling=null;
+    if(FN&&kind==='orbit'){ const ft=FN.tier_sprites||[]; fling={sh:sheets[ft[Math.min(li,ft.length-1)]],n:lvNum(FN.blades,lv,4),
+      speed:Number(FN.speed||480),life:Number(FN.duration||0.6),r:Number(FN.from_radius||60)}; }
+    const end=Math.max(D+(fling?fling.life:0),zone?a0+zone.life:0);
+    return {fx,hero,sl,kind,anim,sc,hs,hb,lead,dur:D,loop,zone,fling,a0,a1,hits,fxAt,hcx,hcy,slFeet,target,ssc,sb,hc,period:lead+end+0.8};
   }
   // wire (Dây thép): two stakes across the dummy's way, the wire between their tops; it walks in and is cut every
   // rehit s until the wire's cuts run out or it times out (run.gd _step_wires)
@@ -1106,6 +1110,10 @@ function skillPane(pane,s){
       if(showHb){ g.strokeStyle='rgba(110,255,140,.8)'; g.lineWidth=1.5; g.beginPath(); g.arc(sc.target.x,sc.target.y,sc.sb.radius*sc.ssc,0,Math.PI*2); g.stroke(); }
       if(!underHero&&et>=0&&et<sc.dur){ const at=(sc.kind==='orbit'||sc.loop)?et%sc.fx.duration(sc.anim):et;
         sc.fx.draw(g,sc.anim,at,sc.fxAt.x,sc.fxAt.y,sc.sc); } }
+    if(sc.fling&&sc.fling.sh&&et>=sc.dur&&et<sc.dur+sc.fling.life){ const f=sc.fling, k=et-sc.dur;
+      for(let q=0;q<f.n;q++){ const a=sc.dur*Math.PI+q*2*Math.PI/f.n, d=f.r+f.speed*k, x=sc.fxAt.x+Math.cos(a)*d, y=sc.fxAt.y+Math.sin(a)*d;
+        const deg=((Math.round(a*180/Math.PI/45)*45)%360+360)%360, an='fly_'+String(deg).padStart(3,'0');
+        f.sh.draw(g,f.sh.has(an)?an:f.sh.anims[0].name,k,x,y,2); } }
     // damage numbers like the game: rise and fade over 0.7 s
     done.forEach((h,i)=>{ const k=(u-h)/0.7; if(k<0||k>1) return; g.save();
       // ~18 px on screen at any zoom
