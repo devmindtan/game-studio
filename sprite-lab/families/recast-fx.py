@@ -3,9 +3,9 @@
 that borrowed another skill's art until now (user 2026-12-01: "thiết kế chỉnh chu hơn"). One sprite per skill and
 tier (<name>, <name>-ii .. -v, tierkit2), picked by the folder name.
 
-shield-slam  Khiên chấn (Kiếm sĩ): a shield drops onto the ground at the hero, a white impact flash, a steel shock
-             ring runs out with ground cracks (hit frames 4-7). Ref: shield-raise-then-slam AoE (boss slam
-             telegraphs), procedural shock ring (inner/outer band); avoid the old looping spin.
+shield-slam  Khiên chấn (Kiếm sĩ, redrawn 2026-12-02): shield plates gather round the hero, flash, and are shoved
+             outward with push streaks (hit frames 4-7). Ref: repulse / force-push novas (energy shield bursting
+             outward from the body); avoid a shield slammed into the ground.
 arcane-drop  Cầu phép rơi (Pháp sư): a violet warning ring on the ground, an arcane orb falls with a trail, then a
              violet splash (hit frames 7-9, telegraphed). Ref: survivors-like bombardment weapons (marker, then the strike).
 combo-slash  Liên trảm (Kiếm sĩ, replaces Kiếm bay 2026-12-01: "Kiếm sĩ không thể có kĩ năng kiếm bay"): three quick
@@ -65,41 +65,69 @@ def _ring(c, cx, cy, r, w, col, squash=0.55):
                 c.pixel(int(cx + math.cos(a) * rr), int(cy + math.sin(a) * rr * squash), col)
 
 
+def _arcband(c, cx, cy, a0, a1, r0, r1, col):
+    steps = max(4, int(abs(a1 - a0) * r1 / 4))
+    outer = [(cx + math.cos(a0 + (a1 - a0) * i / steps) * r1, cy + math.sin(a0 + (a1 - a0) * i / steps) * r1) for i in range(steps + 1)]
+    inner = [(cx + math.cos(a1 - (a1 - a0) * i / steps) * r0, cy + math.sin(a1 - (a1 - a0) * i / steps) * r0) for i in range(steps + 1)]
+    c.polygon([(int(round(x)), int(round(y))) for x, y in outer + inner], col)
+
+
+def _plates(c, cx, cy, r, n, arc_deg, w, cols, spin=0.0):
+    """n curved shield plates on a circle of radius r (each arc_deg wide, w px thick): dark rim, blue face, lit edge,
+    a gold boss in the middle of each plate."""
+    h = math.radians(arc_deg) / 2
+    for k in range(n):
+        a = k * math.tau / n + spin
+        _arcband(c, cx, cy, a - h, a + h, r - w - 1, r + 1, cols[0])
+        _arcband(c, cx, cy, a - h * 0.9, a + h * 0.9, r - w, r, cols[1])
+        _arcband(c, cx, cy, a - h * 0.8, a + h * 0.3, r - 2, r, cols[2])
+        if w >= 5:
+            x, y = cx + math.cos(a) * (r - w / 2), cy + math.sin(a) * (r - w / 2)
+            c.ellipse(int(x - 1), int(y - 1), int(x + 1), int(y + 1), GOLD[1])
+
+
 def shield_slam():
+    """Khiên chấn (user 2026-12-02: "từ nhân vật đẩy ra chứ không phải đập khiên xuống đất"): a ring of shield plates
+    forms tight round the hero and glows (lead-in), flashes, then is shoved outward: the plates fly out with radial
+    push streaks and a pale pressure ring, the hit running out with them (frames 4-7)."""
     R = 88
     W, H = 2 * R + 16, 2 * R + 16
     C = W // 2
+    PL = ("#1e2c58", "#4a78d0", "#cfe2ff")
     out, masks = [], []
+    rs = [22, 22, 21, 18, 30, 48, 66, 82, 88, 88, 88, 88, 88]
     for f in range(13):
         c = Canvas(W, H)
-        if f <= 2:                                            # the shield drops onto the ground
-            _shield(c, C, C - 56 + f * 18, 26)
-        elif f == 3:                                          # impact: white flash under the shield
-            c.ellipse(C - 36, C - 18, C + 36, C + 18, STEEL[2])
-            _shield(c, C, C - 4, 26)
-        elif f <= 8:
-            g = (f - 3) / 5.0
-            r = 16 + (R - 16) * g
-            _ring(c, C, C, r, max(3, 12 - f), STEEL[1])        # the shock ring runs out
-            _ring(c, C, C, r - 2, 2, STEEL[2])
-            _ring(c, C, C, r - 12, 2, "#6a86c8")
-            for k in range(8):                                # ground cracks
-                a = k * math.tau / 8 + 0.3
-                r1 = min(r - 8, 14 + 40 * g)
-                c.line(int(C + math.cos(a) * 10), int(C + math.sin(a) * 6), int(C + math.cos(a) * r1),
-                       int(C + math.sin(a) * r1 * 0.55), DUST[0], 1)
-            for k in range(10):                               # dust kicked up on the ring
-                a = k * math.tau / 10 + f
-                c.pixel(int(C + math.cos(a) * (r + 3)), int(C + math.sin(a) * (r + 3) * 0.55) - (f - 3), DUST[1])
-            if f <= 6:
-                _shield(c, C, C - 4, 26)
-        else:                                                 # the ring thins out
-            for k in range(0, 60, 3 if f < 11 else 6 if f < 12 else 10):
-                a = k * math.tau / 60
-                c.pixel(int(C + math.cos(a) * (R - 2)), int(C + math.sin(a) * (R - 2) * 0.55), STEEL[1])
+        r = rs[f]
+        if f <= 2:                                            # the plates gather round the hero, glowing brighter
+            _ring(c, C, C, r + 3, 2, "#3a5aa8" if f < 2 else "#8ab0f0", squash=1.0)
+            _plates(c, C, C, r, 6, 48, 9, PL, spin=f * 0.15)
+        elif f == 3:                                          # compressed: a white flash
+            c.ellipse(C - 26, C - 26, C + 26, C + 26, STEEL[2])
+            _plates(c, C, C, r, 6, 54, 9, PL, spin=0.45)
+        elif f <= 8:                                          # shoved out: plates fly, streaks, a pressure ring
+            k = (f - 4) / 4.0
+            _ring(c, C, C, r - 4, 4 if f < 7 else 2, "#6a8ad0", squash=1.0)
+            _ring(c, C, C, r - 6, 2, "#cfe2ff", squash=1.0)
+            for q in range(16):                               # push streaks pointing away from the hero
+                a = q * math.tau / 16 + 0.2
+                r0, r1 = r * 0.45, r * 0.45 + 10 + 8 * (1 - k)
+                c.line(int(C + math.cos(a) * r0), int(C + math.sin(a) * r0), int(C + math.cos(a) * r1),
+                       int(C + math.sin(a) * r1), PL[2] if q % 2 else "#8aa8e0", 2)
+            if f <= 7:
+                _plates(c, C, C, r, 6, 40 - (f - 4) * 3, 11 - (f - 4) * 2, PL, spin=0.45 + (f - 3) * 0.05)
+            else:
+                _plates(c, C, C, r, 6, 24, 4, ("#2a3a6a", "#6a8ad0", "#b8cff8"), spin=0.7)
+        else:                                                 # the plates break into glints and fade
+            for q in range(18):
+                if (q + f) % (2 if f < 11 else 3):
+                    a = q * math.tau / 18 + 0.7
+                    rr = R - 2 - (q % 3) * 3
+                    x, y = int(C + math.cos(a) * rr), int(C + math.sin(a) * rr)
+                    c.ellipse(x - 1, y - 1, x + 1, y + 1, PL[2] if f < 11 else PL[1])
         c.outline(OUT)
         out.append(c)
-        masks.append(mask_disk(W, H, C, C, (16 + (R - 16) * (f - 3) / 5.0) if 4 <= f <= 7 else 0))
+        masks.append(mask_disk(W, H, C, C, rs[f] + 4 if 4 <= f <= 7 else 0))
     return [("burst", FxFrames(out, masks), 14.0, False,
              {"hitbox": {"shape": "circle", "center": [float(C), float(C)], "radius": float(R), "active": [4, 7]}})], \
         (float(C), float(C))
