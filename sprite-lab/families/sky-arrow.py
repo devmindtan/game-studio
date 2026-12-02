@@ -69,23 +69,53 @@ def charge():
     return out
 
 
+FLAME = ("#7a1410", "#e0502a", "#ff9a2a", "#ffd860", "#fff6c8")
+
+
+def _plume(c, x0, x1, y, w0, w1, f, dense=1.0, flat=None):
+    """A blazing meteor plume from x0 (hot, narrow, w0) back to x1 (cool, wide, w1): speckled flame, white-yellow near
+    the arrow to red at the end, ragged and flickering per frame (like Mưa thiên thạch's tail)."""
+    seed = 977 + f * 131
+    span = max(1, x0 - x1)
+    for x in range(x1, x0 + 1):
+        k = (x0 - x) / span if flat is None else flat     # 0 at the arrow, 1 at the tail's end (flat: one heat, tiles)
+        half = w0 + (w1 - w0) * k
+        for yy in range(int(y - half), int(y + half) + 1):
+            seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+            edge = abs(yy - y) / max(1.0, half)
+            keep = (1.0 - k * 0.55) * (1.0 - edge * 0.6) * dense
+            if (seed % 1000) / 1000.0 > keep:
+                continue
+            heat = k + edge * 0.5
+            col = FLAME[4] if heat < 0.2 else FLAME[3] if heat < 0.45 else FLAME[2] if heat < 0.7 else FLAME[1] if heat < 0.95 else FLAME[0]
+            c.pixel(x, yy, col)
+
+
 def arrow():
-    """In flight (the run moves and turns it): the arrow with wind rings tearing round its head and speed streaks
-    trailing it (4-frame loop)."""
+    """In flight (the run moves and turns it), user 2026-12-03 ("phải hừng hực giống như thiên thạch"): the arrow
+    ablaze, a dense meteor plume streaming back from its head, sparks flying off (4-frame loop)."""
     out = []
     for f in range(4):
         c = Canvas(S, S)
         tip = C + 40
-        for q in range(6):                                           # speed streaks behind
-            y = C - 9 + q * 4 + (1 if (q + f) % 2 else -1)
-            x0 = C - 44 + ((q * 7 + f * 5) % 12)
-            c.line(x0, y, x0 + 16 + (q % 3) * 6, y, "#e8f0ff" if q % 2 else "#9ab0d0", 1)
-        _arrow(c, tip, C, 64, f % 2 == 0)
-        for k in range(2):                                           # wind rings tearing off the head
-            rx = tip - 20 - k * 14 - (f % 2) * 3
-            h = 9 + k * 5
-            c.ellipse(rx - 3, C - h, rx + 3, C + h, "#e8f0ff", fill=False)
+        _plume(c, tip - 10, 0, C, 3, 13, f)
+        _arrow(c, tip, C, 50, f % 2 == 0)
+        _plume(c, tip - 4, tip - 30, C, 2, 6, f + 7, 0.8)   # flames licking the shaft itself
+        for q in range(5):                                   # sparks flung off
+            seed = (q * 37 + f * 11) % 23
+            c.pixel(tip - 20 - seed * 2, C - 14 + (q * 7 + f * 3) % 28, FLAME[3])
         c.outline(OUT)
+        out.append(c)
+    return out
+
+
+def tail():
+    """One 96 px stretch of the blazing streak the arrow leaves (the run lays it along the path behind the arrow and
+    fades it): a ragged band of meteor flame (4-frame loop)."""
+    out = []
+    for f in range(4):
+        c = Canvas(S, S)
+        _plume(c, S - 1, 0, C, 9, 9, f, 1.1, flat=0.35)
         out.append(c)
     return out
 
@@ -93,7 +123,8 @@ def arrow():
 BASE, TIER = tierkit2.split(NAME)
 _HB = {"hitbox": {"shape": "circle", "center": [float(C), float(C)], "radius": 6.0, "inner": 0.0, "active": [0, 0]}}   # the beam's damage is the run's line, not these
 ANIM = tierkit2.tierize([("charge", charge(), 10.0, True, _HB),
-                         ("arrow", arrow(), 16.0, True, {"hitbox": {"shape": "circle", "center": [float(C + 34), float(C)], "radius": 10.0, "inner": 0.0, "active": [0, 3]}})], TIER)
+                         ("arrow", arrow(), 16.0, True, {"hitbox": {"shape": "circle", "center": [float(C + 34), float(C)], "radius": 10.0, "inner": 0.0, "active": [0, 3]}}),
+                         ("tail", tail(), 16.0, True, _HB)], TIER)
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=(float(C), float(C)), preview_scale=2, gif_scale=2)
