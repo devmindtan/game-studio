@@ -15,6 +15,29 @@ def split(name):
     return name, 0
 
 
+def own_colour(canvas, outline=(20, 17, 28)):
+    """The art's own accent colour: the mean of its bright saturated pixels (None when it is all grey)."""
+    im = canvas.img
+    px = im.load()
+    n = sr = sg = sb = 0
+    for y in range(0, im.size[1], 2):
+        for x in range(0, im.size[0], 2):
+            r, g, b, a = px[x, y]
+            if a == 0 or (r, g, b) == outline:
+                continue
+            mx, mn = max(r, g, b), min(r, g, b)
+            if mx > 120 and (mx - mn) / max(1, mx) > 0.35:
+                n += 1
+                sr += r
+                sg += g
+                sb += b
+    if n < 6:
+        return None
+    r, g, b = sr / n, sg / n, sb / n
+    k = 255 / max(r, g, b)                               # as bright as it goes, same hue
+    return int(r * k), int(g * k), int(b * k)
+
+
 def _grow(alpha, n):
     """The silhouette (alpha > 0) grown by n px, as a 0/255 mask (pixel exact, no blur)."""
     m = alpha.point(lambda v: 255 if v else 0)
@@ -33,8 +56,10 @@ def apply(canvas, tier, outline=(20, 17, 28), index=0):
     im = canvas.img
     px = im.load()
     w, h = im.size
-    tr, tg, tb = TINT[tier]
-    mix = 0.45 + 0.08 * tier
+    # user 2026-12-03: "không phải chiêu nào cũng có đường viền màu vàng": the aura takes the skill's own colour
+    # (the mean of its bright, saturated pixels: fire orange, ice blue, poison green), not one colour per tier
+    tr, tg, tb = own_colour(canvas, outline) or (205, 225, 255)   # grey steel: a cold white glow
+    mix = 0.25 + 0.05 * tier
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
