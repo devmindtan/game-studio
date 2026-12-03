@@ -575,7 +575,7 @@ def statuses_of(root, data):
         elif chain:
             facts.append("Lan ×%g sát thương đòn" % max(chain))
         out.append({"id": sid, "name": st.get("name", sid), "kind": "debuff", "desc": st.get("desc", ""),
-                    "at": st.get("at", "body"), "tint": st.get("tint", ""), "particles": bool(st.get("particles", False)),
+                    "at": st.get("at", "body"), "tint": st.get("tint", ""), "particles": st.get("particles", False),   # true (fire) or a palette name ("poison")
                     "sprite": sprite_info(root, str(st.get("sprite", ""))),
                     "facts": facts})
     crit = load(os.path.join(data, "run_config.json")).get("crit", {})
