@@ -63,8 +63,6 @@ async function paint(dir) {
       disc(g, 32, 34, 15, "#0a0610"); px(g, 17, 34, 30, 30, "#0a0610");   // arched mouth
       disc(g, 32, 52, 12, "#3a1a10"); disc(g, 32, 56, 8, "#8a3a18"); disc(g, 32, 59, 4, "#f0a040");   // glow below
       px(g, 17, 34, 30, 30, "rgba(0,0,0,0)");
-      for (const x of [19, 25, 31, 37, 43]) px(g, x, 21, 2, 15, "#2a2430");   // raised portcullis teeth
-      px(g, 17, 20, 30, 2, "#2a2430");
       [[10, 22], [52, 22]].forEach(([x, y]) => { px(g, x, y, 3, 6, "#f0a040"); px(g, x + 1, y - 2, 1, 2, "#fff1a0"); });   // torches
     }
     g.drawImage(gc, 0, 0, 64, 64, 10, 18, 44, 44);
