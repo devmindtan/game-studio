@@ -1278,6 +1278,32 @@ function skillPane(pane,s){
     if(hitNow){ g.font='bold 22px system-ui'; g.fillStyle='#ffd36b'; g.textAlign='center'; g.fillText(lethal?'HẠ!':'TRÚNG!',W/2,40); }
   });
   cv.style.cssText='width:100%;height:auto'; card.appendChild(el('div',{class:'stage',style:'margin-top:8px;padding:0'},cv));
+  // user 2026-12-03: every frame of the skill's sprite at the chosen level, folded away until opened; hit frames
+  // (the hitbox's active span) framed in red, each frame numbered
+  const fr=el('details',{class:'fold',style:'margin-top:8px'},el('summary',{},'Các frame'));
+  const frBody=el('div',{});
+  fr.appendChild(frBody); card.appendChild(fr);
+  let frToken=0;   // only the latest call draws (opening by link fires it twice at once)
+  const drawFrames=async()=>{ if(!fr.open) return; const my=++frToken; const lv=s.levels[level-1]||s.levels[0]; const info=anySprite(lv.sprite);
+    if(!info){ frBody.innerHTML=''; frBody.appendChild(el('div',{class:'small muted'},'Không tìm thấy sprite '+lv.sprite)); return; }
+    const sh=await sheetOf(info); if(!sh||my!==frToken) return; frBody.innerHTML='';
+    frBody.appendChild(el('div',{class:'small muted',style:'margin:4px 0'},lv.sprite+' · khung '+sh.fs[0]+'×'+sh.fs[1]+' px · viền đỏ = frame gây sát thương'));
+    const T=52, scl=Math.min(T/sh.fs[0],T/sh.fs[1])/(sh.meta.px_scale||1);
+    sh.anims.forEach((a,ai)=>{ const hb=a.hitbox, act=hb&&hb.active?hb.active:null, dur=sh.duration(a.name);
+      const box=el('details',{style:'margin:4px 0'},el('summary',{class:'small',style:'cursor:pointer'},el('b',{},a.name),' · '+a.frames+' frame · '+(a.fps||'')+' fps · '+dur.toFixed(2)+' s'+(a.loop!==false?' · lặp':'')+(act?' · trúng frame '+act[0]+'–'+act[1]:'')));
+      if(ai===0) box.open=true;   // the first animation open, the others one click away (kept compact)
+      const row=el('div',{style:'display:flex;flex-wrap:wrap;gap:3px;margin-top:4px'});
+      for(let i=0;i<a.frames;i++){ const c=document.createElement('canvas'); c.width=T; c.height=T; const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
+        g.fillStyle='#1e2230'; g.fillRect(0,0,T,T);
+        const hit=act&&i>=act[0]&&i<=act[1];
+        sh.drawIndex(g,(a.start||0)+i,T/2+(sh.anchor[0]-sh.fs[0]/2)*scl*(sh.meta.px_scale||1),T/2+(sh.anchor[1]-sh.fs[1]/2)*scl*(sh.meta.px_scale||1),scl);
+        g.fillStyle='#e9eef8'; g.font='9px system-ui'; g.fillText(String(i),2,9);
+        c.style.cssText='border-radius:4px;border:2px solid '+(hit?'#e6404d':'#2a3042')+';image-rendering:pixelated';
+        row.appendChild(c); }
+      box.appendChild(row); frBody.appendChild(box); }); };
+  fr.addEventListener('toggle',drawFrames);
+  const lvPrev=lvSel.onchange; lvSel.onchange=()=>{ lvPrev(); drawFrames(); };
+  if(hashBits[2]===s.id&&hashBits[3]==='frames'){ fr.open=true; drawFrames(); }   // #<game>/skills/<skill>/frames opens it
   // per level table
   const t=el('table',{class:'mid',style:'margin-top:10px'});
   t.appendChild(el('tr',{},el('th',{},'Cấp'),el('th',{class:'num'},'Sát thương'),el('th',{class:'num'},'Cỡ ×'),el('th',{class:'num'},'Hồi chiêu'),el('th',{},'Sprite'),el('th',{},'Hiệu ứng nâng cấp')));
