@@ -752,6 +752,31 @@
      "chosen": true
     }
    ]
+  },
+  {
+   "id": "font",
+   "title": "V6 · Font pixel có dấu",
+   "spec": "specs/font.md",
+   "options": [
+    {
+     "label": "1 · VT323 cho mọi chữ",
+     "note": "font terminal pixel, chữ cao, đều nét; dấu rõ ở cỡ nhỏ; số đơn cách",
+     "page": "screen-font-vt323.html",
+     "shot": "screen-font-vt323.png"
+    },
+    {
+     "label": "2 · Handjet cho mọi chữ",
+     "note": "pixel hẹp, gọn, nhiều chữ hơn trên một dòng; cỡ 22 hơi mảnh",
+     "page": "screen-font-handjet.html",
+     "shot": "screen-font-handjet.png"
+    },
+    {
+     "label": "3 · Handjet tiêu đề + VT323 nội dung",
+     "note": "tên/tiêu đề/menu hẹp gọn, nội dung và số dễ đọc",
+     "page": "screen-font-mix.html",
+     "shot": "screen-font-mix.png"
+    }
+   ]
   }
  ]
 }
