@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tiêu đề V3-V4: Logo chữ pixel vẽ tay</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; font-family: "VT323", monospace; color: #f3e6c8; }
+img { image-rendering: pixelated; }
+#game { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+canvas { position: absolute; inset: 0; }
+/* the game's own UI font (Godot default sans, DejaVu Sans fallback): whole strokes and Vietnamese marks at any size */
+.title { position: absolute; left: 64px; top: 270px; font-family: "Noto Sans", "Open Sans", "DejaVu Sans", sans-serif; }
+.title h1 { font-size: 112px; font-weight: 800; line-height: 1.05; letter-spacing: 2px; color: #fff0d0;
+  text-shadow: 0 5px 0 #6a1a14; }
+.title p { font-size: 26px; font-weight: 600; letter-spacing: 9px; color: #ffb070; margin: 10px 0 0 6px; }
+.menu { position: absolute; left: 76px; top: 520px; display: flex; gap: 40px; }
+.it { font-family: "Noto Sans", "DejaVu Sans", sans-serif; font-size: 30px; color: #c8a890; cursor: pointer; padding-bottom: 4px; border-bottom: 4px solid transparent; }
+.it small { display: block; font-size: 15px; color: #e0b890; margin-top: 2px; }
+.it.on { color: #fff6e0; border-color: #ff7a3a; }
+.ver { position: absolute; right: 30px; bottom: 16px; font-family: "Noto Sans", sans-serif; font-size: 18px; color: #a07868; }
+.hint { position: absolute; left: 76px; bottom: 16px; font-family: "Noto Sans", sans-serif; font-size: 18px; color: #a07868; }
+
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="sky" width="1280" height="720"></canvas>
+  <div class="title"><h1 id="name">BÁCH ẢI</h1><p style="margin-top:148px">VƯỢT TRĂM ẢI</p></div>
+  <div class="menu" id="menu"></div>
+  <div class="hint">← → chọn · Enter</div>
+  <div class="ver">Phiên bản 0.7.2</div>
+</div>
+<script src="journal.js"></script>
+<script src="title2.js"></script>
+<script>
+run("pixel");
+const M = [["Tiếp tục", "Ải 10 · Kiếm sĩ"], ["Chọn nhân vật", ""], ["Cài đặt", ""], ["Thoát", ""]];
+let sel = 0;
+const menu = document.getElementById("menu");
+M.forEach(([n, d], i) => {
+  const e = document.createElement("div"); e.className = "it";
+  e.innerHTML = n + (d ? `<small>${d}</small>` : "");
+  e.onclick = () => { sel = i; draw(); };
+  menu.appendChild(e);
+});
+function draw() { [...menu.children].forEach((e, i) => e.classList.toggle("on", i === sel)); }
+addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowRight" || ev.key === "d") sel = (sel + 1) % M.length;
+  if (ev.key === "ArrowLeft" || ev.key === "a") sel = (sel + M.length - 1) % M.length;
+  if (ev.key === "Enter") { const to = ["lobby", "characters", "settings", null][sel]; if (to) Journal.go(to); }
+  draw();
+});
+draw();
+</script>
+</body>
+</html>

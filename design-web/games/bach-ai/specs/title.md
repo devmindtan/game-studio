@@ -37,3 +37,10 @@ Người dùng thích hướng C, chỉ ra: chữ chồng lấn, chưa đều, m
   hình bầu dục sau chữ và menu để không cổng nào cắt qua chữ; menu ở cỡ 32 / 16 px của VT323 (bội số lưới).
 - Bỏ nhân vật; thay bằng **một cổng ải lớn** trên đồi gần (hai cột, mái cong, biển đỏ), in bóng lên mặt trời.
 - Các cổng xa vẽ trước, chân cắm sâu, rồi mới vẽ sườn đồi đè lên: chân cổng nằm trong đất.
+
+## V3–V4 (kế hoạch 2026-12-03): cổng ải, logo, cảnh động
+
+Giữ hướng C đã chọn (bố cục, trời hoàng hôn, dãy cổng xa, vệt tối sau chữ, menu ngang). Đổi: cổng lớn thành Cổng ải đá
+của icon đã chọn (hướng D, `specs/brand.md`); cảnh chuyển động (mây trôi, chim bay, đuốc lập loè, tàn lửa từ cửa hầm);
+menu và chữ phụ dùng font sans của game như trong Godot. Hai phương án logo, vì lần trước chữ pixel VT323 phóng to bị chê
+"chồng lấn, mất nét": (1) font của game khắc kiểu logo D, (2) chữ pixel vẽ tay từng ô, nét dày 2 ô. Người dùng chọn.

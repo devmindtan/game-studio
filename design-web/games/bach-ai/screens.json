@@ -731,6 +731,26 @@
      "chosen": true
     }
    ]
+  },
+  {
+   "id": "title-gate",
+   "title": "Màn tiêu đề V3–V4: cổng ải + logo + cảnh động",
+   "spec": "specs/title.md",
+   "game_shot": "00-title.png",
+   "views": [
+    {
+     "label": "1 · Logo font game",
+     "note": "giữ màn Hoàng hôn đã chọn; cổng lớn thành Cổng ải đá (ấn son, đuốc, lửa trong hầm); chữ BÁCH ẢI font của game, khắc kiểu logo D (kem, bóng đá xám); mây trôi, chim bay, đuốc lập loè, tàn lửa bay",
+     "page": "screen-title-gate-font.html",
+     "shot": "screen-title-gate-font.png"
+    },
+    {
+     "label": "2 · Logo chữ pixel vẽ tay",
+     "note": "cùng cảnh; chữ BÁCH ẢI vẽ tay từng ô pixel (nét dày 2 ô, viền tối, bóng đỏ), dấu sắc / dấu hỏi vẽ riêng",
+     "page": "screen-title-gate-pixel.html",
+     "shot": "screen-title-gate-pixel.png"
+    }
+   ]
   }
  ]
 }
