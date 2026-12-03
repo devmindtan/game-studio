@@ -1,6 +1,6 @@
 // Icon + logo mockups (plan 2026-12-03 V1-V2). Each page calls brand(direction): it paints the icon on a 64x64
 // pixel canvas (shown at 256, 64 and 32 px, nearest) and fills the logo block. Sprites are the game's own.
-const A = "assets/brand/";
+const A = (typeof BRAND_ROOT !== "undefined" ? BRAND_ROOT : "") + "assets/brand/";
 const load = (f) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = A + f; });
 
 function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
@@ -28,7 +28,7 @@ function silhouette(img, sx, sy, sw, sh, col) {
   return c;
 }
 
-async function paint(dir) {
+async function paint(dir, layer = "all") {   // layer (gate): "fg" = the gate alone on transparent (themed icon)
   const [c, g] = canvas64();
   const knight = await load("knight.png");
   if (dir === "close") {
@@ -48,24 +48,20 @@ async function paint(dir) {
   } else if (dir === "gate") {
     // D · Cổng ải: a stone dungeon gate, its dark mouth lit from inside (user 2026-12-03: no hero)
     // background kept simple at icon size (user 2026-12-03): dusk sky bands, two flat mountain cliffs
-    [["#2a1838", 0], ["#4a2040", 14], ["#7a3040", 24], ["#b8503a", 32]].forEach(([c, y]) => px(g, 0, y, 64, 64 - y, c));
-    for (let x = 0; x < 64; x++) {
+    if (layer !== "fg") [["#2a1838", 0], ["#4a2040", 14], ["#7a3040", 24], ["#b8503a", 32]].forEach(([c, y]) => px(g, 0, y, 64, 64 - y, c));
+    for (let x = 0; x < 64 && layer !== "fg"; x++) {
       const h = x < 32 ? 30 - Math.round(x * 0.5) + (x % 7 === 3 ? 1 : 0) : 14 + Math.round((x - 32) * 0.55) - (x % 5 === 1 ? 1 : 0);
       px(g, x, 64 - (64 - h), 1, 64 - h, "#1c1222");   // cliffs rise to both edges, the gate sits in the saddle
     }
-    const [gc, gg] = canvas64();   // the gate on its own canvas, drawn smaller so the pass shows around it
-    {
-      const g = gg;
-      px(g, 6, 8, 52, 56, "#5c5464");                         // gate stones
-      for (let y = 8; y < 64; y += 7) px(g, 6, y, 52, 1, "#3a3440");
-      px(g, 4, 6, 56, 5, "#7a7084"); px(g, 4, 6, 56, 1, "#a49ab0");   // lintel
-      px(g, 28, 3, 8, 8, "#b3261e"); px(g, 30, 5, 4, 4, "#f2c84a");  // keystone seal
-      disc(g, 32, 34, 15, "#0a0610"); px(g, 17, 34, 30, 30, "#0a0610");   // arched mouth
-      disc(g, 32, 52, 12, "#3a1a10"); disc(g, 32, 56, 8, "#8a3a18"); disc(g, 32, 59, 4, "#f0a040");   // glow below
-      px(g, 17, 34, 30, 30, "rgba(0,0,0,0)");
-      [[10, 22], [52, 22]].forEach(([x, y]) => { px(g, x, y, 3, 6, "#f0a040"); px(g, x + 1, y - 2, 1, 2, "#fff1a0"); });   // torches
-    }
-    g.drawImage(gc, 0, 0, 64, 64, 10, 18, 44, 44);
+    // the gate drawn at its icon size (no resampling: every pixel the same size)
+    px(g, 14, 24, 36, 38, "#5c5464");                                  // gate stones
+    for (let y = 29; y < 62; y += 5) px(g, 14, y, 36, 1, "#3a3440");
+    px(g, 12, 22, 40, 4, "#7a7084"); px(g, 12, 22, 40, 1, "#a49ab0");   // lintel
+    px(g, 29, 19, 6, 6, "#b3261e"); px(g, 31, 21, 2, 2, "#f2c84a");    // keystone seal
+    disc(g, 32, 41, 10, "#0a0610"); px(g, 22, 41, 20, 21, "#0a0610");  // arched mouth
+    disc(g, 32, 56, 8, "#3a1a10"); disc(g, 32, 59, 5, "#8a3a18"); disc(g, 32, 61, 3, "#f0a040");   // fire glow below
+    px(g, 14, 62, 36, 2, "#1c1222");
+    [[17, 32], [45, 32]].forEach(([x, y]) => { px(g, x, y, 2, 4, "#f0a040"); px(g, x, y - 1, 1, 1, "#fff1a0"); });   // torches
     px(g, 0, 62, 64, 2, "#1c1222");
   } else {
     // C · Vòng vây: night field, the hero in the middle, a ring of monsters closing in, a gold sweep
