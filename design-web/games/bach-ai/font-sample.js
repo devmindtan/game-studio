@@ -33,8 +33,8 @@ html, body { width: 1280px; height: 720px; overflow: hidden; background: #1c1222
 .menu div { padding: 4px 12px; } .menu .on { background: #b3261e; color: #fff0d0; }
 .menu div:not(.on)::before { content: "  "; }
 </style>
-<div class="title h">BÁCH ẢI</div>
-<div class="sub">Trăm cửa ải, một thanh kiếm</div>
+<div class="title h">Mục lục</div>
+<div class="sub">Tiêu đề màn (logo BÁCH ẢI vẽ tay giữ nguyên, không dùng font)</div>
 <div class="hud"><span>Ải <b>12</b>/30</span><span>Cấp <b>17</b></span><span class="bar"><i></i></span><span><b>1.284</b> hạ</span></div>
 <div class="card"><div class="n h">Sóng kiếm</div><div class="tag">Chiêu · Hiếm</div>
 <p>Vung kiếm tạo sóng chém xuyên kẻ địch, gây 24 sát thương và làm chậm 30% trong 2 giây.</p>

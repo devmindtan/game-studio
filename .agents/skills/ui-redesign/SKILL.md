@@ -16,6 +16,8 @@ Người dùng 2026-11-26: "bổ sung quy trình thiết kế giao diện trên 
 - **Hướng mới không mặc định theo phong cách chung của game** (người dùng 2026-11-28, bach-ai lên cấp: ba hướng đều là
   giấy/gỗ, "cả 3 đều xấu... đừng bám vào cái giấy nữa"): ít nhất 2 trong 3 hướng dùng chất liệu khác phong cách đang
   có; chữ dùng đúng font của game (font của `assets/fonts/` hoặc theme), không dùng font trang trí của lab.
+- **Logo và hình người dùng đã chốt giữ nguyên trong mọi bản thử** (người dùng 2026-12-04: "sao đổi chữ bách ải của
+  tôi"): bản thử font/màu/khung không vẽ lại logo bằng font đang thử; cần chỗ cho tiêu đề thì dùng tiêu đề màn khác.
 - **Không đoán mò** (AGENTS.md): tham khảo ≥ 2 game cùng thể loại cho màn đó, ghi nguồn + điều học / điều tránh.
 - **Web trước.** Không sửa `games/<g>/src` cho tới khi người dùng chọn hướng trên ảnh 1280×720.
 - Màn hình game, không phải trang web: 1280×720 cố định, bàn phím/gamepad là chính, chữ ≥ 18 px (xem

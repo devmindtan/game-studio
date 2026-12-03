@@ -762,7 +762,8 @@
      "label": "1 · VT323 cho mọi chữ",
      "note": "font terminal pixel, chữ cao, đều nét; dấu rõ ở cỡ nhỏ; số đơn cách",
      "page": "screen-font-vt323.html",
-     "shot": "screen-font-vt323.png"
+     "shot": "screen-font-vt323.png",
+     "chosen": true
     },
     {
      "label": "2 · Handjet cho mọi chữ",
