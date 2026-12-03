@@ -748,7 +748,8 @@
      "label": "2 · Logo chữ pixel vẽ tay",
      "note": "cùng cảnh; chữ BÁCH ẢI vẽ tay từng ô pixel (nét dày 2 ô, viền tối, bóng đỏ), dấu sắc / dấu hỏi vẽ riêng",
      "page": "screen-title-gate-pixel.html",
-     "shot": "screen-title-gate-pixel.png"
+     "shot": "screen-title-gate-pixel.png",
+     "chosen": true
     }
    ]
   }
