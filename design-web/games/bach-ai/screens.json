@@ -727,7 +727,8 @@
      "label": "D · Cổng ải",
      "note": "cửa ải đá có ấn son trên đỉnh, đuốc hai bên, lửa sáng trong hầm (không có nhân vật, người dùng 2026-12-03); logo khắc trên vòm cổng",
      "page": "screen-brand-gate.html",
-     "shot": "screen-brand-gate.png"
+     "shot": "screen-brand-gate.png",
+     "chosen": true
     }
    ]
   }
