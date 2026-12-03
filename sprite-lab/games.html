@@ -837,6 +837,15 @@ function classBar(m,onPick){
 const PREF=['slash_right','spin','fly','burst','spell','attack'];
 function effectAnim(sh){ for(const p of PREF) if(sh.has(p)) return p; return sh.anims[0].name; }
 // a skill number that may be one value or one per level (blade_ring duration [2.5, 2.8, ...])
+// Living fire as particles, the same as the game's FlameFx.patch (user 2026-12-03): tongues rise from a bed, drift,
+// shrink and go yellow -> orange -> red as they climb and fade.
+const FLAME_COLS=['#ffe080','#ffa830','#f06a1a','#c8301a','#6a1008'];
+function flamePatch(g,cx,cy,r,seed,clock,k,n,alpha,bed){ if(k<=0) return;
+  if(bed){ g.save(); g.globalAlpha=0.35*k*alpha; g.fillStyle='#7a1410'; g.beginPath(); g.arc(cx,cy+2,r*0.7*k,0,7); g.fill(); g.restore(); }
+  for(let i=0;i<n;i++){ const rate=1.3+((Math.abs(seed)*3.1+i*0.77)%0.9), ph=((clock*rate+i/n+seed)%1+1)%1;
+    const x=cx+Math.sin(seed*5+i*2.3)*r*0.6+Math.sin(clock*3+i*1.9+seed)*r*0.25*ph, y=cy-ph*r*1.6*k, sz=r*0.3*(1-ph*0.8)*k;
+    g.save(); g.globalAlpha=(1-ph*ph)*0.9*k*alpha; g.fillStyle=FLAME_COLS[Math.min(4,Math.floor(ph*4))];
+    g.beginPath(); g.ellipse(x,y,sz*0.65,sz*1.5,Math.sin(clock*4+i)*0.25,0,7); g.fill(); g.restore(); } }
 function lvNum(v,lv,dflt){ if(Array.isArray(v)) v=v[Math.min((lv&&lv.level||1)-1,v.length-1)]; const n=Number(v); return v==null||isNaN(n)?dflt:n; }
 function hbAt(sh,anim){ const a=sh.anim(anim); return a.hitbox||null; }
 function hbTimes(sh,anim,hb){ const a=sh.anim(anim); const tt=i=>{let s=0; for(let k=0;k<i;k++) s+=sh.ms(a,k); return s/1000;};
@@ -1246,7 +1255,10 @@ function skillPane(pane,s){
       const active=sc.kind==='orbit'||(et>=sc.a0&&et<sc.a1);
       if(showHb&&sc.hb) drawHb(g,sc.hb,sc.hcx,sc.hcy,sc.hs||sc.sc,true);
       if(showHb){ g.strokeStyle='rgba(110,255,140,.8)'; g.lineWidth=1.5; g.beginPath(); g.arc(sc.target.x,sc.target.y,sc.sb.radius*sc.ssc,0,Math.PI*2); g.stroke(); }
-      if(!underHero&&et>=0&&et<sc.dur){ const at=(sc.kind==='orbit'||sc.loop)?et%sc.fx.duration(sc.anim):et;
+      if(!underHero&&et>=0&&et<sc.dur&&s.params.flames_draw&&sc.hb&&sc.hb.shape==='line'){   // Tường lửa: living particle fire along its line, like the game
+        const d=(sc.hb.dir_deg||0)*Math.PI/180, hw=sc.hb.half_w*sc.hs, k=Math.min(1,Math.max(0.3,et/0.25))*Math.min(1,(sc.dur-et)/0.6);
+        for(let q=-hw;q<=hw;q+=9) flamePatch(g,sc.hcx+Math.cos(d)*q,sc.hcy+Math.sin(d)*q,Math.max(14,sc.hb.half_h*sc.hs*1.4),q*0.37,u,k,8,1,true); }
+      else if(!underHero&&et>=0&&et<sc.dur){ const at=(sc.kind==='orbit'||sc.loop)?et%sc.fx.duration(sc.anim):et;
         sc.fx.draw(g,sc.anim,at,sc.fxAt.x,sc.fxAt.y,sc.sc); } }
     if(sc.fling&&sc.fling.sh&&et>=sc.dur&&et<sc.dur+sc.fling.life){ const f=sc.fling, k=et-sc.dur;
       for(let q=0;q<f.n;q++){ const a=sc.dur*Math.PI+q*2*Math.PI/f.n, d=f.r+f.speed*k, x=sc.fxAt.x+Math.cos(a)*d, y=sc.fxAt.y+Math.sin(a)*d;
@@ -1333,6 +1345,7 @@ function effects(m){
       const b=sl.meta.body||{center:sl.anchor,radius:8}, cx=fx+(b.center[0]-sl.anchor[0])*sc, cy=fy+(b.center[1]-sl.anchor[1])*sc;
       // like the game: status sprites are made for a body of radius 8 px, scaled to this body
       const at=st.at==='head'?[cx,cy-b.radius*sc]:[cx,cy];
+      if(st.particles){ flamePatch(g,cx,cy,b.radius*sc*1.1,1.37,t,1,14,1,false); return; }   // Bỏng: living fire, like the game (FlameFx)
       if(sheets[st.id]){ const a=sheets[st.id].anims[0]; sheets[st.id].draw(g,a.name,t,at[0],at[1],b.radius*sc/8); } });
     dg.appendChild(el('div',{class:'itemCard'},el('div',{class:'stage',style:'padding:0;flex:0 0 128px'},cv),
       el('div',{},el('b',{},st.name),el('div',{class:'small muted',style:'margin:2px 0 4px'},st.desc),

@@ -575,7 +575,8 @@ def statuses_of(root, data):
         elif chain:
             facts.append("Lan ×%g sát thương đòn" % max(chain))
         out.append({"id": sid, "name": st.get("name", sid), "kind": "debuff", "desc": st.get("desc", ""),
-                    "at": st.get("at", "body"), "tint": st.get("tint", ""), "sprite": sprite_info(root, str(st.get("sprite", ""))),
+                    "at": st.get("at", "body"), "tint": st.get("tint", ""), "particles": bool(st.get("particles", False)),
+                    "sprite": sprite_info(root, str(st.get("sprite", ""))),
                     "facts": facts})
     crit = load(os.path.join(data, "run_config.json")).get("crit", {})
     if crit.get("sprite"):   # hit effects: the Chí mạng flash (user 2026-11-26 chose Gai nổ)
