@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generator cho sprite "shield-goblin" (Yêu Tinh Khiên, người dùng 2026-12-03 chọn "quái khiên trước"): goblin mặc
-giáp sẫm, cầm một tấm khiên gỗ bọc sắt cao chắn phía trước; đòn đánh từ phía trước bị khiên đỡ phần lớn.
-Dựng từ sprite goblin (cùng minifig 48x48, neo trên đất).
+"""Generator cho sprite "shield-goblin" (Yêu Tinh Khiên). Thiết kế lại 2026-12-03 (người dùng: "goblin cầm khiên cũng
+cần thiết kế lại", chọn "Lính khiên tròn"): lính yêu tinh mặc áo giáp xích, đội mũ sắt có che mũi, đứng thẳng nặng nề
+sau một tấm khiên tròn lớn sơn đỏ, viền sắt, vòng đinh và núm sắt giữa; khác hẳn Yêu Tinh lom khom cầm dao.
 
 Frame 48x48 dựng bằng sprite-lab/lib/minifig.py (cùng tỉ lệ với swordsman/mage), neo (24, 44) trên đất
 (ground=True). Hành vi trong game: "charge" (dừng, lấy đà, lao tới). Đầu/mặt/tai vẽ bằng bản đồ pixel tay.
@@ -35,10 +35,10 @@ BLADE = 6
 
 PAL = {
     "skin": "#7cc75b", "skin_d": "#4f8f3a",
-    "tunic": "#4a4e5a", "tunic_d": "#30333c", "tunic_l": "#6a7080",
+    "tunic": "#7a8290", "tunic_d": "#555c68", "tunic_l": "#a0a8b4",   # chain mail
     "sleeve": "#7cc75b", "sleeve_d": "#4f8f3a",          # bare green arms
     "belt": "#3e2a18", "buckle": "#c9a24a",
-    "pants": "#4a3424", "pants_d": "#33241a",
+    "pants": "#6a2a22", "pants_d": "#4a1c18",
     "boot": "#2e2218", "boot_d": "#211810",
     "blade": "#d8dde6", "blade_d": "#8f99a8", "grip": "#5a3a20",
     "eye": "#f6e05e", "pupil": "#1b1726", "tooth": "#f2efe0",
@@ -60,6 +60,15 @@ EAR = [  # long pointed ear, swept back (left of the head)
     "...ds.",
 ]
 KEYS = {"s": "skin", "d": "skin_d", "e": "eye", "p": "pupil", "t": "tooth", "n": "skin_d"}
+# Iron helmet over the top of the head (row 0 = one row above the head), h iron, l light, r rim, n nasal guard.
+HELM = [
+    "...hhhh...",
+    ".hhhllhhh.",
+    "hhhhhlhhhh",
+    "rrrrrrrrrr",
+    "........n.",
+]
+HELM_COL = {"h": "#8a94a6", "l": "#c8d0dc", "r": "#4a5262", "n": "#6a7486"}
 
 
 def head(c, p, g):
@@ -77,26 +86,38 @@ def head(c, p, g):
             if p["eyes"] in ("closed", "wince", "x") and ch in "ep":
                 key = "pupil" if (ch == "e" and p["eyes"] != "closed") else "skin_d"
             put(c, hx - 4 + col, top + r, PAL[key])
+    for r, row in enumerate(HELM):
+        for col, ch in enumerate(row):
+            if ch != ".":
+                put(c, hx - 4 + col, top - 1 + r, HELM_COL[ch])
 
 
-SHIELD = ("#5a3a20", "#8a5a30", "#b07a44", "#9aa6bc", "#d8dde6")
+SHIELD = {"rim": "#4a5262", "rim_l": "#8a94a6", "face": "#a8302c", "face_d": "#7a2020", "stud": "#d8dde6",
+          "boss": "#c8d0dc", "boss_d": "#6a7486"}
+SHIELD_R = 8
 
 
 def dagger(c, p, g):
-    """The tall front shield: wooden planks, iron rim and boss, held in the front hand, covering the body."""
+    """The big round shield held in front: red face, iron rim, a ring of studs and an iron boss; it covers the front
+    half of the body and never dips below the floor."""
     hx, hy = g["hand_front"]
-    x0, y0 = int(hx) + 1, int(hy) - 10
-    y1 = min(y0 + 16, mf.FLOOR - 1)                      # never below the floor
-    for y in range(y0, y1):
-        for x in range(x0, x0 + 6):
-            edge = x in (x0, x0 + 5) or y in (y0, y1 - 1)
-            col = SHIELD[3] if edge else (SHIELD[1] if (x - x0) % 2 else SHIELD[2])
+    cx = int(hx) + 3
+    cy = min(int(hy) - 2, mf.FLOOR - 2 - SHIELD_R)
+    for y in range(cy - SHIELD_R, cy + SHIELD_R + 1):
+        for x in range(cx - SHIELD_R, cx + SHIELD_R + 1):
+            d = math.hypot(x - cx, y - cy)
+            if d > SHIELD_R + 0.4:
+                continue
+            if d > SHIELD_R - 1.2:
+                col = SHIELD["rim_l"] if y < cy else SHIELD["rim"]
+            else:
+                col = SHIELD["face"] if (x - cx) + (y - cy) < 3 else SHIELD["face_d"]
             put(c, x, y, col)
-    my = (y0 + y1) // 2
-    put(c, x0 + 2, my, SHIELD[4])
-    put(c, x0 + 3, my, SHIELD[4])
-    put(c, x0 + 2, my + 1, SHIELD[3])
-    put(c, x0 + 3, my + 1, SHIELD[3])
+    for k in range(8):   # stud ring
+        a = k * math.pi / 4
+        put(c, round(cx + math.cos(a) * 5), round(cy + math.sin(a) * 5), SHIELD["stud"])
+    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        put(c, cx + dx - 1 + 1, cy + dy - 1 + 1, SHIELD["boss"] if (dx, dy) == (0, 0) else SHIELD["boss_d"])
     return
 
 
@@ -118,7 +139,7 @@ def fx(c, p, g):
                 put(c, x, y, (230, 230, 240, 120))
 
 
-CHAR = {"pal": PAL, "body": "tunic", "head": head, "held": dagger, "fx": fx}
+CHAR = {"pal": PAL, "body": "tunic", "head": head, "front": dagger, "fx": fx}   # shield over the arm holding it
 
 
 def frame(**kw):
@@ -126,7 +147,7 @@ def frame(**kw):
 
 
 def move(i):
-    return mf.draw(CHAR, run_pose(i, lean=2, weapon=30))   # hunched, dagger forward
+    return mf.draw(CHAR, run_pose(i, lean=0, weapon=30))   # upright and heavy behind the shield
 
 
 def attack(i):
