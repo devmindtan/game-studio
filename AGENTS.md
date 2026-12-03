@@ -89,7 +89,7 @@ xuất kéo dài thì khuyên người dùng mở phiên mới ở đó.
   chiều dọc, nội dung thẻ/khung căn từ trên xuống (không căn giữa dọc: người dùng thấy xấu, 2026-11-17) và các
   thẻ cùng hàng cao bằng nhau theo nội dung dài nhất, khoảng cách đều, không gì bị cắt hay tràn khung, chữ đọc
   được trên nền. Vị trí
-  chữ tính theo cỡ font (không gõ baseline tay). Ghi các lỗi tìm được rồi mới sửa (bài học 2026-11-17).
+  chữ tính theo cỡ font (không gõ baseline tay). Ghi các lỗi tìm được rồi mới sửa (bài học 2026-11-17). Người dùng gửi ảnh báo lỗi ("chữ bị đè") thì soi chính ảnh đó từng vùng ×2 để tìm đúng chỗ; thấy hơn một chỗ có thể là lỗi thì hỏi lại, không đoán (bài học 2026-12-03).
 - **Nhân vật do người dùng tự thiết kế** (người dùng 2026-11-25, thay quy tắc "agent đưa 2–3 thiết kế"): bản vẽ của
   người dùng lưu nguyên ở `sprite-lab/sources/user/` và là bản gốc. Agent chỉ dựng animation, chỉnh sửa hoặc nâng cấp
   **trên chính bản vẽ đó**, không tự tạo nhân vật hay thiết kế mới; thấy cần đổi thiết kế thì hỏi trước. Sprite không
