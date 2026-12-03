@@ -1,0 +1,74 @@
+// Icon + logo mockups (plan 2026-12-03 V1-V2). Each page calls brand(direction): it paints the icon on a 64x64
+// pixel canvas (shown at 256, 64 and 32 px, nearest) and fills the logo block. Sprites are the game's own.
+const A = "assets/brand/";
+const load = (f) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = A + f; });
+
+function px(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+
+// a 64x64 canvas, nearest-neighbour everywhere
+function canvas64() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = false; return [c, g];
+}
+
+function ring(g, cx, cy, r, w, col) {   // a pixel ring (no anti-alias)
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    const d = Math.hypot(x + .5 - cx, y + .5 - cy);
+    if (d <= r && d > r - w) px(g, x, y, 1, 1, col);
+  }
+}
+function disc(g, cx, cy, r, col) { ring(g, cx, cy, r, r, col); }
+
+// a sprite tinted one flat colour (seal stamp), keeping its silhouette
+function silhouette(img, sx, sy, sw, sh, col) {
+  const c = document.createElement("canvas"); c.width = sw; c.height = sh;
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
+  g.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  g.globalCompositeOperation = "source-in"; g.fillStyle = col; g.fillRect(0, 0, sw, sh);
+  return c;
+}
+
+async function paint(dir) {
+  const [c, g] = canvas64();
+  const knight = await load("knight.png");
+  if (dir === "close") {
+    // A · Cận mặt: the hero's head and shoulders fill the tile, sword across, a red sun behind
+    px(g, 0, 0, 64, 64, "#1b1030");
+    disc(g, 32, 30, 27, "#5a1830"); disc(g, 32, 30, 21, "#a8322e"); disc(g, 32, 30, 15, "#f0a040");
+    for (let y = 46; y < 64; y++) px(g, 0, y, 64, 1, y % 4 < 2 ? "#120a20" : "#160c26");
+    g.drawImage(knight, 6, 2, 36, 36, -8, -4, 72, 72);   // 2x: upper body of the 48x48 minifig
+    px(g, 0, 0, 64, 2, "#0c0614"); px(g, 0, 62, 64, 2, "#0c0614"); px(g, 0, 0, 2, 64, "#0c0614"); px(g, 62, 0, 2, 64, "#0c0614");
+  } else if (dir === "seal") {
+    // B · Ấn triện: a red seal stamp, the hero as a cream silhouette, a hand-cut border
+    px(g, 0, 0, 64, 64, "#efe2c4");
+    px(g, 4, 4, 56, 56, "#b3261e");
+    px(g, 8, 8, 48, 2, "#efe2c4"); px(g, 8, 54, 48, 2, "#efe2c4"); px(g, 8, 8, 2, 48, "#efe2c4"); px(g, 54, 8, 2, 48, "#efe2c4");
+    [[13, 4], [40, 59], [4, 30], [59, 22], [27, 59]].forEach(([x, y]) => px(g, x, y, 3, 1, "#efe2c4"));   // worn stamp edge
+    g.drawImage(silhouette(knight, 0, 0, 48, 48, "#efe2c4"), 0, 0, 48, 48, 8, 9, 48, 48);
+  } else {
+    // C · Vòng vây: night field, the hero in the middle, a ring of monsters closing in, a gold sweep
+    px(g, 0, 0, 64, 64, "#0e1a24");
+    disc(g, 32, 34, 30, "#132634"); disc(g, 32, 34, 20, "#1a3242");
+    ring(g, 32, 34, 15, 2, "#f2c84a");
+    const slime = await load("slime_strip.png"), bat = await load("bat_strip.png"), gob = await load("goblin_strip.png");
+    const foes = [[slime, 24, 24, 4, 30], [bat, 24, 24, 20, 2], [gob, 48, 48, 42, 26], [slime, 24, 24, 46, 44],
+      [bat, 24, 24, 0, 2], [slime, 24, 24, 20, 46], [bat, 24, 24, 42, -2], [slime, 24, 24, -4, 46]];
+    for (const [im, w, h, x, y] of foes) { const s = w === 48 ? 24 : 18; g.drawImage(im, 0, 0, w, h, x, y, s, s * h / w); }
+    g.drawImage(knight, 0, 0, 48, 48, 8, 8, 48, 48);
+  }
+  return c;
+}
+
+function show(c, el, size) {
+  const v = document.createElement("canvas"); v.width = size; v.height = size;
+  const g = v.getContext("2d"); g.imageSmoothingEnabled = false;
+  g.drawImage(c, 0, 0, size, size); el.appendChild(v);
+}
+
+async function brand(dir) {
+  const c = await paint(dir);
+  show(c, document.getElementById("big"), 256);
+  show(c, document.getElementById("mid"), 64);
+  show(c, document.getElementById("small"), 32);
+  document.querySelectorAll(".shelf .me").forEach((el) => show(c, el, 48));
+}

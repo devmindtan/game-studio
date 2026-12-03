@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Icon + logo: B · Ấn triện</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; font-family: "Noto Sans", "DejaVu Sans", sans-serif; }
+canvas { image-rendering: pixelated; display: block; }
+#game { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #24202a; color: #e8e0d0; }
+.icons { position: absolute; left: 40px; top: 40px; width: 360px; }
+.icons h2, .logo h2 { font-size: 20px; font-weight: 600; color: #a89c8c; letter-spacing: 2px; margin-bottom: 14px; }
+#big { width: 256px; height: 256px; }
+.sizes { display: flex; align-items: flex-end; gap: 24px; margin-top: 22px; }
+.sizes span { display: block; font-size: 18px; color: #a89c8c; margin-top: 6px; text-align: center; }
+.shelf { margin-top: 26px; display: flex; gap: 14px; padding: 12px; background: #15121a; border: 2px solid #3a3440; width: 330px; }
+.shelf div { width: 48px; height: 48px; }
+.shelf .other { background: #4a5a6a; }
+.shelf .other:nth-child(2) { background: #6a8a4a; } .shelf .other:nth-child(4) { background: #8a5a7a; }
+.shelf .other:nth-child(5) { background: #c8a040; }
+.logo { position: absolute; left: 440px; top: 40px; width: 800px; height: 640px; overflow: hidden; }
+.stage { position: absolute; left: 0; top: 36px; width: 800px; height: 604px; }
+.note { position: absolute; left: 40px; bottom: 16px; font-size: 18px; color: #a89c8c; width: 360px; }
+.stage { background: #efe2c4; }
+.stamp { position: absolute; left: 70px; top: 120px; width: 200px; height: 260px; background: #b3261e; box-shadow: inset 0 0 0 10px #b3261e, inset 0 0 0 16px #efe2c4; }
+.stamp b { position: absolute; left: 0; right: 0; text-align: center; color: #efe2c4; font-size: 54px; font-weight: 900; line-height: 1; }
+.stamp b.t1 { top: 58px; } .stamp b.t2 { top: 140px; }
+.word { position: absolute; left: 310px; top: 160px; white-space: nowrap; font-size: 104px; font-weight: 900; color: #1e1814; line-height: 1; letter-spacing: 2px; }
+.brush { position: absolute; left: 314px; top: 296px; width: 420px; height: 14px; background: #1e1814; clip-path: polygon(0 40%, 8% 0, 100% 30%, 96% 100%, 4% 80%); }
+.sub { position: absolute; left: 316px; top: 326px; color: #b3261e; font-size: 30px; font-weight: 700; letter-spacing: 12px; }
+</style>
+</head>
+<body><div id="game">
+<div class="icons"><h2>ICON GAME · B · ẤN TRIỆN</h2><div id="big"></div>
+  <div class="sizes"><div><div id="mid"></div><span>64 px</span></div><div><div id="small"></div><span>32 px</span></div>
+  <div><canvas width="64" height="64" id="old"></canvas><span>bản cũ 64</span></div></div>
+  <div class="shelf"><div class="other"></div><div class="other"></div><div class="me"></div><div class="other"></div><div class="other"></div></div>
+</div>
+<div class="logo"><h2>LOGO</h2><div class="stage"><div class="stamp"><b class="t1">BÁCH</b><b class="t2">ẢI</b></div><div class="word">BÁCH ẢI</div><div class="brush"></div><div class="sub">VƯỢT TRĂM ẢI</div></div></div>
+<div class="note">Một con dấu đỏ, nhân vật thành hình cắt kem: khác hẳn icon cũ, nổi giữa các icon khác.</div>
+</div>
+<script src="brand.js"></script>
+<script>
+brand("seal");
+const o = new Image(); o.onload = () => { const g = document.getElementById("old").getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(o, 0, 0, 64, 64); }; o.src = "assets/brand/icon-old.png";
+</script>
+</body></html>

@@ -698,6 +698,32 @@
      "shot": "feel.png"
     }
    ]
+  },
+  {
+   "id": "brand",
+   "title": "Icon game + logo (V1–V2)",
+   "spec": "specs/brand.md",
+   "game_shot": "00-title.png",
+   "views": [
+    {
+     "label": "A · Cận mặt",
+     "note": "nhân vật (bản vẽ gốc phóng 2×) chiếm cả ô trước mặt trời đỏ; logo chữ kem đổ bóng đỏ, dải phụ đề đỏ",
+     "page": "screen-brand-close.html",
+     "shot": "screen-brand-close.png"
+    },
+    {
+     "label": "B · Ấn triện",
+     "note": "con dấu son đỏ, nhân vật thành hình cắt màu kem; logo mực đen trên nền giấy, dấu BÁCH ẢI bên trái",
+     "page": "screen-brand-seal.html",
+     "shot": "screen-brand-seal.png"
+    },
+    {
+     "label": "C · Vòng vây",
+     "note": "anh hùng giữa vòng quái (nhầy, dơi, yêu tinh) với vệt kiếm vàng; logo trên nền đêm, mắt quái quanh chữ",
+     "page": "screen-brand-ring.html",
+     "shot": "screen-brand-ring.png"
+    }
+   ]
   }
  ]
 }
