@@ -18,5 +18,5 @@
 
 ## Hướng
 
-- A · Cận mặt, B · Ấn triện, C · Vòng vây (`screen-brand-*.html`). Nhân vật là bản vẽ minifig gốc của người dùng
+- A · Cận mặt, B · Ấn triện, C · Vòng vây, D · Cổng ải (người dùng gợi ý: "Ải" là cửa ải, màn tiêu đề cũng có cổng) (`screen-brand-*.html`). Nhân vật là bản vẽ minifig gốc của người dùng
   (`assets/brand/knight.png`), chỉ phóng/cắt hoặc tô một màu, không vẽ mới.

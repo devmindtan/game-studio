@@ -45,6 +45,22 @@ async function paint(dir) {
     px(g, 8, 8, 48, 2, "#efe2c4"); px(g, 8, 54, 48, 2, "#efe2c4"); px(g, 8, 8, 2, 48, "#efe2c4"); px(g, 54, 8, 2, 48, "#efe2c4");
     [[13, 4], [40, 59], [4, 30], [59, 22], [27, 59]].forEach(([x, y]) => px(g, x, y, 3, 1, "#efe2c4"));   // worn stamp edge
     g.drawImage(silhouette(knight, 0, 0, 48, 48, "#efe2c4"), 0, 0, 48, 48, 8, 9, 48, 48);
+  } else if (dir === "gate") {
+    // D · Cổng ải: a stone dungeon gate, its dark mouth lit from inside, the hero at the threshold
+    px(g, 0, 0, 64, 64, "#141018");
+    for (let y = 0; y < 64; y += 8) for (let x = (y / 8) % 2 * 6; x < 64; x += 12) px(g, x, y, 11, 7, "#2a2430");   // wall blocks
+    px(g, 6, 8, 52, 56, "#5c5464");                         // gate stones
+    for (let y = 8; y < 64; y += 7) px(g, 6, y, 52, 1, "#3a3440");
+    px(g, 4, 6, 56, 5, "#7a7084"); px(g, 4, 6, 56, 1, "#a49ab0");   // lintel
+    px(g, 28, 3, 8, 8, "#b3261e"); px(g, 30, 5, 4, 4, "#f2c84a");  // keystone seal
+    disc(g, 32, 34, 15, "#0a0610"); px(g, 17, 34, 30, 30, "#0a0610");   // arched mouth
+    disc(g, 32, 52, 12, "#3a1a10"); disc(g, 32, 56, 8, "#8a3a18"); disc(g, 32, 59, 4, "#f0a040");   // glow below
+    px(g, 17, 34, 30, 30, "rgba(0,0,0,0)");
+    for (const x of [19, 25, 31, 37, 43]) px(g, x, 21, 2, 15, "#2a2430");   // raised portcullis teeth
+    px(g, 17, 20, 30, 2, "#2a2430");
+    [[10, 22], [52, 22]].forEach(([x, y]) => { px(g, x, y, 3, 6, "#f0a040"); px(g, x + 1, y - 2, 1, 2, "#fff1a0"); });   // torches
+    g.drawImage(knight, 0, 0, 48, 48, 14, 22, 40, 40);
+    px(g, 0, 62, 64, 2, "#0a0610");
   } else {
     // C · Vòng vây: night field, the hero in the middle, a ring of monsters closing in, a gold sweep
     px(g, 0, 0, 64, 64, "#0e1a24");
