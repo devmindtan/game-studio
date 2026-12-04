@@ -247,6 +247,10 @@ def write_icons(folder):
                     p = im.getpixel((xx, yy))
                     if p[3]:
                         col.putpixel((xx, yy), fn(p))
+            if slot == "chest":                           # V7 2026-12-04: the robe was 14 px in a 24 px icon
+                import drawnicons
+                drawnicons.grow(col, 20).save(folder / f"{item}.png")
+                continue
             c = Image.new("RGBA", (24, 24))
             c.alpha_composite(col, ((24 - im.width) // 2, (24 - im.height) // 2))
             c.save(folder / f"{item}.png")

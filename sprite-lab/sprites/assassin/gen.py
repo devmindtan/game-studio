@@ -221,6 +221,7 @@ def write_layers(anim_list, names, folder):
 
 HOOD_SHADOW = (0x24, 0x1a, 0x22)   # inside the empty hood
 PIECES = {"weapon": (28, 23, 42, 32), "head": (10, 9, 23, 21), "chest": (12, 21, 23, 28)}
+GROW = {"head": 17, "weapon": 21}   # long side in px (V7 2026-12-04: they were 13 px in a 24 px icon)
 GLOVE_PAL = {"d": "#2c1a10", "m": "#4e3121", "l": "#784a32", "h": "#a06a48", "t": "#ada56b"}
 
 
@@ -252,6 +253,9 @@ def write_icons(folder):
                             col.putpixel((xx, yy), p)
                             continue
                         col.putpixel((xx, yy), fn(p))
+            if slot in GROW:                              # V7: hood and dagger drawn up to the icon size
+                drawnicons.grow(col, GROW[slot]).save(folder / f"{item}.png")
+                continue
             c = Image.new("RGBA", (24, 24))
             c.alpha_composite(col, ((24 - im.width) // 2, (24 - im.height) // 2))
             c.save(folder / f"{item}.png")

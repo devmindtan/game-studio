@@ -67,3 +67,26 @@ def gloves(pal):
     c.polygon([(15, 10), (19, 8), (20, 10), (16, 14)], pal["m"])        # thumb
     c.line(7, 10, 7, 15, pal["h"])                                      # light edge
     return _done(c)
+
+
+def grow(piece, target):
+    """The user's own piece enlarged to an icon (V7, user 2026-12-04: "vẽ lại 24 px theo bản vẽ"): its outline is
+    dropped, the shape is scaled nearest so its long side is [target] px (same 1 px grain as the other icons, the
+    user's colours kept), centred in 24 x 24 and outlined again. Not a 2x blow-up: that doubles the pixel grain."""
+    from PIL import Image
+    px = piece.load()
+    w, h = piece.size
+    core = piece.copy()
+    cp = core.load()
+    for y in range(h):
+        for x in range(w):
+            p = px[x, y]
+            if p[3] and sum(p[:3]) < 110 and any(not (0 <= x + dx < w and 0 <= y + dy < h) or px[x + dx, y + dy][3] == 0
+                                                 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                cp[x, y] = (0, 0, 0, 0)
+    core = core.crop(core.getbbox())
+    k = target / max(core.size)
+    big = core.resize((max(1, round(core.width * k)), max(1, round(core.height * k))), Image.NEAREST)
+    c = Canvas(S, S)
+    c.img.alpha_composite(big, ((S - big.width) // 2, (S - big.height) // 2))
+    return _done(c)
