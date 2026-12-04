@@ -837,6 +837,31 @@
      "shot": "screen-cursor.png"
     }
    ]
+  },
+  {
+   "id": "store",
+   "title": "V9 · Ảnh cửa hàng (Steam, Google Play)",
+   "spec": "specs/v9.md",
+   "options": [
+    {
+     "label": "1 · Cổng ải",
+     "note": "bốn nhân vật đứng trước cổng hoàng hôn, logo trên",
+     "page": "screen-store-gate.html",
+     "shot": "screen-store-gate.png"
+    },
+    {
+     "label": "2 · Đối đầu",
+     "note": "nhân vật bên trái, quái kéo tới từ bên phải, logo dải trên",
+     "page": "screen-store-horde.html",
+     "shot": "screen-store-horde.png"
+    },
+    {
+     "label": "3 · Kiếm sĩ",
+     "note": "một kiếm sĩ lớn trước lửa cổng, logo bên trái",
+     "page": "screen-store-hero.html",
+     "shot": "screen-store-hero.png"
+    }
+   ]
   }
  ]
 }

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Ảnh cửa hàng: Đối đầu</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf"); }
+html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #15111c; font-family: "VT323"; color: #c8b8a0; }
+#sky { display: none; }
+canvas.cap { position: absolute; image-rendering: pixelated; outline: 1px solid #3a3048; }
+#header { left: 20px; top: 34px; }
+#small { left: 20px; top: 500px; }
+#library { left: 960px; top: 34px; width: 300px; height: 450px; }
+.lab { position: absolute; font-size: 20px; }
+</style></head><body>
+<canvas id="sky" width="1280" height="720"></canvas><div id="name"></div>
+<div class="lab" style="left:20px;top:8px">Steam · ảnh đầu trang 920×430</div>
+<div class="lab" style="left:20px;top:474px">ảnh nhỏ 462×174</div>
+<div class="lab" style="left:960px;top:8px">thư viện 600×900 (thu ½)</div>
+<div class="lab" style="left:500px;top:500px;width:420px">Bố cục "Đối đầu"<br>Logo vẽ tay và nhân vật giữ nguyên; chỉ sắp chỗ.</div>
+<canvas class="cap" id="header"></canvas><canvas class="cap" id="small"></canvas><canvas class="cap" id="library"></canvas>
+<script src="title2.js"></script><script src="store.js"></script>
+<script>page("horde");</script></body></html>
