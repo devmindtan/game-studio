@@ -800,7 +800,8 @@
      "label": "3 · Bị đuổi",
      "note": "giữ nguyên bố cục cũ; quái của vùng đuổi theo nhân vật trên thanh tải",
      "page": "screen-loading-chase.html",
-     "shot": "screen-loading-chase.png"
+     "shot": "screen-loading-chase.png",
+     "chosen": true
     }
    ]
   },
@@ -819,7 +820,8 @@
      "label": "2 · Cuộn trước cổng",
      "note": "cảnh hoàng hôn của màn tiêu đề, chữ tự cuộn bên trái cổng ải",
      "page": "screen-credits-roll.html",
-     "shot": "screen-credits-roll.png"
+     "shot": "screen-credits-roll.png",
+     "chosen": true
     }
    ]
   },
@@ -830,7 +832,7 @@
    "options": [
     {
      "label": "Ba mẫu con trỏ",
-     "note": "1 mũi tên giấy · 2 thanh kiếm · 3 găng tay chỉ; 12×12 ô, vẽ ×2",
+     "note": "1 mũi tên giấy · 2 thanh kiếm · 3 găng tay chỉ; 12×12 ô, vẽ ×2 · người dùng 2026-12-04: không cần con trỏ riêng",
      "page": "screen-cursor.html",
      "shot": "screen-cursor.png"
     }
