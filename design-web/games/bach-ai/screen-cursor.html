@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Con trỏ chuột pixel</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf"); }
+html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #1c1222; font-family: "VT323"; color: #f3e6c8; }
+canvas { image-rendering: pixelated; }
+.col { position: absolute; top: 60px; width: 400px; text-align: center; }
+.col h2 { font-weight: normal; font-size: 34px; color: #ffb070; margin: 0 0 6px; }
+.col p { font-size: 22px; color: #c8a890; margin: 0 0 16px; }
+.menu { margin: 24px auto 0; width: 300px; text-align: left; font-size: 30px; position: relative; }
+.menu div { padding: 4px 12px; } .menu .on { background: #b3261e; }
+.menu canvas { position: absolute; }
+.paper { margin: 22px auto 0; width: 300px; height: 110px; background: #e6d6b0; position: relative; color: #2a1a1a; font-size: 26px; padding: 14px; box-sizing: border-box; text-align: left; }
+.paper canvas { position: absolute; }
+</style></head><body>
+<script>
+// three 12 x 12 cursors (drawn at the game's x2 pixel), hot spot top-left; 1 dark outline, 2 fill, 3 light
+const C = {
+  arrow: ["1...........", "11..........", "121.........", "1221........", "12221.......", "122221......", "1222221.....",
+          "12222221....", "122221111...", "1221221.....", "121.1221....", "11...11....."],
+  sword: ["111.........", "1331........", "13331.......", ".13331......", "..13331.....", "...13331....", "....1333111.",
+          ".....133121.", "......11221.", "......1221..", ".....1211...", ".....11....."],
+  glove: ["...11.......", "..1331......", "..1321......", "..1321......", "..13211111..", "111322222221",
+          "132322222221", "132222222221", ".12222222221", ".1222222221.", "..12222221..", "...111111..."],
+};
+const PAL = { arrow: ["#140a14", "#f3e6c8", "#ffffff"], sword: ["#140a14", "#8a8a9a", "#e8eef4"], glove: ["#140a14", "#8a5a2e", "#d4a070"] };
+function cursor(kind, s) {
+  const cv = document.createElement("canvas"); cv.width = 12 * s; cv.height = 12 * s; const g = cv.getContext("2d");
+  C[kind].forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== ".") { g.fillStyle = PAL[kind][+ch - 1]; g.fillRect(x * s, y * s, s, s); } }));
+  return cv;
+}
+const info = [["arrow", "1 · Mũi tên giấy", "mũi tên kem viền mực, giống chữ và khung sổ"],
+              ["sword", "2 · Thanh kiếm", "mũi kiếm là điểm chỉ, hợp chủ đề ải"],
+              ["glove", "3 · Găng tay chỉ", "ngón trỏ chỉ; quen thuộc với game phiêu lưu"]];
+info.forEach(([k, h, p], i) => {
+  const col = document.createElement("div"); col.className = "col"; col.style.left = (20 + i * 420) + "px";
+  col.innerHTML = `<h2>${h}</h2><p>${p}</p>`;
+  const big = cursor(k, 12); col.appendChild(big);
+  const m = document.createElement("div"); m.className = "menu"; m.innerHTML = "<div>Tiếp tục</div><div class='on'>Chọn nhân vật</div><div>Cài đặt</div>";
+  const c1 = cursor(k, 2); c1.style.left = "200px"; c1.style.top = "50px"; m.appendChild(c1); col.appendChild(m);
+  const pa = document.createElement("div"); pa.className = "paper"; pa.textContent = "Trang bị · Túi đồ";
+  const c2 = cursor(k, 2); c2.style.left = "120px"; c2.style.top = "40px"; pa.appendChild(c2); col.appendChild(pa);
+  document.body.appendChild(col);
+});
+</script></body></html>

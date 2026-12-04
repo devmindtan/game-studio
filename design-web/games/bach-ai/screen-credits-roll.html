@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Credits: cuộn trước cổng</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf"); }
+html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #000; font-family: "VT323"; }
+canvas { display: block; image-rendering: pixelated; position: absolute; }
+#name { display: none; }
+.roll { position: absolute; left: 70px; top: 0; width: 640px; height: 720px; overflow: hidden; color: #f3e6c8; text-align: center;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.inner { position: absolute; top: 120px; width: 100%; }
+.roll h2 { font-weight: normal; font-size: 30px; color: #ffb070; letter-spacing: 3px; margin: 26px 0 4px; }
+.roll p { font-size: 26px; margin: 2px 0; }
+.keys { position: absolute; left: 70px; bottom: 14px; color: #c8a878; font-size: 20px; }
+</style></head><body>
+<canvas id="sky" width="1280" height="720"></canvas><div id="name"></div>
+<div class="roll"><div class="inner" id="inner"></div></div>
+<div class="keys">tự cuộn · ↑ ↓ cuộn nhanh · Esc về tiêu đề</div>
+<script src="title2.js"></script><script src="credits-data.js"></script>
+<script>
+document.getElementById("inner").innerHTML = CREDITS.map(([h, ls]) => `<h2>${h.toUpperCase()}</h2>` + ls.map((x) => `<p>${x}</p>`).join("")).join("");
+run("none");
+</script></body></html>

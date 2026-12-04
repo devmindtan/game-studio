@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Credits: trang sổ</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #2a1c14; font-family: "VT323"; }
+.book { position: absolute; left: 60px; top: 28px; width: 1120px; height: 662px; background: #5a1a14; padding: 10px; }
+.page { position: absolute; top: 10px; width: 545px; height: 642px; background: #e6d6b0; padding: 34px 40px; color: #2a1a1a; }
+.l { left: 10px; } .r { right: 10px; }
+h1 { font-size: 56px; font-weight: normal; line-height: 1; } .sub { color: #8a2a1a; font-size: 24px; margin: 4px 0 18px; }
+h2 { font-size: 28px; font-weight: normal; color: #7a1a14; border-bottom: 2px dotted #b8a078; margin-top: 12px; }
+p { font-size: 22px; line-height: 1.15; }
+.r .row { display: flex; justify-content: space-between; font-size: 22px; border-bottom: 2px dotted #c8b088; padding: 4px 0; }
+.r .on { background: #3a2418; color: #f3e6c8; padding: 4px 8px; }
+.keys { position: absolute; left: 70px; bottom: 4px; color: #c8a878; font-size: 20px; }
+.back { position: absolute; left: 1190px; top: 60px; width: 52px; height: 52px; background: #6a4a30; border: 3px solid #2a1810; color: #f3e6c8; font-size: 34px; text-align: center; }
+</style></head><body>
+<div class="book"><div class="page l" id="left"></div><div class="page r" id="right"></div></div>
+<div class="back">↶</div>
+<div class="keys">↑ ↓ chọn mục · Enter mở giấy phép · Esc về tiêu đề</div>
+<script src="credits-data.js"></script>
+<script>
+const L = document.getElementById("left"), R = document.getElementById("right");
+L.innerHTML = `<h1>Ghi công</h1><div class="sub">Những người làm nên Bách Ải</div>` +
+  CREDITS.map(([h, ls]) => `<h2>${h}</h2>` + ls.map((x) => `<p>${x}</p>`).join("")).join("");
+R.innerHTML = `<h1>Giấy phép</h1><div class="sub">Đọc từ thư mục credits của game</div>` +
+  [["Icon menu (game-icons.net)", "CC BY 3.0"], ["Icon cây kỹ năng", "CC BY 3.0"], ["Icon chiêu", "CC BY 3.0"],
+   ["Chữ VT323", "OFL 1.1"], ["Chữ DejaVu Sans", "Bitstream Vera"], ["Nhân vật LPC", "CC-BY-SA / GPL / OGA-BY"]]
+    .map(([a, b], i) => `<div class="row ${i === 0 ? "on" : ""}"><span>${a}</span><span>${b}</span></div>`).join("") +
+  `<p style="margin-top:18px;color:#6a5a48">Enter: xem đủ tác giả, đường dẫn và các thay đổi của từng mục.</p>`;
+</script></body></html>

@@ -778,6 +778,63 @@
      "shot": "screen-font-mix.png"
     }
    ]
+  },
+  {
+   "id": "loading-art",
+   "title": "V8 · Màn tải: mẹo + hình",
+   "spec": "specs/v8.md",
+   "options": [
+    {
+     "label": "1 · Quái ở vùng này",
+     "note": "giữ màn tải nhẹ; thêm hàng 4 quái của vùng (chạy tại chỗ) có tên, mẹo ở dưới",
+     "page": "screen-loading-foes.html",
+     "shot": "screen-loading-foes.png"
+    },
+    {
+     "label": "2 · Trang bách khoa",
+     "note": "bên trái một trang sổ: quái mới của vùng, phóng to, một dòng cách đánh; bên phải vùng/ải, thanh tải, mẹo",
+     "page": "screen-loading-entry.html",
+     "shot": "screen-loading-entry.png"
+    },
+    {
+     "label": "3 · Bị đuổi",
+     "note": "giữ nguyên bố cục cũ; quái của vùng đuổi theo nhân vật trên thanh tải",
+     "page": "screen-loading-chase.html",
+     "shot": "screen-loading-chase.png"
+    }
+   ]
+  },
+  {
+   "id": "credits",
+   "title": "V8 · Màn Credits",
+   "spec": "specs/v8.md",
+   "options": [
+    {
+     "label": "1 · Trang sổ",
+     "note": "hai trang sổ như các màn menu: Ghi công bên trái, Giấy phép từng mục bên phải (Enter xem đủ)",
+     "page": "screen-credits-book.html",
+     "shot": "screen-credits-book.png"
+    },
+    {
+     "label": "2 · Cuộn trước cổng",
+     "note": "cảnh hoàng hôn của màn tiêu đề, chữ tự cuộn bên trái cổng ải",
+     "page": "screen-credits-roll.html",
+     "shot": "screen-credits-roll.png"
+    }
+   ]
+  },
+  {
+   "id": "cursor",
+   "title": "V8 · Con trỏ chuột pixel",
+   "spec": "specs/v8.md",
+   "options": [
+    {
+     "label": "Ba mẫu con trỏ",
+     "note": "1 mũi tên giấy · 2 thanh kiếm · 3 găng tay chỉ; 12×12 ô, vẽ ×2",
+     "page": "screen-cursor.html",
+     "shot": "screen-cursor.png"
+    }
+   ]
   }
  ]
 }
