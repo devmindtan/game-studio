@@ -913,7 +913,9 @@ def icon(name):
     rows = [r.center(width, '.') for r in rows]   # short rows stay symmetric
     art = from_rows(rows, pal)
     c = Canvas(SIZE, SIZE)
-    c.paste(art, (SIZE - art.width) // 2, (SIZE - art.height) // 2)
+    # centre the drawn pixels, not the grid: rows padded on one side left icons 2-3 px off-centre
+    x0, y0, x1, y1 = art.img.getbbox() or (0, 0, art.width, art.height)
+    c.paste(art, (SIZE - x0 - x1) // 2, (SIZE - y0 - y1) // 2)
     c.outline(OUTLINE)
     return c
 

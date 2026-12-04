@@ -10,6 +10,8 @@ Neo (12, 12) = tâm ô. Chạy: gamekit art run card-icons
 """
 
 import sys
+
+from PIL import Image
 from pathlib import Path
 
 
@@ -54,7 +56,18 @@ def new():
 
 
 def done(c):
-    return c.outline(OUTLINE)
+    """Outline the icon, then shift it by whole pixels so its drawn box sits in the middle of the frame
+    (within half a pixel): icons are drawn by hand and some leaned 2-3 px to one side in the card slot."""
+    c.outline(OUTLINE)
+    box = c.img.getbbox()
+    if box:
+        dx = (S - box[0] - box[2]) // 2
+        dy = (S - box[1] - box[3]) // 2
+        if dx or dy:
+            img = c.img
+            c.img = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            c.img.paste(img, (dx, dy))
+    return c
 
 
 def sword(c, hilt, tip, guard=3, grip=3):
