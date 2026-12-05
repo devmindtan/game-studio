@@ -966,6 +966,10 @@
       "id": "mobile-levelup",
       "title": "Mobile · Lên cấp (A3: chữ to, nút không sát mép)",
       "spec": "specs/mobile.md",
+      "size": [
+        1560,
+        720
+      ],
       "views": [
         {
           "label": "1 · Ba thẻ lớn",

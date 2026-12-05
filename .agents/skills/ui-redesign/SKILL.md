@@ -39,7 +39,7 @@ Người dùng 2026-11-26: "bổ sung quy trình thiết kế giao diện trên 
    sổ tay da / bàn đá rune / bản đồ giấy), cùng dữ liệu thật của game. `design-web/serve.sh` để xem.
 5. **Chụp và soát** mỗi hướng 1280×720 vào `design-web/games/<g>/shots/`, soi từng vùng ×2 (căn chữ, tràn, khoảng cách).
 6. **Người dùng xem trên web rồi chọn.** Hướng được chọn ghi `"chosen": true` trong `screens.json`. Chạy `design-web/serve.sh` (nền) và đưa **đường link** từng hướng
-   của **Design Lab** (`http://localhost:8770/design-web/#<g>/<màn>/<số hướng>`: cả các hướng nằm trong trang chính, không mở từng trang riêng, người dùng 2026-11-26) ngay trong tin nhắn, kèm ảnh. Không hỏi chọn chỉ
+   của **Design Lab** (`http://localhost:8770/design-web/#<g>/<màn>/<số hướng>`, số hướng đếm từ 1 như nhãn "1 · …"; màn mobile khai `"size": [1560, 720]` (lab từ chối nếu thiếu, bài học 2026-12-05): cả các hướng nằm trong trang chính, không mở từng trang riêng, người dùng 2026-11-26) ngay trong tin nhắn, kèm ảnh. Không hỏi chọn chỉ
    bằng đường dẫn file (bài học 2026-11-26: người dùng không xem được nên chọn mò, agent port luôn rồi phải hoàn tác).
    Người dùng chưa nói đã xem và chọn thì không port.
 7. **Port** hướng đã chọn sang Godot (`UiKit` / theme của game), `gamekit ui-shots <g> <màn>`, so với ảnh web, soi ×2.
