@@ -28,6 +28,8 @@ img { image-rendering: pixelated; }
 .head h1 { font-size: 56px; font-weight: normal; color: #fff4d0; text-shadow: 4px 4px 0 #2a180c; }
 .coins { margin-left: auto; display: flex; gap: 10px; }
 .coins span { height: 64px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 32px; background: #f0e2c0; border: 3px solid #2a180c; }
+.gearb { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: #f0e2c0; border: 3px solid #2a180c; }
+.gearb img { filter: brightness(0) sepia(1) brightness(.35); }
 .btn { height: 88px; min-width: 96px; padding: 0 22px; display: flex; align-items: center; justify-content: center; gap: 10px;
   background: #f0e2c0; border: 4px solid #2a180c; font-size: 34px; }
 .red { background: #b8301c; color: #fff4d0; border-color: #2a180c; box-shadow: 0 8px 0 #5a140a; }
@@ -96,7 +98,7 @@ img { image-rendering: pixelated; }
 const rail = (on) => `<div class="rail">${[["stages", "Ải", true], ...M.menu.slice(0, 5)].map(([i, k, open], j) => `<div class="rb ${j === on ? "on" : open ? "" : "off"}">${icon(i, 56)}${k}</div>`).join("")}</div>`;
 const head = (t, back) => `<div class="head">${back ? '<div class="btn">◂</div>' : ""}<h1>${t}</h1>
   <div class="coins">${M.purse.slice(0, 3).map(([i, v]) => `<span>${icon(i, 40)}${v}</span>`).join("")}</div>
-  <div class="btn">${icon("settings", 52)}</div></div>`;
+  <span class="gearb">${icon("settings", 40)}</span></div>`;
 document.getElementById("game").innerHTML = `
 <div class="scr" data-s="lobby">${rail(-1)}${head(M.hero.name)}
   <div class="card who"><div class="pic"><img src="${M.hero.sprite}"></div>

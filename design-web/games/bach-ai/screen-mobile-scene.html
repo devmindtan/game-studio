@@ -87,7 +87,7 @@ document.getElementById("game").innerHTML = `
   <img class="hero" src="${M.hero.sprite}"><div class="fire"><i></i><i></i><b></b></div>
   <div class="chip name"><b>${M.hero.name}</b><span>${M.hero.cls} · ${M.hero.stage}</span></div>
   <div class="chip gold" style="left:600px">${icon("coin", 44)}0</div><div class="chip gold" style="left:760px">${icon("gem", 44)}0</div>
-  <div class="rnd" style="right:48px;top:24px"><div class="o">${icon("settings", 60)}</div></div>
+  <div class="chip" style="right:48px;top:24px;width:72px;justify-content:center;padding:0">${icon("settings", 44)}</div>
   ${M.menu.map(([i, k, on], j) => `<div class="rnd ${on ? "" : "off"}" style="left:${spots[j][0]}px;top:${spots[j][1] - 30}px"><div class="o">${icon(i, 64)}</div>${k}</div>`).join("")}
   <div class="statsbox">${M.stats.slice(0, 3).map(([i, , v]) => `<div class="chip">${icon(i, 40)}${v}</div>`).join("")}</div>
   <div class="go">Lên đường ▸</div>

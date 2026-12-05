@@ -22,7 +22,7 @@ img { image-rendering: pixelated; }
 .purse { margin-left: auto; display: flex; gap: 12px; }
 .purse span { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 16px; background: #261a2a;
   border: 3px solid #5a3e30; font-size: 34px; }
-.gear { width: 80px; height: 80px; background: #3a2636; border: 4px solid #c8962a; display: flex; align-items: center; justify-content: center; }
+.gear { width: 64px; height: 64px; background: #261a2a; border: 3px solid #5a3e30; display: flex; align-items: center; justify-content: center; }   /* as big as the purse chips (user 2026-12-05) */
 /* bottom tab bar */
 .tabs { position: absolute; left: 0; bottom: 0; width: 1160px; height: 140px; background: #0f0a12; border-top: 4px solid #c8962a;
   display: flex; padding: 0 0 0 48px; }
@@ -90,7 +90,7 @@ img { image-rendering: pixelated; }
 <script>
 const topbar = (title, back) => `<div class="top">${back ? '<div class="back">◂</div>' : ""}<h1>${title}</h1>
   <div class="purse">${M.purse.map(([i, v]) => `<span>${icon(i, 40)}${v}</span>`).join("")}</div>
-  <div class="gear">${icon("settings", 52)}</div></div>`;
+  <div class="gear">${icon("settings", 40)}</div></div>`;
 document.getElementById("game").innerHTML = `
 <div class="scr" data-s="lobby">${topbar(M.hero.name)}
   <div class="pan hero"><h2>${M.hero.cls}</h2><p>${M.hero.stage}</p><img class="big" src="${M.hero.sprite}"></div>
