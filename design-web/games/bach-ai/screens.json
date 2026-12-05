@@ -15,7 +15,8 @@
           "note": "sơn mài tối, viền vàng; thanh 6 tab icon to ở đáy, nút chính góc phải dưới",
           "page": "screen-mobile-tabbar.html",
           "query": "s=lobby",
-          "shot": "screen-mobile-tabbar-lobby.png"
+          "shot": "screen-mobile-tabbar-lobby.png",
+          "chosen": true
         },
         {
           "label": "2 · Ray trái + thẻ lớn",
@@ -47,7 +48,8 @@
           "note": "sơn mài tối, viền vàng; thanh 6 tab icon to ở đáy, nút chính góc phải dưới",
           "page": "screen-mobile-tabbar.html",
           "query": "s=stage",
-          "shot": "screen-mobile-tabbar-stage.png"
+          "shot": "screen-mobile-tabbar-stage.png",
+          "chosen": true
         },
         {
           "label": "2 · Ray trái + thẻ lớn",
@@ -79,7 +81,8 @@
           "note": "sơn mài tối, viền vàng; thanh 6 tab icon to ở đáy, nút chính góc phải dưới",
           "page": "screen-mobile-tabbar.html",
           "query": "s=hud",
-          "shot": "screen-mobile-tabbar-hud.png"
+          "shot": "screen-mobile-tabbar-hud.png",
+          "chosen": true
         },
         {
           "label": "2 · Ray trái + thẻ lớn",
