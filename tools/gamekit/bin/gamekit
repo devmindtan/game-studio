@@ -68,7 +68,13 @@ Play and test
   shot <game> [scene] [frames] [-- args]  fixed 60 fps, no vsync; frames = N or N,N,... (one run, one
                                image per frame) into <game>/builds/shots/, one path per line
   ui-shots <game> [name…]     capture production/ui/screens.json into production/ui/*.png (current UI set);
-                               names (or prefixes, e.g. 05) = only those screens: faster, less RAM
+                               names (or prefixes, e.g. 05) = only those screens: faster, less RAM;
+                               ends with ui-diff
+  ui-diff <game> [name…]       production/ui vs git HEAD: changed px + box, red diff in builds/ui-diff/
+  perf <game> [scene] [frames] [-- args]  frame time (avg/p95/max ms), nodes, orphans, memory at
+                               each frame; Xvfb/CPU: compare before/after on this machine
+  apps [list|install|<app>]    free desktop apps (Flathub): pixelorama, audacity, lmms, milkytracker, famistudio
+  sfxr                         open jsfxr (tune a sound by ear, copy numbers into sfx.json)
 
 Sprites (LPC)
   lpc                          start the LPC character generator (http://localhost:5173)
@@ -117,6 +123,56 @@ cmd_list() {
   done
 }
 
+cmd_ui_diff() {
+  local g; g="$(resolve_game "${1:-}")"; shift || true
+  python3 "$KIT/pipeline/ui_diff.py" "$g" "$@"
+}
+
+# Frame time and scene size at given frames (shot run with --gk-perf). Wall time on Xvfb/CPU:
+# compare runs on this machine (before/after a change), not with a player's GPU.
+cmd_perf() {
+  local g; g="$(resolve_game "${1:-}")"; shift || true
+  local scene="" frames="600"
+  [[ $# -gt 0 && "$1" != "--" ]] && { scene="$1"; shift; }
+  [[ $# -gt 0 && "$1" != "--" ]] && { frames="$1"; shift; }
+  [[ "${1:-}" == "--" ]] && shift
+  local log; log="$(mktemp)"
+  cmd_shot "$g" "$scene" "$frames" -- "$@" --gk-perf 2>"$log" | xargs -r rm -f || { cat "$log" >&2; rm -f "$log"; die "perf run failed"; }
+  grep -o "GK: PERF .*" "$log" | sed 's/^GK: PERF /   /' || { cat "$log" >&2; rm -f "$log"; die "no PERF line (addon too old? gamekit install $(basename "$g"))"; }
+  rm -f "$log"
+}
+
+# Free desktop apps (Flathub, user install): pixel art, audio edit, music.
+GK_APPS=(pixelorama:com.orama_interactive.Pixelorama audacity:org.audacityteam.Audacity lmms:io.lmms.LMMS
+  milkytracker:org.milkytracker.MilkyTracker famistudio:org.famistudio.FamiStudio)
+cmd_apps() {
+  local act="${1:-list}" a id
+  case "$act" in
+    list)
+      for a in "${GK_APPS[@]}"; do
+        id="${a#*:}"
+        if flatpak info --user "$id" >/dev/null 2>&1; then printf '  ok    %-13s %s\n' "${a%%:*}" "$id"
+        else printf '  MISS  %-13s %s\n' "${a%%:*}" "$id"; fi
+      done ;;
+    install)
+      flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      local ids=(); for a in "${GK_APPS[@]}"; do ids+=("${a#*:}"); done
+      limited flatpak install --user -y --noninteractive flathub "${ids[@]}" ;;
+    *)
+      for a in "${GK_APPS[@]}"; do
+        [[ "${a%%:*}" == "$act" ]] && { shift; exec flatpak run "${a#*:}" "$@"; }
+      done
+      die "unknown app: $act (gamekit apps list)" ;;
+  esac
+}
+
+# jsfxr (Unlicense, clone in tools/jsfxr): tune a sound by ear, then copy its numbers into sfx.json
+cmd_sfxr() {
+  [[ -f "$WS/tools/jsfxr/index.html" ]] || git clone --depth 1 https://github.com/chr15m/jsfxr "$WS/tools/jsfxr"
+  xdg-open "$WS/tools/jsfxr/index.html" >/dev/null 2>&1 &
+  echo "   jsfxr: $WS/tools/jsfxr/index.html"
+}
+
 cmd_doctor() {
   local ok=1
   check() { if eval "$2" >/dev/null 2>&1; then printf '  ok    %-22s %s\n' "$1" "$(eval "$3" 2>/dev/null | head -1)"; else printf '  MISS  %-22s %s\n' "$1" "$4"; ok=0; fi; }
@@ -135,6 +191,10 @@ cmd_doctor() {
   check limited "command -v limited" "echo ~/.local/bin/limited" "heavy jobs will run unlimited"
   check "framework template" "test -f $TEMPLATE/CLAUDE.md" "git -C $TEMPLATE log --oneline -1" "git clone $UPSTREAM $TEMPLATE"
   check "lpc generator" "test -f $LPC_DIR/package.json" "git -C $LPC_DIR log --oneline -1" "git clone the generator into tools/lpc-generator"
+  local a; for a in "${GK_APPS[@]}"; do
+    flatpak info --user "${a#*:}" >/dev/null 2>&1 || printf '  note  %-22s %s\n' "${a%%:*}" "optional: gamekit apps install"
+  done
+  [[ -f "$WS/tools/jsfxr/index.html" ]] || printf '  note  %-22s %s\n' "jsfxr" "optional: gamekit sfxr clones it"
   [[ -d "$LPC_DIR/node_modules" ]] || printf '  note  %-22s %s\n' "lpc node_modules" "not installed yet - the first 'gamekit lpc' runs npm ci"
   cmd_agents_link --check || { ok=0; echo "        fix: gamekit agents-link"; }
   [[ $ok == 1 ]]
@@ -490,6 +550,8 @@ if miss:
     done < <(grep -o "GK: UI .*" "$alog" | sed 's/^GK: UI //')
   done <<< "$lines"
   rm -f "$alog"
+  # golden image = the committed set: list what moved, with a red diff image to zoom on
+  python3 "$KIT/pipeline/ui_diff.py" "$g" "$@" || true
   # text on text, text under a later box, text spilling out or on a border (lesson 2026-11-29: eyes missed them)
   (( bad == 0 )) || die "$bad text layout problem(s) above: fix them, then run ui-shots again"
 }
@@ -941,6 +1003,10 @@ case "$sub" in
   test) cmd_test "$@" ;;
   shot) cmd_shot "$@" ;;
   ui-shots) cmd_ui_shots "$@" ;;
+  ui-diff) cmd_ui_diff "$@" ;;
+  perf) cmd_perf "$@" ;;
+  apps) cmd_apps "$@" ;;
+  sfxr) cmd_sfxr ;;
   lpc) cmd_lpc ;;
   sprites) cmd_sprites "$@" ;;
   audio) cmd_audio "$@" ;;

@@ -49,3 +49,13 @@ cd games/<g> && ../../tools/free-tools/venv/bin/gdlint src/
 Signal-blocked rules (not enabled yet):
 `gdlint` max-line-length=140 for this project; adopt `ruff format` later only if the
 team agrees to a one-shot reformat.
+
+## 2026-12-05: integrated (gamekit 1.33.0)
+
+| Tool | License | How |
+|---|---|---|
+| UI golden-image diff | own code (PIL) | `gamekit ui-diff`, runs at the end of `ui-shots`; golden = git HEAD |
+| Frame-time probe | own code (Godot `Performance`) | `gamekit perf` (`--gk-perf` in shot_capture) |
+| Pixelorama, Audacity, LMMS, MilkyTracker, FamiStudio | MIT / GPL | `gamekit apps install|list|<app>` (Flathub `--user`) |
+| jsfxr | Unlicense | `gamekit sfxr` (clone in `tools/jsfxr/`, gitignored) |
+| GUT, LocGuard | MIT / BSD-2 | **not adopted**: `gamekit test` covers tests; game has one language |

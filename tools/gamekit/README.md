@@ -103,6 +103,10 @@ gamekit shot <game> "" 300,600 -- …  # ảnh game: 60 fps cố định, không
 GK_SHOW=1 gamekit shot …               # mặc định chạy trên màn hình ảo Xvfb (xvfb-run; không có thì cửa sổ ngoài màn hình); GK_SHOW=1 để thấy
                                      # chỉ in các dòng ERROR / Run over / "GK:": debug thì printerr("GK: …")
 gamekit ui-shots <game>              # chụp lại bộ màn hình hiện tại (production/ui/screens.json → production/ui/*.png)
+gamekit ui-diff <game> [màn…]        # so production/ui với ảnh đã commit: px đổi + khung, ảnh đỏ ở builds/ui-diff/ (ui-shots tự chạy)
+gamekit perf <game> [scene] [frames] # ms/khung, node, orphan, RAM (so trước/sau trên cùng máy)
+gamekit apps [list|install|<app>]    # Pixelorama, Audacity, LMMS, MilkyTracker, FamiStudio (Flathub, user)
+gamekit sfxr                         # mở jsfxr để chỉnh tiếng bằng tai, chép số vào sfx.json
 gamekit art lab [<tên>] [sheet|move]  # mở lab (người dùng tự điều khiển)
 gamekit art test | check | list       # test lab / kiểm mọi sprite / sprite nào ở game nào
 gamekit art promote <tên> <game>      # chép strip + json (+ "source") vào game

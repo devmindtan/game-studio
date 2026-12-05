@@ -47,3 +47,4 @@ __pycache__/
 # Design Lab reference tools (setup.sh clones them, not committed)
 /design-web/vendor/
 
+/tools/jsfxr/
