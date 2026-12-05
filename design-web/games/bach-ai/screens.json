@@ -986,7 +986,8 @@
           "note": "ba dải ngang, số thay đổi chính rất to; Ẩn bảng / Đổi / Loại / Bỏ qua thành cột bên phải",
           "page": "screen-mobile-levelup.html",
           "query": "d=3",
-          "shot": "screen-mobile-levelup-3.png"
+          "shot": "screen-mobile-levelup-3.png",
+          "chosen": true
         }
       ]
     }
