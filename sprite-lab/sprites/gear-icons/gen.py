@@ -460,7 +460,54 @@ def quiver(rarity):
         c.rect(9, 11, 10, 12, gem)
     return c.outline(OUTLINE)
 
+# --- gloves (user 2026-12-05): a clawed gauntlet in the style of the user's reference sheet (thick dark outline, a
+# coloured rim light down one side, a cuff on top, fingers pointing down), drawn anew; colours per class and tier.
+GAUNT = [
+    "....CCCCCCCC....",
+    "....CccccccC....",
+    "....CchhhhcC....",
+    "....CCCCCCCC....",
+    ".....rmmmmmd....",
+    "....rmllmmmmd...",
+    "...rmlhlmmmmmd..",
+    "..rmmllmmmmmmmd.",
+    ".rmm.rmmmmmmmmd.",
+    ".rmd.rmmmmmmmmd.",
+    "..t..rmmmmmmmmd.",
+    ".....rmdrmdrmdd.",
+    ".....rmdrmdrmd..",
+    ".....rmdrmdrmd..",
+    "......t..t..t...",
+]
+# class -> tier -> (m body, l light, h shine, d shade, c cuff, C cuff dark, r rim, t claw tips)
+GAUNT_PAL = {
+    "archer": {
+        "common": ("#8a5a2a", "#b8843e", "#e0b070", "#5a3218", "#6e6e7e", "#4a4a58", "#4f8ad8", "#c8a46a"),
+        "rare": ("#3a8a46", "#62b85a", "#a8e07a", "#245a2e", "#c9d6e2", "#7a8a9a", "#3fd0c0", "#d7dce2"),
+        "epic": ("#4a3466", "#6e5498", "#a888d8", "#2a1e3a", "#8a7a9a", "#4a3e5a", "#e05aff", "#ff6a8a"),
+        "legendary": ("#c8782a", "#f0a84a", "#fff2a8", "#8a4a14", "#f2c14e", "#a8761e", "#4fd0ff", "#ffffff"),
+    },
+    "assassin": {
+        "common": ("#3a2a48", "#58446a", "#8a7aa0", "#24182e", "#4a4a58", "#2e2e38", "#3f5fb0", "#8a8a9a"),
+        "rare": ("#30305a", "#4e4e86", "#8a8ac8", "#1e1e3a", "#9fb3c8", "#5f7186", "#3fd0c0", "#d7dce2"),
+        "epic": ("#4a1a30", "#702a48", "#b0507a", "#2e1020", "#3a2e4a", "#241a30", "#ff4a6a", "#ff4a6a"),
+        "legendary": ("#2e2440", "#4e3e6a", "#8a78b8", "#1a1424", "#f2c14e", "#a8761e", "#ff6ae0", "#fff2a8"),
+    },
+}
+
+
+def gauntlet(cls, rarity):
+    m, l, h, d, c, cd, r, t = GAUNT_PAL[cls][rarity]
+    art = from_rows(GAUNT, {"m": m, "l": l, "h": h, "d": d, "c": c, "C": cd, "r": r, "t": t})
+    cv = Canvas(SIZE, SIZE)
+    x0, y0, x1, y1 = art.img.getbbox()
+    cv.paste(art, (SIZE - x0 - x1) // 2, (SIZE - y0 - y1) // 2)
+    return cv.outline(OUTLINE)
+
+
 def icon(cls, slot, rarity):
+    if slot == "arms" and cls in GAUNT_PAL:
+        return gauntlet(cls, rarity)
     if (cls, slot) == ("archer", "quiver"):
         return quiver(rarity)
     if cls in MADE_ICONS:
