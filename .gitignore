@@ -2,6 +2,8 @@
 /games/
 /templates/
 /tools/lpc-generator/
+/tools/pixelfx/
+/tools/pxl/
 /tools/gamekit/node_modules/
 
 # Generated code graph (graphify update …)

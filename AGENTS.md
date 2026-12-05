@@ -23,7 +23,9 @@ game-studio/
     ├── gamekit/                  bộ công cụ của workspace: CLI, addon Godot, pipeline sprite, pixel art, build/export
     ├── gdgraph/                  index GDScript cho graphify (graphify không đọc .gd)
     ├── gpuhost/                  kết nối máy GPU desktop-kndgm60 qua SSH tunnel để chạy ComfyUI/art nặng
-    └── lpc-generator/            Universal LPC Spritesheet Character Generator (clone upstream, CHỈ ĐỌC)
+    ├── lpc-generator/            Universal LPC Spritesheet Character Generator (clone upstream, CHỈ ĐỌC)
+    ├── pixelfx/                  244 hiệu ứng pixel dựng bằng code (MIT, clone upstream, CHỈ ĐỌC): chỉ làm tham khảo
+    └── pxl/                      claude-pxl: DSL vẽ pixel art bằng code (MIT, clone upstream, CHỈ ĐỌC): chỉ làm tham khảo
 ```
 
 ## Agent nào đọc gì
@@ -132,7 +134,7 @@ xuất kéo dài thì khuyên người dùng mở phiên mới ở đó.
   dùng nhân vật LPC thì phải có màn hình Credits đọc từ `assets/credits/`.
 - **Giữ 10% tài nguyên máy** (quy tắc chung của máy này): `gamekit` tự chạy Godot, Chrome và export qua
   `limited`. Mỗi lúc chỉ một việc nặng; xóa file tạm sau khi xong.
-- **Không sửa** `templates/` và `tools/lpc-generator/` (cả hai là clone upstream). Muốn tùy biến thì sửa ở
+- **Không sửa** `templates/`, `tools/lpc-generator/`, `tools/pixelfx/`, `tools/pxl/` (đều là clone upstream). Muốn tùy biến thì sửa ở
   `games/<g>` hoặc `tools/gamekit`.
 - **Addon `games/<g>/addons/gamekit/` là bản sao.** Sửa ở `tools/gamekit/addon/` rồi chạy `gamekit install`.
 - **Git có ba tầng:** repo gốc `game-studio/` quản lý `AGENTS.md`, `LESSONS.md`, `CLAUDE.md`, `README.md`, `.agents/`,
@@ -196,7 +198,7 @@ yêu cầu, nên không cần hỏi lại trước mỗi commit. Áp dụng cho 
 |---|---|---|
 | `games/<g>/**` | repo của game đó (`git -C games/<g>`) | |
 | `AGENTS.md`, `LESSONS.md`, `CLAUDE.md`, `README.md`, `.gitignore`, `.aider.conf.yml`, `.agents/**`, `.claude/skills/**`, `sprite-lab/**`, `tools/gamekit/**` | repo gốc `game-studio/` | |
-| `templates/**`, `tools/lpc-generator/**` | **không bao giờ** | clone upstream, chỉ đọc. Lỡ sửa thì `git checkout -- .` để hoàn tác |
+| `templates/**`, `tools/lpc-generator/**`, `tools/pixelfx/**`, `tools/pxl/**` | **không bao giờ** | clone upstream, chỉ đọc. Lỡ sửa thì `git checkout -- .` để hoàn tác |
 
 Thay đổi trải trên nhiều repo thì **mỗi repo một commit**. Ví dụ sửa gamekit:
 1. Commit ở repo gốc: `feat(gamekit): …` và tăng `tools/gamekit/VERSION`.

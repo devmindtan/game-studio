@@ -27,3 +27,13 @@ vào repo** — chỉ dùng để tra cứu ý tưởng, hoặc tải ít asset 
 
 ## CC0 texture/material websites
 - https://freestocktextures.com / https://textures.com (CC0 subset) — không dùng trực tiếp; chỉ tham khảo chất liệu.
+
+## pixelfx (MIT) — tham khảo hiệu ứng chiêu (người dùng 2026-12-05)
+- `tools/pixelfx/` (clone https://github.com/patch-gg/pixelfx, chỉ đọc). Xem từng pha, nhịp, hình khối của hiệu ứng.
+- Render: `cd tools/pixelfx && limited node tools/render.mjs <nhóm>/<id> --sheet` → `records/<nhóm>/<id>/contact.png` (bảng khung hình), sheet + JSON (fps, pivot). Xem xong xoá `records/`.
+- **Không đưa thẳng vào game**: ảnh khử răng cưa (~27.000 màu), khung 192–288 px, >100 khung/hiệu ứng. Học nhịp/pha rồi tự vẽ trong Sprite Lab. Dùng trực tiếp thì phải ghi công theo `NOTICE` (Patch, Hugo Duprez, Hollow Crown); font trong `gallery/fonts` không phải MIT.
+
+## pxl / claude-pxl (MIT) — tham khảo cách vẽ pixel bằng code
+- `tools/pxl/` (clone https://github.com/crsolver/claude-pxl, chỉ đọc). DSL `.px.js`: palette 1 ký tự, lưới chữ, lật đối xứng, tự viền, đổi màu (`swap`), animation bằng patch, sheet + JSON.
+- Thử: `node tools/pxl/bin/pxl.js build <file>.px.js --out <thư mục tạm>` (ra pixel phẳng thật, kiểm 2026-12-05).
+- Pipeline của workspace vẫn là `gen.py` + `spritekit` trong Sprite Lab; đọc `tools/pxl/SKILL.md`, `reference.md` để học kỹ thuật (ramp, dither, swap), không đổi pipeline khi chưa hỏi.
