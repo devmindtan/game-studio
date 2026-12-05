@@ -6,7 +6,7 @@
 arrow-drop    Mưa tên (Cung thủ): an arrow drops from the sky, sticks in the ground, a puff of dust. Anchor: the tip.
 snipe-mark    Bắn tỉa (Cung thủ): a crosshair closes on the far monster, a white streak lands, a ring flash.
 shadow-cut    Ám sát (Sát thủ): two crossing violet-black cuts (an X) with an afterimage, then shadow wisps.
-knife-burst   Vòng dao (Sát thủ): eight small knives fan out from the crit.
+knife-burst   Vòng dao (Sát thủ): eight daggers spin open on a ring with shadow arcs, a slash circle, sparks.
 war-roar      Chiến hống (Kiếm sĩ): a jagged red-orange roar ring with dizzy stars (stun), unlike the round gold
               Tiếng hét chiến skill ring.
 Refs (web, 2026-12-01): survivors-like FX packs (impact, shockwave), Vampire Survivors bombardment weapons.
@@ -137,31 +137,68 @@ def shadow_cut():
     return [("burst", out, 14.0, False, _hb(C, C, 18, 2, 5))], (float(C), float(C))
 
 
+def _dagger(c, x, y, a, glint):
+    """A small dagger lying along angle a with its tip at (x, y): steel blade, gold guard, dark grip."""
+    ux, uy = math.cos(a), math.sin(a)
+    px, py = -uy, ux
+    def at(t, w):
+        return (int(round(x - ux * t + px * w)), int(round(y - uy * t + py * w)))
+    c.polygon([at(0, 0), at(5, 3), at(14, 3), at(14, -3), at(5, -3)], STEEL[1])     # blade
+    c.line(*at(2, 0), *at(13, 0), STEEL[2] if glint else STEEL[0], 1)               # fuller / glint
+    c.line(*at(15, 5), *at(15, -5), "#c8a040", 2)                                    # guard
+    c.line(*at(17, 0), *at(22, 0), SHADE[1], 3)                                      # grip
+    c.pixel(*at(23, 0), SHADE[2])
+
+
 def knife_burst():
+    """Redesign 2026-12-05 (user: "thiết kế lại hiệu ứng vòng dao"): was 8 straight bars flying out. Now eight
+    daggers lie tangent on a ring that spins open, each dragging a violet shadow arc, the ring flashes a slash
+    circle at full size, then the daggers break into violet sparks."""
     S = 96
     C = S // 2
+    N = 8
     out = []
     for f in range(12):
         c = Canvas(S, S)
-        if f == 0:
-            c.ellipse(C - 6, C - 6, C + 6, C + 6, STEEL[2])
-        elif f <= 7:
-            d = 6 + 34 * (f / 7.0)
-            for k in range(8):
-                a = k * math.tau / 8 + 0.2
+        if f <= 1:                                              # crit spark: a violet star
+            r = 5 + 4 * f
+            for k in range(4):
+                a = k * math.tau / 4 + math.pi / 4 * f
+                c.line(C, C, int(C + math.cos(a) * r), int(C + math.sin(a) * r), SHADE[2], 2)
+            c.ellipse(C - 3, C - 3, C + 3, C + 3, SHADE[3])
+        if 1 <= f <= 8:
+            g = min(1.0, (f - 1) / 5.0)
+            d = 14 + 22 * (1 - (1 - g) ** 2)                    # ease out
+            spin = 0.15 + f * 0.32
+            for k in range(N):
+                a = k * math.tau / N + spin
+                for j in range(3, 9):                           # shadow arc behind the dagger
+                    b = a - j * 0.09
+                    col = SHADE[2] if j < 6 else SHADE[1]
+                    c.pixel(int(C + math.cos(b) * d), int(C + math.sin(b) * d), col)
+                    c.pixel(int(C + math.cos(b) * (d - 1)), int(C + math.sin(b) * (d - 1)), col)
                 x, y = C + math.cos(a) * d, C + math.sin(a) * d
-                c.line(int(x - math.cos(a) * 14), int(y - math.sin(a) * 14), int(x), int(y), STEEL[1], 4)   # blade
-                c.line(int(x - math.cos(a) * 12), int(y - math.sin(a) * 12), int(x), int(y), STEEL[2], 1)
-                c.line(int(x - math.cos(a) * 20), int(y - math.sin(a) * 20), int(x - math.cos(a) * 14),
-                       int(y - math.sin(a) * 14), SHADE[1], 4)                       # the dark grip
-        else:
-            for k in range(8):
-                a = k * math.tau / 8 + 0.2
-                if (k + f) % 2:
-                    c.pixel(int(C + math.cos(a) * 42), int(C + math.sin(a) * 42), STEEL[1])
+                _dagger(c, x, y, a + math.pi / 2, (k + f) % 3 == 0)
+        if f in (6, 7):                                         # slash circle at full size
+            r = 36 + (f - 6) * 3
+            for i in range(90):
+                b = i * math.tau / 90
+                c.pixel(int(C + math.cos(b) * r), int(C + math.sin(b) * r), SHADE[3] if f == 6 else SHADE[2])
+        if f >= 9:                                              # daggers break into sparks
+            g = (f - 9) / 3.0
+            for k in range(N):
+                a = k * math.tau / N + 0.15 + 9 * 0.32
+                for m in (-0.12, 0.12):
+                    r = 37 + 5 * g + (m > 0) * 2
+                    col = SHADE[3] if f == 9 else (SHADE[2] if f == 10 else SHADE[1])
+                    c.pixel(int(C + math.cos(a + m) * r), int(C + math.sin(a + m) * r), col)
+                    if f < 11:
+                        sx, sy = int(C + math.cos(a + m) * r), int(C + math.sin(a + m) * r)
+                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            c.pixel(sx + dx, sy + dy, col)
         c.outline(OUT)
         out.append(c)
-    return [("burst", out, 14.0, False, _hb(C, C, 40, 2, 5))], (float(C), float(C))
+    return [("burst", out, 14.0, False, _hb(C, C, 40, 2, 6))], (float(C), float(C))
 
 
 def war_roar():
