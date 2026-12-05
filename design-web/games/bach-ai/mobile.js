@@ -16,10 +16,9 @@ const M = {
   regions: ["Đồng cỏ", "Rừng Âm U", "Đầm Lầy Độc"],
 };
 // icons are the game's vector set (user 2026-12-05: "tôi nói là dùng vector"): menu = assets/icons/lobby/nav_*.svg,
-// stats = the stat cards' svgs, skills = assets/icons/skill. Currencies have no vector in the game yet: pixel for now.
+// skills = assets/icons/skill. The stat list stays pixel like the PC lobby (user 2026-12-05); currencies are pixel too.
 const VEC = { equip: "nav_equipment", tree: "nav_tree", deck: "nav_deck", gacha: "nav_gacha", missions: "nav_missions",
   stages: "nav_album", flag: "nav_stages", settings: "nav_settings", lock: "nav_lock", back: "nav_back",
-  heart: "ankh", sword: "broadsword", shield: "abdominal-armor", boot: "wingfoot", star: "bullseye", haste: "stopwatch",
   blade: "saber-slash", extra_strike: "crossed-swords" };
 const icon = (n, px = 48) => VEC[n]
   ? `<img class="ic" src="assets/mobile/${VEC[n]}.svg" style="width:${px}px;height:${px}px;image-rendering:auto">`

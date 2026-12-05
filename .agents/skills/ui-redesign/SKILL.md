@@ -60,8 +60,9 @@ Người dùng 2026-11-26: "bổ sung quy trình thiết kế giao diện trên 
   `screens.json` có `views` (mảng, ≥ 1); sau khi sửa, chụp `http://localhost:8770/design-web/#<g>/<màn>/<hướng>` và xem có hình. Lab đen
   hay báo lỗi là lỗi thật, không đổ cho Chrome headless. Màn điện thoại khai báo `"size": [1560, 720]`.
 
-- **Icon và sprite trên web giống game đang dùng** (bài học 2026-12-05): icon có bản vector trong game (`assets/icons/lobby/nav_*.svg`,
-  `assets/icons/skill/`, `assets/icons/tree/`) thì web dùng đúng svg đó, không lấy ảnh pixel cũ trong `design-web/…/assets/`; svg màu kem
+- **Icon và sprite trên web giống game đang dùng** (bài học 2026-12-05): mỗi icon dùng **đúng loại mà chính màn đó trong game đang vẽ**
+  (tra code vẽ màn đó): menu sảnh là `nav_*.svg`, chiêu là vector, nhưng danh sách chỉ số ở sổ nhân vật vẫn là pixel — game có svg
+  ở chỗ khác (`assets/icons/tree/`) không có nghĩa là màn này dùng nó (bài học 2026-12-05); svg màu kem
   trên nền sáng thì nhuộm tối. Icon game vẽ bằng pixel (HUD: đầu lâu, vàng, tim của `ui-icons`) thì web cắt đúng khung đó
   từ strip của game; không thay icon bằng ký tự font (☠, ♥). Bản cho nền tảng khác (mobile) **giữ nguyên mọi icon/nút của bản
   đang chạy** (bánh răng HUD là bánh răng, không thành ⏸), chỉ đổi cỡ và chỗ đặt; muốn đổi icon thì hỏi trước. Quái/nhân vật trên sân giữ **một tỉ lệ thế giới** (file × cùng hệ số), trong ô icon thì cắt sát
