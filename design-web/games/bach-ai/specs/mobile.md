@@ -43,3 +43,21 @@ cũng quay lại). Nhân vật trong trận cao ≥ 8 mm (camera gần hơn ~2×
 1. **Thanh đáy** — sơn mài tối + viền vàng; thanh 6 tab icon to ở đáy như game mobile, nút "Lên đường" to góc phải dưới.
 2. **Ray trái + thẻ lớn** — giấy sáng + gỗ; ray dọc icon có chữ bên trái, nội dung là thẻ to; chọn ải là dải thẻ ngang.
 3. **Trận địa** — cả màn là cảnh (trại lửa / bản đồ), nút tròn to nổi trên cảnh; chi tiết ải là ngăn kéo từ đáy.
+
+## Lên cấp trên điện thoại (A3, 2026-12-05)
+
+### Bản cũ
+Bảng lên cấp PC thu nhỏ theo `panel_scale`: ba thẻ cao, mô tả đầy đủ 11–16 px, dòng tỉ lệ hiếm 14 px, viền trắng dày
+quanh thẻ đang chọn (focus bàn phím), hàng Đổi / Loại / Bỏ qua sát mép dưới (ảnh emulator `mobile-port/a9-08-levelup.png`).
+
+### Tham khảo
+- **Vampire Survivors (mobile)**: học: 3–4 dòng ngang, mỗi dòng icon + tên + một câu; tránh: chữ nhỏ khi phóng cả bảng;
+  quyết định: hướng 3 (dải ngang).
+- **Brotato (mobile)**: học: thẻ dọc lớn, chạm là mua/chọn, nút Đổi riêng ở dưới; tránh: chữ nâng cấp bị cắt trên máy nhỏ;
+  quyết định: hướng 1 (ba thẻ lớn, mô tả rút một câu).
+- **Chuẩn vùng chạm** (xem trên): nút ≥ 88 px khung (≈ 7,5 mm), chữ ≥ 28 px; nút chính ở tầm ngón cái: hướng 2.
+
+### Ba hướng (`screen-mobile-levelup.html?d=1|2|3`)
+1. Ba thẻ lớn: thẻ đang chọn viền theo màu độ hiếm (không còn viền trắng), dòng chỉ số chính to nhất.
+2. Danh sách + chi tiết: chạm dòng để xem, nút **Chọn** đỏ mới nhận thẻ (tránh chạm nhầm).
+3. Dải ngang: chạm dải là chọn; các nút phụ thành cột bên phải.

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mobile · Lên cấp</title>
+<!-- A3 (plan 2026-12-05): the level-up panel on a phone. Three directions, ?d=1|2|3. Same data as levelup-data.js. -->
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1560px; height: 720px; overflow: hidden; background: #000; font-family: "VT323", monospace; color: #f3e6c8; }
+img { image-rendering: pixelated; }
+img.vec { image-rendering: auto; }
+[hidden] { display: none !important; }
+.field { position: absolute; inset: 0; background: url("assets/levelup/field-clean.png") center / cover; }
+.dim { position: absolute; inset: 0; background: rgba(10, 6, 14, .72); }
+.t-thuong { --tc: #9a9a9a; } .t-hiem { --tc: #4a90e0; } .t-suthi { --tc: #b060e8; } .t-huyenthoai { --tc: #f0b030; }
+.tier { color: var(--tc); }
+.up { color: #7ae07a; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #2a1f2e; border: 4px solid #c8962a;
+  color: #f3e6c8; font-size: 36px; height: 88px; }
+.btn small { font-size: 28px; color: #ffd76a; }
+.pick { background: #d04a2a; border-color: #ffd76a; color: #fff; font-size: 44px; }
+
+/* 1 · Ba thẻ lớn: three tall cards, a tap picks; the description keeps only the key line */
+#d1 h1 { position: absolute; top: 24px; left: 0; right: 0; text-align: center; font-size: 60px; font-weight: normal; color: #ffd76a; }
+#d1 .cards { position: absolute; left: 72px; right: 72px; top: 112px; height: 456px; display: flex; gap: 32px; }
+#d1 .card { flex: 1; background: #221828; border: 4px solid var(--tc); box-shadow: inset 0 0 0 4px #120c16; padding: 24px;
+  display: flex; flex-direction: column; gap: 14px; }
+#d1 .card.sel { border-width: 8px; padding: 20px; background: #2e2034; }
+#d1 .hd { display: flex; gap: 18px; align-items: center; }
+#d1 .hd img { width: 96px; height: 96px; background: #120c16; border: 3px solid var(--tc); }
+#d1 .nm { font-size: 46px; line-height: 1; }
+#d1 .sub { font-size: 28px; white-space: nowrap; }
+#d1 .ln { display: flex; justify-content: space-between; font-size: 28px; line-height: 1; color: #d8c8b0; }
+#d1 .key { display: flex; justify-content: space-between; font-size: 40px; border-top: 3px solid #3a2a3e; padding-top: 12px; }
+#d1 .ms { font-size: 30px; color: #ffd76a; }
+#d1 .desc { font-size: 30px; line-height: 1.15; color: #d8c8b0; }
+#d1 .acts { position: absolute; left: 72px; right: 72px; bottom: 32px; display: flex; gap: 32px; }
+#d1 .acts .btn { flex: 1; }
+#d1 .hide { position: absolute; top: 28px; right: 72px; width: 200px; height: 64px; font-size: 32px; }
+
+/* 2 · Danh sách + chi tiết: three rows on the left, the chosen card in full on the right with one big Chọn */
+#d2 .list { position: absolute; left: 48px; top: 32px; width: 640px; bottom: 32px; display: flex; flex-direction: column; gap: 20px; }
+#d2 h1 { font-size: 52px; font-weight: normal; color: #ffd76a; height: 56px; }
+#d2 .row { height: 132px; display: flex; align-items: center; gap: 20px; padding: 0 20px; background: #221828;
+  border: 4px solid #3a2a3e; border-left: 16px solid var(--tc); }
+#d2 .row.sel { background: #33243a; border-color: #ffd76a; border-left-color: var(--tc); }
+#d2 .row img { width: 88px; height: 88px; }
+#d2 .row .nm { font-size: 44px; line-height: 1; }
+#d2 .row .sub { font-size: 28px; white-space: nowrap; }
+#d2 .row .k { margin-left: auto; font-size: 32px; text-align: right; white-space: nowrap; }
+#d2 .side { position: absolute; left: 720px; right: 48px; top: 32px; bottom: 32px; background: #221828; border: 4px solid #c8962a;
+  padding: 28px 32px; display: flex; flex-direction: column; gap: 14px; }
+#d2 .side .hd { display: flex; gap: 20px; align-items: center; }
+#d2 .side .hd img { width: 112px; height: 112px; background: #120c16; border: 3px solid var(--tc); }
+#d2 .side .nm { font-size: 56px; line-height: 1; }
+#d2 .side .sub { font-size: 32px; }
+#d2 .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; row-gap: 4px; font-size: 34px; }
+#d2 .stats div { display: flex; justify-content: space-between; border-bottom: 2px solid #3a2a3e; }
+#d2 .desc { font-size: 31px; line-height: 1.15; color: #d8c8b0; flex: 1; }
+#d2 .bar { display: flex; gap: 20px; }
+#d2 .bar .btn { flex: 1; font-size: 32px; flex-direction: column; gap: 0; white-space: nowrap; }
+#d2 .bar .btn small { font-size: 24px; }
+#d2 .bar .pick { flex: 1.3; flex-direction: row; }
+#d2 .bar .btn:nth-child(3) { flex: 1.5; }
+
+/* 3 · Dải ngang: three wide strips stacked, the key change huge; actions on a right rail (thumb) */
+#d3 h1 { position: absolute; left: 48px; top: 20px; font-size: 52px; font-weight: normal; color: #ffd76a; }
+#d3 .strips { position: absolute; left: 48px; top: 92px; width: 1180px; bottom: 32px; display: flex; flex-direction: column; gap: 20px; }
+#d3 .strip { flex: 1; display: flex; align-items: center; gap: 24px; padding: 0 28px; background: linear-gradient(90deg, #2a1d30, #1a1220);
+  border: 4px solid #3a2a3e; border-left: 12px solid var(--tc); }
+#d3 .strip.sel { border-color: #ffd76a; border-left-color: var(--tc); background: linear-gradient(90deg, #3a2840, #241a2a); }
+#d3 .strip img { width: 104px; height: 104px; }
+#d3 .mid { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+#d3 .nm { font-size: 48px; line-height: 1; }
+#d3 .sub { font-size: 30px; }
+#d3 .line { font-size: 30px; color: #d8c8b0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 640px; }
+#d3 .big { text-align: right; font-size: 34px; min-width: 260px; }
+#d3 .big b { display: block; font-size: 56px; font-weight: normal; }
+#d3 .rail { position: absolute; right: 48px; top: 92px; width: 260px; bottom: 32px; display: flex; flex-direction: column; gap: 20px; }
+#d3 .rail .btn { flex: 1; flex-direction: column; gap: 0; }
+#d3 .rail .lv { flex: 0 0 auto; height: auto; padding: 12px; font-size: 30px; border-color: #5a3e30; }
+</style>
+</head>
+<body>
+<div class="field"></div><div class="dim"></div>
+
+<div id="d1" hidden>
+  <h1>Lên cấp 8! Chọn một</h1>
+  <div class="btn hide">Ẩn bảng</div>
+  <div class="cards"></div>
+  <div class="acts"></div>
+</div>
+
+<div id="d2" hidden>
+  <div class="list"><h1>Lên cấp 8!</h1></div>
+  <div class="side"></div>
+</div>
+
+<div id="d3" hidden>
+  <h1>Lên cấp 8! Chạm một dải để chọn</h1>
+  <div class="strips"></div>
+  <div class="rail"></div>
+</div>
+
+<script src="levelup-data.js"></script>
+<script>
+const d = new URLSearchParams(location.search).get("d") || "1";
+const C = LU.cards;
+const ic = (c, px) => `<img class="${c.vector ? "vec" : ""}" src="${c.icon}" style="width:${px}px;height:${px}px">`;
+const sub = (c) => `<span class="tier">${c.kind} · ${LU.tierName[c.tier]}</span> · ${c.isNew ? "Mới" : `Cấp ${c.lv[0]} → ${c.lv[1]}`}`;
+const keyRow = (c) => `<span>${c.key[0]}</span><span>${c.key[1]} → <span class="up">${c.key[2]}</span></span>`;
+const acts = LU.actions.map(([, n, k]) => `<div class="btn">${n} <small>${k.replace("×", "x")}</small></div>`).join("");
+document.getElementById("d" + d).hidden = false;
+
+if (d === "1") {
+  const root = document.querySelector("#d1 .cards");
+  root.innerHTML = C.map((c, i) => `<div class="card t-${c.tier}${i === 1 ? " sel" : ""}">
+    <div class="hd">${ic(c, 96)}<div><div class="nm">${c.name}</div><div class="sub">${sub(c)}</div></div></div>
+    <div class="key">${keyRow(c)}</div>
+    ${c.lines.filter((l) => l[0] !== c.key[0]).map(([n, a, b]) => `<div class="ln"><span>${n}</span><span>${a.replace("×", "x")} → <span class="up">${b.replace("×", "x")}</span></span></div>`).join("")}
+    ${c.milestone ? `<div class="ms">★ ${c.milestone}</div>` : ""}
+    <div class="desc">${c.desc.split(". ")[0].replace(/\.$/, "")}.</div></div>`).join("");
+  document.querySelector("#d1 .acts").innerHTML = acts;
+}
+if (d === "2") {
+  const list = document.querySelector("#d2 .list");
+  list.insertAdjacentHTML("beforeend", C.map((c, i) => `<div class="row t-${c.tier}${i === 1 ? " sel" : ""}">${ic(c, 88)}
+    <div><div class="nm">${c.name}</div><div class="sub">${sub(c)}</div></div>
+    <div class="k">${c.key[0]}<br>${c.key[1]} → <span class="up">${c.key[2]}</span></div></div>`).join(""));
+  const c = C[1];
+  document.querySelector("#d2 .side").innerHTML = `<div class="hd t-${c.tier}">${ic(c, 112)}<div><div class="nm">${c.name}</div>
+    <div class="sub">${sub(c)}</div>${c.milestone ? `<div class="sub" style="color:#ffd76a">★ ${c.milestone}</div>` : ""}</div></div>
+    <div class="stats">${c.lines.map(([n, a, b]) => `<div><span>${n}</span><span>${a.replace("×", "x")} → <span class="up">${b.replace("×", "x")}</span></span></div>`).join("")}</div>
+    <div class="desc">${c.desc}</div>
+    <div class="bar">${acts}<div class="btn pick">Chọn ▸</div></div>`;
+}
+if (d === "3") {
+  document.querySelector("#d3 .strips").innerHTML = C.map((c, i) => `<div class="strip t-${c.tier}${i === 1 ? " sel" : ""}">${ic(c, 104)}
+    <div class="mid"><div class="nm">${c.name}</div><div class="sub">${sub(c)}${c.milestone ? ` · <span style="color:#ffd76a">★ ${c.milestone}</span>` : ""}</div>
+    <div class="line">${c.desc.split(". ")[0].replace(/\.$/, "")}.</div></div>
+    <div class="big">${c.key[0]}<b>${c.key[1]} → <span class="up">${c.key[2]}</span></b></div></div>`).join("");
+  document.querySelector("#d3 .rail").innerHTML = `<div class="btn lv">Ẩn bảng</div>` + acts;
+}
+document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

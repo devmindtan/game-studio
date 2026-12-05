@@ -961,6 +961,34 @@
           "shot": "screen-store-hero.png"
         }
       ]
+    },
+    {
+      "id": "mobile-levelup",
+      "title": "Mobile · Lên cấp (A3: chữ to, nút không sát mép)",
+      "spec": "specs/mobile.md",
+      "views": [
+        {
+          "label": "1 · Ba thẻ lớn",
+          "note": "ba thẻ cao như PC nhưng chữ ≥ 28 px, mô tả còn một câu; chạm một thẻ là chọn; ba nút to dưới",
+          "page": "screen-mobile-levelup.html",
+          "query": "d=1",
+          "shot": "screen-mobile-levelup-1.png"
+        },
+        {
+          "label": "2 · Danh sách + chi tiết",
+          "note": "ba dòng bên trái, thẻ đang chạm hiện đủ bên phải, nút Chọn lớn ở góc phải dưới (ngón cái)",
+          "page": "screen-mobile-levelup.html",
+          "query": "d=2",
+          "shot": "screen-mobile-levelup-2.png"
+        },
+        {
+          "label": "3 · Dải ngang",
+          "note": "ba dải ngang, số thay đổi chính rất to; Ẩn bảng / Đổi / Loại / Bỏ qua thành cột bên phải",
+          "page": "screen-mobile-levelup.html",
+          "query": "d=3",
+          "shot": "screen-mobile-levelup-3.png"
+        }
+      ]
     }
   ]
 }
