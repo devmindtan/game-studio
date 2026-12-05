@@ -100,8 +100,8 @@ document.getElementById("game").innerHTML = `
   <div class="go">Lên đường ▸</div>
 </div>
 <div class="scr" data-s="stage">${topbar("Chọn ải", true)}
-  <div class="region">${M.regions.map((r, i) => `<span class="${i ? "" : "on"}">${i ? '<img src="assets/lobby/lock.svg" style="width:36px;height:36px;margin-right:10px">' : ""}${r}</span>`).join("")}</div>
-  <div class="pan path">${M.stages.map((s) => `<div class="node ${s.open ? "open" : ""}">${s.open ? icon("stages", 56) : '<img src="assets/lobby/lock.svg">'}${s.boss ? "Trùm" : "Ải " + s.n}</div>`).join("")}</div>
+  <div class="region">${M.regions.map((r, i) => `<span class="${i ? "" : "on"}">${i ? '' + icon("lock", 36) + '' : ""}${r}</span>`).join("")}</div>
+  <div class="pan path">${M.stages.map((s) => `<div class="node ${s.open ? "open" : ""}">${s.open ? icon("flag", 56) : icon("lock", 56)}${s.boss ? "Trùm" : "Ải " + s.n}</div>`).join("")}</div>
   <div class="pan det"><h2>${M.detail.title}<small>${M.detail.first}</small></h2>
     <div class="modes">${M.detail.modes.map((m, i) => `<span class="${i ? "" : "on"}">${m}</span>`).join("")}</div>
     <div class="foes">${M.detail.foes.map((f) => foe(f, 72)).join("")}</div>
@@ -109,7 +109,7 @@ document.getElementById("game").innerHTML = `
     <div class="go">Vào trận ▸</div></div>
 </div>
 <div class="scr" data-s="hud"><div class="field"><img class="h" src="${M.hero.sprite}">
-  ${[[300, 200, "slime"], [1100, 180, "bat"], [1000, 460, "slime"], [420, 500, "goblin"], [1250, 380, "slime"]].map(([x, y, n]) => `<img class="f" src="assets/store/${n}.png" style="left:${x}px;top:${y}px">`).join("")}</div>
+  ${[[300, 200, "slime"], [1100, 180, "bat"], [1000, 460, "slime"], [420, 500, "goblin"], [1250, 380, "slime"]].map(([x, y, n]) => mob(x, y, n)).join("")}</div>
   <div class="xp"><i></i></div>
   <div class="hp"><div class="lv">1</div><div class="bar"><i></i><span>108 / 108</span></div></div>
   <div class="time">00:06</div>

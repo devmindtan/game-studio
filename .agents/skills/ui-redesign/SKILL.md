@@ -60,6 +60,11 @@ Người dùng 2026-11-26: "bổ sung quy trình thiết kế giao diện trên 
   `screens.json` có `views` (mảng, ≥ 1); sau khi sửa, chụp `http://localhost:8770/design-web/#<g>/<màn>/<hướng>` và xem có hình. Lab đen
   hay báo lỗi là lỗi thật, không đổ cho Chrome headless. Màn điện thoại khai báo `"size": [1560, 720]`.
 
+- **Icon và sprite trên web giống game đang dùng** (bài học 2026-12-05): icon có bản vector trong game (`assets/icons/lobby/nav_*.svg`,
+  `assets/icons/skill/`, `assets/icons/tree/`) thì web dùng đúng svg đó, không lấy ảnh pixel cũ trong `design-web/…/assets/`; svg màu kem
+  trên nền sáng thì nhuộm tối. Quái/nhân vật trên sân giữ **một tỉ lệ thế giới** (file × cùng hệ số), trong ô icon thì cắt sát
+  (bbox) rồi vừa ô — file 48 px của goblin vẽ bằng ô của slime 24 px ra nhỏ một nửa.
+
 ## Pixel sắc nét và không đè chữ (người dùng 2026-11-26)
 
 - Không xoay/nghiêng khung, mẩu giấy, dấu mộc (kể cả `transform: rotate` trên web): pixel bị lấy mẫu lại nên mờ.

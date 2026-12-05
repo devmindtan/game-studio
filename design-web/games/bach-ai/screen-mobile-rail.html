@@ -10,6 +10,9 @@ html, body { width: 1560px; height: 720px; overflow: hidden; background: #000; f
 img { image-rendering: pixelated; }
 .ic { display: block; }
 [hidden] { display: none !important; }
+/* the game's vector icons are cream: on paper they are inked dark */
+.card img[src$=".svg"], .btn img[src$=".svg"], .sc img[src$=".svg"], .rb.on img[src$=".svg"] { filter: brightness(.22) sepia(.5); }
+.sc:not(.on) img[src$=".svg"] { filter: brightness(.5) sepia(.4); }
 .scr { position: absolute; inset: 0; background: #6a4424; }
 /* the wooden rail, left */
 .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 200px; background: #4a2c16; border-right: 6px solid #2a180c;
@@ -80,7 +83,7 @@ img { image-rendering: pixelated; }
 .strip2 .p { width: 96px; height: 88px; background: #f0e2c0; border: 4px solid #2a180c; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .strip2 .p i { width: 14px; height: 44px; background: #3a2414; }
 .sk { position: absolute; left: 48px; bottom: 24px; display: flex; gap: 10px; }
-.sk .ic { background: #f0e2c0; border: 4px solid #2a180c; padding: 8px; }
+.sk .ic { background: #4a2c16; border: 4px solid #2a180c; padding: 8px; }
 .stick { position: absolute; right: 140px; bottom: 60px; width: 240px; height: 240px; border-radius: 50%; border: 6px dashed #ffffff50; }
 .stick i { position: absolute; left: 70px; top: 70px; width: 100px; height: 100px; border-radius: 50%; background: #ffffff60; }
 .note { position: absolute; right: 48px; bottom: 316px; width: 420px; text-align: right; font-size: 26px; color: #fff4d0; text-shadow: 3px 3px 0 #2a180c; }
@@ -105,7 +108,7 @@ document.getElementById("game").innerHTML = `
   <div class="btn red go">Lên đường ▸</div>
 </div>
 <div class="scr" data-s="stage">${rail(0)}${head(M.region.name, true)}
-  <div class="strip">${M.stages.slice(0, 5).map((s) => `<div class="sc ${s.open ? "on" : ""}">${s.open ? icon("stages", 72) : '<img src="assets/lobby/lock.svg">'}Ải ${s.n}<small>${s.open ? "05:00" : "chưa mở"}</small></div>`).join("")}</div>
+  <div class="strip">${M.stages.slice(0, 5).map((s) => `<div class="sc ${s.open ? "on" : ""}">${s.open ? icon("flag", 72) : icon("lock", 56)}Ải ${s.n}<small>${s.open ? "05:00" : "chưa mở"}</small></div>`).join("")}</div>
   <div class="dots">${[0, 1].map((i) => `<i class="${i ? "" : "on"}"></i>`).join("")} vuốt ngang: Ải 6–10</div>
   <div class="card sdet">${[["Thời gian", "05:00"], ["Vàng", "25"], ["Đá", "10"], ["Quái", "5 loại"]].map(([k, v]) => `<div class="row">${k}<b>${v}</b></div>`).join("")}
     <div class="row" style="grid-column:1/3;color:#8a2a14">${M.detail.first}</div></div>
@@ -113,7 +116,7 @@ document.getElementById("game").innerHTML = `
   <div class="btn red go2">Vào trận ▸</div>
 </div>
 <div class="scr" data-s="hud"><div class="field"><img class="h" src="${M.hero.sprite}">
-  ${[[300, 220, "slime"], [1100, 200, "bat"], [1000, 470, "slime"], [420, 520, "goblin"], [1250, 400, "slime"]].map(([x, y, n]) => `<img class="f" src="assets/store/${n}.png" style="left:${x}px;top:${y}px">`).join("")}</div>
+  ${[[300, 220, "slime"], [1100, 200, "bat"], [1000, 470, "slime"], [420, 520, "goblin"], [1250, 400, "slime"]].map(([x, y, n]) => mob(x, y, n)).join("")}</div>
   <div class="strip2"><div class="lv">1</div><div class="bars"><div class="hpb"><i></i><span>108 / 108</span></div><div class="xpb"><i></i></div></div>
     <div class="t">00:06</div><div class="k"><span>☠ 0</span><span>${icon("coin", 40)}0</span></div><div class="p"><i></i><i></i></div></div>
   <div class="sk">${["blade", "extra_strike"].map((i) => icon(i, 72)).join("")}</div>

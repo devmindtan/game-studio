@@ -15,8 +15,20 @@ const M = {
             foes: ["slime", "bat", "goblin", "slime", "bat"], events: ["Mưa sao băng", "Đàn dơi", "Rương vàng"] },
   regions: ["Đồng cỏ", "Rừng Âm U", "Đầm Lầy Độc"],
 };
-const icon = (n, px = 48) => `<img class="ic" src="assets/lobby/${n}.png" style="width:${px}px;height:${px}px">`;
-const foe = (n, px = 72) => `<img class="ic" src="assets/store/${n}.png" style="width:${px}px;height:${px}px">`;
+// icons are the game's vector set (user 2026-12-05: "tôi nói là dùng vector"): menu = assets/icons/lobby/nav_*.svg,
+// stats = the stat cards' svgs, skills = assets/icons/skill. Currencies have no vector in the game yet: pixel for now.
+const VEC = { equip: "nav_equipment", tree: "nav_tree", deck: "nav_deck", gacha: "nav_gacha", missions: "nav_missions",
+  stages: "nav_album", flag: "nav_stages", settings: "nav_settings", lock: "nav_lock", back: "nav_back",
+  heart: "ankh", sword: "broadsword", shield: "abdominal-armor", boot: "wingfoot", star: "bullseye", haste: "stopwatch",
+  blade: "saber-slash", extra_strike: "crossed-swords" };
+const icon = (n, px = 48) => VEC[n]
+  ? `<img class="ic" src="assets/mobile/${VEC[n]}.svg" style="width:${px}px;height:${px}px;image-rendering:auto">`
+  : `<img class="ic" src="assets/lobby/${n}.png" style="width:${px}px;height:${px}px">`;
+// a monster in a box: trimmed to its pixels, fitted (the goblin's 48 px file is mostly empty: it drew at half size)
+const foe = (n, px = 72) => `<span class="ic" style="width:${px}px;height:${px}px;display:flex;align-items:center;justify-content:center"><img src="assets/mobile/foe-${n}.png" style="width:${Math.floor(px * .8)}px;height:${Math.floor(px * .8)}px;object-fit:contain"></span>`;
+// on the field every sprite keeps one world scale (3x its file), so a goblin is as big as the game draws it
+const SPRITE_PX = { slime: 24, bat: 24, goblin: 48 };
+const mob = (x, y, n) => `<img class="f" src="assets/store/${n}.png" style="left:${x}px;top:${y}px;width:${SPRITE_PX[n] * 3}px;height:${SPRITE_PX[n] * 3}px">`;
 function show() {
   const s = new URLSearchParams(location.search).get("s") || "lobby";
   document.querySelectorAll("[data-s]").forEach((el) => { el.hidden = el.dataset.s !== s; });
