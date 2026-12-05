@@ -206,6 +206,8 @@ Thêm bậc: thêm một dòng vào `TIERS` và một thư mục có stub giốn
 
 ## Quy tắc pixel art
 
+- **Mẫu của người dùng:** trước khi thêm chi tiết, ghi ra phần nào của mẫu là gì ("trên phải: ngón nắm lại; dưới trái: cổ tay") và hỏi xác nhận nếu không chắc (bài học 2026-12-05: vẽ đốt ngón vào cổ tay vì đọc ngược mẫu găng).
+
 - **Hình đặc trưng vẽ bằng bản đồ pixel tay** (`from_rows` hoặc danh sách chuỗi): nón, mũ, đầu vũ khí, khuôn
   mặt, biểu tượng. Công thức (vòng lặp co giãn, lệch theo k²…) chỉ dùng để đặt vị trí và tạo chuyển động; dựng
   hình dáng bằng công thức cho ra bậc thang lởm chởm (bài học 2026-11-16: nón pháp sư "méo xẹo"). Cần biến thể
