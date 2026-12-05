@@ -139,6 +139,10 @@ cmd_perf() {
   local a; for a in "$@"; do
     [[ "$a" == --sim-steps=* && "$a" != --sim-steps=1 ]] && echo "   note: $a runs ${a#*=} sim ticks per frame: ms/frame is not what a player gets (lesson 2026-12-05)" >&2
   done
+  local load cores; load="$(cut -d' ' -f1 /proc/loadavg)"; cores="$(nproc)"
+  echo "   load $load / $cores cores"
+  awk -v l="$load" -v c="$cores" 'BEGIN { exit !(l > c * 0.5) }' \
+    && echo "   note: the machine is busy (load > half the cores): numbers run high; compare A/B back to back" >&2
   local log; log="$(mktemp)"
   cmd_shot "$g" "$scene" "$frames" -- "$@" --gk-perf 2>"$log" | xargs -r rm -f || { cat "$log" >&2; rm -f "$log"; die "perf run failed"; }
   grep -o "GK: PERF .*" "$log" | sed 's/^GK: PERF /   /' || { cat "$log" >&2; rm -f "$log"; die "no PERF line (addon too old? gamekit install $(basename "$g"))"; }
