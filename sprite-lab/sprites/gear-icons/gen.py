@@ -498,18 +498,44 @@ GAUNT_PAL = {
 }
 
 
+FIST = [   # user 2026-12-05 reference (images/3.png): a compact gauntlet on the diagonal, a crescent cuff wrapping
+    # the top right, the hand running down to a round fist bottom left, a big gem on the back of the hand
+    "........ccc......",
+    ".....cc.cwwcc....",
+    "....cwc.cwwwcc...",
+    "....cw.kCCwwccc..",
+    "...kkdCCddCwcwc..",
+    "...kdmmldmdCwwcc.",
+    "...kdmllmmmdCccC.",
+    "...kmlhlmgggdCck.",
+    "..kmlhlmgGGgddk..",
+    ".kmlhllgGwGgdd...",
+    ".kmllmmggGggd....",
+    "kmllmmmdgggd.....",
+    "kmlmddmmmdd......",
+    "kmllmdmmdd.......",
+    ".kmlmkmd.........",
+    "..kkkk...........",
+]
+FIST_BODY = {   # class -> metal (m, l, h, d)
+    "archer": ("#8a9aa8", "#b8c8d4", "#eef4f8", "#4e5e70"),
+    "assassin": ("#6a6a96", "#9a9ac8", "#d8d8f0", "#3a3a5e"),
+}
+FIST_CUFF = {   # tier -> cuff (c, w light, C dark) and gem (g, G light)
+    "common": ("#8a5a2a", "#c8945a", "#5a3218", "#6e6e7e", "#b8b8c8"),
+    "rare": ("#5f7186", "#c9d6e2", "#3e4e62", "#3f8fe0", "#9ee0ff"),
+    "epic": ("#c020a8", "#f088d8", "#86107a", "#ff30d0", "#ffb0f0"),
+    "legendary": ("#d49a2a", "#fff2a8", "#8a5a1a", "#4fd0ff", "#ffffff"),
+}
+
+
 def gauntlet(cls, rarity):
-    """A pair, like the reference: the left glove and its mirror one pixel apart."""
-    m, l, h, d, c, cd, r, t = GAUNT_PAL[cls][rarity]
-    art = from_rows(GAUNT, {"m": m, "l": l, "h": h, "d": d, "c": c, "C": cd, "r": r, "t": t, "g": BAND[rarity],
-                            "k": OUTLINE})
-    art.img = art.img.crop(art.img.getbbox())
-    pair = Canvas(art.img.width * 2 + 2, art.img.height)
-    pair.img.alpha_composite(art.img, (0, 0))
-    pair.img.alpha_composite(art.img.transpose(Image.FLIP_LEFT_RIGHT), (art.img.width + 2, 0))
+    m, l, h, d = FIST_BODY[cls]
+    c, w, cd, g, gl = FIST_CUFF[rarity]
+    art = from_rows(FIST, {"m": m, "l": l, "h": h, "d": d, "c": c, "w": w, "C": cd, "g": g, "G": gl, "k": OUTLINE})
     cv = Canvas(SIZE, SIZE)
-    x0, y0, x1, y1 = pair.img.getbbox()
-    cv.paste(pair, (SIZE - x0 - x1) // 2, (SIZE - y0 - y1) // 2)
+    x0, y0, x1, y1 = art.img.getbbox()
+    cv.paste(art, (SIZE - x0 - x1) // 2, (SIZE - y0 - y1) // 2)
     return cv.outline(OUTLINE)
 
 def icon(cls, slot, rarity):
