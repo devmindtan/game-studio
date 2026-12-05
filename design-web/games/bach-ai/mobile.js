@@ -29,6 +29,8 @@ const foe = (n, px = 72) => `<span class="ic" style="width:${px}px;height:${px}p
 // on the field every sprite keeps one world scale (3x its file), so a goblin is as big as the game draws it
 const SPRITE_PX = { slime: 24, bat: 24, goblin: 48 };
 const mob = (x, y, n) => `<img class="f" src="assets/store/${n}.png" style="left:${x}px;top:${y}px;width:${SPRITE_PX[n] * 3}px;height:${SPRITE_PX[n] * 3}px">`;
+// HUD icons: the same pixel ui-icons the PC HUD draws (skull, coin, heart: sprite-lab ui-icons, 16 px), at whole scale
+const hud = (n, px = 48) => `<img src="assets/mobile/hud-${n}.png" style="width:${px}px;height:${px}px;display:inline-block;vertical-align:middle">`;
 function show() {
   const s = new URLSearchParams(location.search).get("s") || "lobby";
   document.querySelectorAll("[data-s]").forEach((el) => { el.hidden = el.dataset.s !== s; });
