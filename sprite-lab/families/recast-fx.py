@@ -279,7 +279,7 @@ def combo_slash():
 MAKERS = {"shield-slam": shield_slam, "arcane-drop": arcane_drop, "crow-dive": crow_dive, "combo-slash": combo_slash}
 BASE, TIER = tierkit2.split(NAME)   # <name>, <name>-ii .. -v: the I..V looks (tierkit2)
 ANIM, ANCHOR = MAKERS[BASE]()
-ANIM = tierkit2.tierize(ANIM, TIER)
+ANIM = tierkit2.tierize(ANIM, TIER, rim=BASE not in tierkit2.NO_RIM)
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=ANCHOR, preview_scale=2, gif_scale=2)

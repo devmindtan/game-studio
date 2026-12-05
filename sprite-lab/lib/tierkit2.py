@@ -44,13 +44,15 @@ def _grow(alpha, n):
     return m.filter(ImageFilter.MaxFilter(2 * n + 1)) if n > 0 else m
 
 
-def apply(canvas, tier, outline=(20, 17, 28), index=0):
+def apply(canvas, tier, outline=(20, 17, 28), index=0, rim=True):
     """Tint and dress one frame (a spritekit Canvas) in place for tier 0..4. User 2026-12-03: a thin rim was not an
     upgrade ("thêm mỗi cái đường line màu vàng làm gì"); each tier now adds something you see at a glance:
     II  a clear ice tint and a solid 2 px light rim
     III + a banded glow aura round the art (fire)
     IV  + a wider aura and sparkles flying round the edge (violet)
-    V   + a three-band gold aura, dense sparkles and a white-hot core (the brightest pixels)."""
+    V   + a three-band gold aura, dense sparkles and a white-hot core (the brightest pixels).
+    rim=False (user 2026-12-05, assassin skills: "cái viền ... làm gì vậy"): no rim or aura bands; the tint, the
+    sparkles and the white-hot core still tell the tiers apart."""
     if tier <= 0:
         return canvas
     im = canvas.img
@@ -74,7 +76,7 @@ def apply(canvas, tier, outline=(20, 17, 28), index=0):
     alpha = im.getchannel("A")
     art = im.copy()
     back = Image.new("RGBA", (w, h))
-    bands = [(2, 230)] + ([(4, 120)] if tier >= 2 else []) + ([(6, 70)] if tier >= 3 else []) + ([(9, 45)] if tier >= 4 else [])
+    bands = [] if not rim else [(2, 230)] + ([(4, 120)] if rim and tier >= 2 else []) + ([(6, 70)] if rim and tier >= 3 else []) + ([(9, 45)] if rim and tier >= 4 else [])
     for n, a in reversed(bands):                           # outer (faint) first, the rim last
         layer = Image.new("RGBA", (w, h), (tr, tg, tb, a))
         back.paste(layer, (0, 0), _grow(alpha, n))
@@ -99,7 +101,7 @@ def apply(canvas, tier, outline=(20, 17, 28), index=0):
     return canvas
 
 
-def tierize(anims, tier):
+def tierize(anims, tier, rim=True):
     """Every frame of every animation; FxFrames keep their hit masks."""
     if tier <= 0:
         return anims
@@ -108,5 +110,10 @@ def tierize(anims, tier):
         for k, f in enumerate(a[1]):
             if id(f) not in seen:
                 seen[id(f)] = True
-                apply(f, tier, index=k)
+                apply(f, tier, index=k, rim=rim)
     return anims
+
+
+# Sprites whose tiers carry no rim/aura (user 2026-12-05: assassin skills, e.g. Bom nổ, Phi đao).
+NO_RIM = {"throw-star", "knife-venom", "bomb-blast", "steel-wire", "knife-a", "crow-dive", "shuriken-rain",
+          "curse-sigil", "flurry-cuts", "shuriken-storm", "shadow-crow"}

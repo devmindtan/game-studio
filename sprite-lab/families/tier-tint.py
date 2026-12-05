@@ -35,7 +35,7 @@ cells = []
 for k in range(int(meta["frames"])):
     c = Canvas(w, h)
     c.img = strip.crop((k * w, 0, k * w + w, h)).copy()
-    cells.append(tierkit2.apply(c, TIER))
+    cells.append(tierkit2.apply(c, TIER, rim=BASE not in tierkit2.NO_RIM))
 ANIM = []
 for a in meta["animations"]:
     extra = {k: v for k, v in a.items() if k not in ("name", "start", "frames", "fps", "loop")}

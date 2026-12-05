@@ -336,7 +336,7 @@ MAKERS = {"throw-star": throw_star, "knife-venom": knife_venom, "bomb-blast": bo
           "flurry-cuts": flurry_cuts, "shuriken-storm": shuriken_storm, "curse-sigil": curse_sigil, "shadow-crow": shadow_crow}
 BASE, TIER = tierkit2.split(NAME)   # <name>, <name>-ii .. -v: the I..V looks (tierkit2)
 ANIM, ANCHOR = MAKERS[BASE]()
-ANIM = tierkit2.tierize(ANIM, TIER)
+ANIM = tierkit2.tierize(ANIM, TIER, rim=BASE not in tierkit2.NO_RIM)
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=ANCHOR, preview_scale=2, gif_scale=2)
