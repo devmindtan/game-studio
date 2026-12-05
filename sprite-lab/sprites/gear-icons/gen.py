@@ -460,13 +460,13 @@ def quiver(rarity):
         c.rect(9, 11, 10, 12, gem)
     return c.outline(OUTLINE)
 
-PXL = HERE / "pxl"   # archer + assassin gloves and boots drawn with pxl (pxl/armour.px.js, user 2026-12-05)
+PXL = HERE / "pxl"   # archer + assassin gloves, boots and chests drawn with pxl (pxl/armour.px.js, user 2026-12-05)
 
 
 def icon(cls, slot, rarity):
     if (cls, slot) == ("archer", "quiver"):
         return quiver(rarity)
-    if cls in ("archer", "assassin") and slot in ("arms", "feet"):
+    if cls in ("archer", "assassin") and slot in ("arms", "feet", "chest"):
         art = Image.open(PXL / f"{ITEMS[(cls, slot)][RARITIES.index(rarity)]}.png").convert("RGBA")
         c = Canvas(SIZE, SIZE)
         c.img.alpha_composite(art, ((SIZE - art.width) // 2, (SIZE - art.height) // 2))
