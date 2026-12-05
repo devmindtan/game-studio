@@ -25,7 +25,8 @@ game-studio/
     ├── gpuhost/                  kết nối máy GPU desktop-kndgm60 qua SSH tunnel để chạy ComfyUI/art nặng
     ├── lpc-generator/            Universal LPC Spritesheet Character Generator (clone upstream, CHỈ ĐỌC)
     ├── pixelfx/                  244 hiệu ứng pixel dựng bằng code (MIT, clone upstream, CHỈ ĐỌC): chỉ làm tham khảo
-    └── pxl/                      claude-pxl: DSL vẽ pixel art bằng code (MIT, clone upstream, CHỈ ĐỌC): chỉ làm tham khảo
+    ├── pxl/                      claude-pxl: DSL vẽ pixel art bằng code (MIT, clone upstream, CHỈ ĐỌC): chỉ làm tham khảo
+    └── spritecast/               spritecast (MIT, clone upstream, CHỈ ĐỌC): dùng bộ 253 hiệu ứng pixel CC0 qua `gamekit art fx`
 ```
 
 ## Agent nào đọc gì
@@ -65,6 +66,7 @@ xuất kéo dài thì khuyên người dùng mở phiên mới ở đó.
 | "Thêm tính năng" (lớn, nhiều hệ thống) | `/quick-design` (thay đổi nhỏ) hoặc `/design-system` → `/create-stories` → `/dev-story` → `/story-done` |
 | "Game khó/dễ quá", "chỉnh tốc độ…" | sửa `assets/data/*.json` (không hardcode trong code) → `/balance-check` → `gamekit test` + `gamekit shot` |
 | "Thêm nhân vật", "sprite người/quái dạng người" | `gamekit lpc` (người dùng phối đồ, xuất **ZIP split animations**) → chép vào `games/<g>/assets/source/lpc/<tên>.zip` → `gamekit sprites <g>` → `gamekit preview <g> <tên>` → dùng `LpcCharacter` trong code |
+| Hiệu ứng chiêu (nổ, băng, lửa, thánh quang…) | xem có sẵn trước: `gamekit art fx list --search <từ>` → `gamekit art fx preview <id>` → `gamekit art fx import <id> <tên> [--palette …]` → `gamekit art run/shot <tên>` → `art promote`; ghi công "PVFX Foundry (CC0 1.0)" vào credits của game |
 | Sprite / art pixel (nhân vật, quái, icon, hiệu ứng, tile; không phải LPC), thử animation, thử di chuyển | skill **`.agents/skills/pixel-sprite/SKILL.md`**, làm trong **Sprite Lab** (`sprite-lab/`, không bao giờ trong game). Nhân vật có tay chân/vũ khí: ưu tiên nguồn pose rig `gamekit art rig new` → validate/inspect/motion → `gamekit art run` → xem `preview.png` → `gamekit art shot <tên> sheet` + `… move` → `gamekit art test`; art không phù hợp rig: `gamekit art new` → sửa `gen.py` → cùng bước render/review/test; commit repo gốc → khi game cần: `gamekit art promote <tên> <g>`; hướng nghệ thuật bằng `/art-bible`, `/asset-spec` |
 | Menu, HUD, giao diện | **tham khảo trước**: tìm cách ≥ 2 game cùng thể loại làm màn đó (wiki, ảnh chụp, bài phân tích), ghi nguồn + điều lấy vào `design/ux/<màn>.md` mục "## Tham khảo" (test `ux_spec_test.gd` của game chặn màn menu thiếu spec) → dựng bản thử trên web ở `design-web/` (`design-web/serve.sh`, mỗi màn 1280×720, bàn phím là input chính, **không** làm như trang web) → chốt bằng ảnh 1280×720 → `/ux-design` → `/team-ui`; bắt buộc chụp lại bằng `gamekit ui-shots <g>` và soi từng vùng ×2 |
 | Âm thanh (tiếng hiệu ứng, nhạc nền) | `gamekit audio <g>`: tham số trong `games/<g>/assets/source/audio/sfx.json` (kiểu sfxr) + `music.json` (tracker) → `assets/audio/**.wav`; **xem** `production/audio/review.png`, người dùng nghe bằng `--play <id>`; sự kiện → tiếng ở `assets/data/audio.json` của game; `gamekit audio test`. Thiết kế lớn hơn: `/team-audio` |
@@ -134,7 +136,7 @@ xuất kéo dài thì khuyên người dùng mở phiên mới ở đó.
   dùng nhân vật LPC thì phải có màn hình Credits đọc từ `assets/credits/`.
 - **Giữ 10% tài nguyên máy** (quy tắc chung của máy này): `gamekit` tự chạy Godot, Chrome và export qua
   `limited`. Mỗi lúc chỉ một việc nặng; xóa file tạm sau khi xong.
-- **Không sửa** `templates/`, `tools/lpc-generator/`, `tools/pixelfx/`, `tools/pxl/` (đều là clone upstream). Muốn tùy biến thì sửa ở
+- **Không sửa** `templates/`, `tools/lpc-generator/`, `tools/pixelfx/`, `tools/pxl/`, `tools/spritecast/` (đều là clone upstream). Muốn tùy biến thì sửa ở
   `games/<g>` hoặc `tools/gamekit`.
 - **Addon `games/<g>/addons/gamekit/` là bản sao.** Sửa ở `tools/gamekit/addon/` rồi chạy `gamekit install`.
 - **Git có ba tầng:** repo gốc `game-studio/` quản lý `AGENTS.md`, `LESSONS.md`, `CLAUDE.md`, `README.md`, `.agents/`,
@@ -198,7 +200,7 @@ yêu cầu, nên không cần hỏi lại trước mỗi commit. Áp dụng cho 
 |---|---|---|
 | `games/<g>/**` | repo của game đó (`git -C games/<g>`) | |
 | `AGENTS.md`, `LESSONS.md`, `CLAUDE.md`, `README.md`, `.gitignore`, `.aider.conf.yml`, `.agents/**`, `.claude/skills/**`, `sprite-lab/**`, `tools/gamekit/**` | repo gốc `game-studio/` | |
-| `templates/**`, `tools/lpc-generator/**`, `tools/pixelfx/**`, `tools/pxl/**` | **không bao giờ** | clone upstream, chỉ đọc. Lỡ sửa thì `git checkout -- .` để hoàn tác |
+| `templates/**`, `tools/lpc-generator/**`, `tools/pixelfx/**`, `tools/pxl/**`, `tools/spritecast/**` | **không bao giờ** | clone upstream, chỉ đọc. Lỡ sửa thì `git checkout -- .` để hoàn tác |
 
 Thay đổi trải trên nhiều repo thì **mỗi repo một commit**. Ví dụ sửa gamekit:
 1. Commit ở repo gốc: `feat(gamekit): …` và tăng `tools/gamekit/VERSION`.

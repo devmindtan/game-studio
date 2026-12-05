@@ -4,6 +4,8 @@
 /tools/lpc-generator/
 /tools/pixelfx/
 /tools/pxl/
+/tools/spritecast/
+/tools/spritecast-venv/
 /tools/gamekit/node_modules/
 
 # Generated code graph (graphify update …)

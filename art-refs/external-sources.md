@@ -37,3 +37,10 @@ vào repo** — chỉ dùng để tra cứu ý tưởng, hoặc tải ít asset 
 - `tools/pxl/` (clone https://github.com/crsolver/claude-pxl, chỉ đọc). DSL `.px.js`: palette 1 ký tự, lưới chữ, lật đối xứng, tự viền, đổi màu (`swap`), animation bằng patch, sheet + JSON.
 - Thử: `node tools/pxl/bin/pxl.js build <file>.px.js --out <thư mục tạm>` (ra pixel phẳng thật, kiểm 2026-12-05).
 - Pipeline của workspace vẫn là `gen.py` + `spritekit` trong Sprite Lab; đọc `tools/pxl/SKILL.md`, `reference.md` để học kỹ thuật (ramp, dither, swap), không đổi pipeline khi chưa hỏi.
+
+## spritecast + PVFX Foundry (MIT / hiệu ứng CC0 1.0) — dùng thật (người dùng 2026-12-05: "lấy về sử dụng đi")
+- `tools/spritecast/` (clone https://github.com/Sunghwan0112/spritecast, chỉ đọc). Dùng **bộ 253 hiệu ứng pixel** PVFX Foundry
+  (`skills/spritecast/effects/pvfx/`): pixel thật (alpha 0/255, ít màu), 16–26 khung, 40–160 px. CC0 chỉ phủ sprite-sheet +
+  manifest; tên/nhãn hiệu không. Ghi "PVFX Foundry (CC0 1.0)" khi dùng.
+- Lệnh: `gamekit art fx list|preview|import` (venv riêng `tools/spritecast-venv`, numpy + pillow, tự tạo).
+- **Không dùng** phần tạo nhân vật (`creature.py`, `charpipe.py`…): cần API OpenAI/Tripo trả phí và gửi hình lên mạng; nhân vật do người dùng vẽ.

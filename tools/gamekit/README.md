@@ -106,6 +106,7 @@ gamekit ui-shots <game>              # chụp lại bộ màn hình hiện tại
 gamekit art lab [<tên>] [sheet|move]  # mở lab (người dùng tự điều khiển)
 gamekit art test | check | list       # test lab / kiểm mọi sprite / sprite nào ở game nào
 gamekit art promote <tên> <game>      # chép strip + json (+ "source") vào game
+gamekit art fx list|preview|import <id> <tên>  # hiệu ứng pixel CC0 (PVFX Foundry, tools/spritecast) -> sprite-lab/sprites/<tên>/
 gamekit art ase|open <tên>            # .ase cho LibreSprite
 ```
 
