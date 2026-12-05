@@ -417,7 +417,52 @@ MADE_ICONS = {"knight": HERE.parent / "knight" / "icons", "mage": HERE.parent / 
               "archer": HERE.parent / "bowman" / "icons", "assassin": HERE.parent / "assassin" / "icons"}   # user's art
 
 
+# --- the archer's quiver icon (user 2026-12-05): a leather tube lying on the diagonal with a strap, two bands and three
+# fletched arrows out of its mouth (the idea of the user's reference pack, drawn anew); per tier: colours, then
+# rare metal bands, epic a violet gem, legendary gold bands, gold fletchings and a gem.
+QUIVER = {   # tier -> (body d m l, band, fletch light / dark, trim or None)
+    "common": (("#5a3218", "#8a5a2a", "#b8843e"), "#3e2414", ("#e8e2d0", "#a89870"), None),
+    "rare": (("#2e5a2a", "#4a8a3a", "#7ab85a"), "#9fb3c8", ("#f2f7fb", "#9fb3c8"), None),
+    "epic": (("#2a1e3a", "#4a3466", "#6e5498"), "#2a2a36", ("#c38df5", "#7b4bb0"), "#e05aff"),
+    "legendary": (("#8a4a14", "#c8782a", "#f0a84a"), "#f2c14e", ("#fff2a8", "#f2c14e"), "#4fd0ff"),
+}
+
+
+def quiver(rarity):
+    """Pixel by pixel on the diagonal: a = x - y runs along the tube (up-right), p = x + y across it."""
+    (d, m, l), band, (f, fd), gem = QUIVER[rarity]
+    c = Canvas(SIZE, SIZE)
+    P, A0, A1 = 21, -11, 5   # tube centre line, bottom and mouth
+    for y in range(SIZE):
+        for x in range(SIZE):
+            a, q = x - y, x + y - P
+            if A0 <= a <= A1 and -3 <= q <= 3:
+                col = l if q <= -2 else d if q >= 2 else m
+                if a in (A0 + 3, A0 + 4, A1 - 4, A1 - 3):
+                    col = band
+                if a == A1:
+                    col = "#2a1a10"   # the dark mouth
+                c.pixel(x, y, col)
+    for q, n in ((-4, 5), (0, 7), (4, 5)):   # three arrows fanned apart, the middle one longest: shaft, then fletching
+        tip = None
+        for a in range(A1 + 1, A1 + n + 1):
+            if (a + P + q) % 2:
+                continue
+            x, y = (a + P + q) // 2, (P + q - a) // 2
+            c.pixel(x, y, "#c8a46a")
+            tip = (x, y)
+        if tip:
+            x, y = tip
+            c.rect(x, y - 1, x + 1, y, f)
+            c.pixel(x + 1, y, fd)
+            c.pixel(x, y - 1, fd if rarity == "common" else f)
+    if gem:
+        c.rect(9, 11, 10, 12, gem)
+    return c.outline(OUTLINE)
+
 def icon(cls, slot, rarity):
+    if (cls, slot) == ("archer", "quiver"):
+        return quiver(rarity)
     if cls in MADE_ICONS:
         made = MADE_ICONS[cls] / f"{ITEMS[(cls, slot)][RARITIES.index(rarity)]}.png"
         if made.exists():                          # made by sprite-lab/sprites/knight/gen.py (user's art, recoloured)
