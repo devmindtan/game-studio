@@ -511,11 +511,11 @@ FIST = [   # user 2026-12-05 reference (images/3.png): a compact gauntlet on the
     "..kmlhlmgGGgddk..",
     ".kmlhllgGwGgdd...",
     ".kmllmmggGggd....",
-    "khlkhlkhgggd.....",   # the fist: three curled fingers, a lit knuckle on each,
-    "kmlkmlkmldd......",   # split by dark gaps,
-    "kddkddkdd........",   # a crease at the middle joint,
-    ".khlkhlkd........",   # the second knuckles lit again
-    "..kkkkkk.........",
+    "kmllmmmdgggd.....",
+    "kmlmddmmmdd......",
+    "kmllmdmmdd.......",
+    ".kmlmkmd.........",
+    "..kkkk...........",
 ]
 FIST_BODY = {   # class -> metal (m, l, h, d)
     "archer": ("#8a9aa8", "#b8c8d4", "#eef4f8", "#4e5e70"),
@@ -532,7 +532,24 @@ FIST_CUFF = {   # tier -> cuff (c, w light, C dark) and gem (g, G light)
 def gauntlet(cls, rarity):
     m, l, h, d = FIST_BODY[cls]
     c, w, cd, g, gl = FIST_CUFF[rarity]
-    art = from_rows(FIST, {"m": m, "l": l, "h": h, "d": d, "c": c, "w": w, "C": cd, "g": g, "G": gl, "k": OUTLINE})
+    rows = [list(r) for r in FIST]
+    for y, row in enumerate(rows):   # the fist (user 2026-12-05: clear finger joints): the arm runs top right to
+        for x, ch in enumerate(row):  # bottom left, so a = y - x grows toward the fist and b = x + y runs across it
+            a, b = y - x, x + y
+            if ch not in "mlhd" or a < 4:
+                continue
+            if b % 3 == 0:
+                row[x] = "d"            # the gap between two fingers, along the arm (shade, not a hole)
+            elif a == 4:
+                row[x] = "h"            # the knuckle line, across the fist
+            elif a == 6:
+                row[x] = "d"            # the crease at the middle joint
+            elif a == 7:
+                row[x] = "l"            # the second knuckle
+            else:
+                row[x] = "m"
+    art = from_rows(["".join(r) for r in rows], {"m": m, "l": l, "h": h, "d": d, "c": c, "w": w, "C": cd, "g": g, "G": gl,
+                                                 "k": OUTLINE})
     cv = Canvas(SIZE, SIZE)
     x0, y0, x1, y1 = art.img.getbbox()
     cv.paste(art, (SIZE - x0 - x1) // 2, (SIZE - y0 - y1) // 2)
