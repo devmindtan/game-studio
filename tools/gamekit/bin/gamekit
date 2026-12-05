@@ -136,6 +136,9 @@ cmd_perf() {
   [[ $# -gt 0 && "$1" != "--" ]] && { scene="$1"; shift; }
   [[ $# -gt 0 && "$1" != "--" ]] && { frames="$1"; shift; }
   [[ "${1:-}" == "--" ]] && shift
+  local a; for a in "$@"; do
+    [[ "$a" == --sim-steps=* && "$a" != --sim-steps=1 ]] && echo "   note: $a runs ${a#*=} sim ticks per frame: ms/frame is not what a player gets (lesson 2026-12-05)" >&2
+  done
   local log; log="$(mktemp)"
   cmd_shot "$g" "$scene" "$frames" -- "$@" --gk-perf 2>"$log" | xargs -r rm -f || { cat "$log" >&2; rm -f "$log"; die "perf run failed"; }
   grep -o "GK: PERF .*" "$log" | sed 's/^GK: PERF /   /' || { cat "$log" >&2; rm -f "$log"; die "no PERF line (addon too old? gamekit install $(basename "$g"))"; }
