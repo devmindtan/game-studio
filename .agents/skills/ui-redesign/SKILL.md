@@ -56,6 +56,10 @@ Người dùng 2026-11-26: "bổ sung quy trình thiết kế giao diện trên 
    web của cùng màn và nêu khác biệt còn lại.
 8. **Commit**: repo gốc (`design-web/`), repo game (`src/`, `production/ui/`), kèm ảnh trước / sau.
 
+- **Kiểm Lab, không chỉ trang riêng** (bài học 2026-12-05: 5 mục ghi `options` làm Lab đen từ V6 mà không ai thấy): mỗi màn trong
+  `screens.json` có `views` (mảng, ≥ 1); sau khi sửa, chụp `http://localhost:8770/design-web/#<g>/<màn>/<hướng>` và xem có hình. Lab đen
+  hay báo lỗi là lỗi thật, không đổ cho Chrome headless. Màn điện thoại khai báo `"size": [1560, 720]`.
+
 ## Pixel sắc nét và không đè chữ (người dùng 2026-11-26)
 
 - Không xoay/nghiêng khung, mẩu giấy, dấu mộc (kể cả `transform: rotate` trên web): pixel bị lấy mẫu lại nên mờ.

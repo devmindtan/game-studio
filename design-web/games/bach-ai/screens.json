@@ -853,7 +853,7 @@
       "id": "font",
       "title": "V6 · Font pixel có dấu",
       "spec": "specs/font.md",
-      "options": [
+      "views": [
         {
           "label": "1 · VT323 cho mọi chữ",
           "note": "font terminal pixel, chữ cao, đều nét; dấu rõ ở cỡ nhỏ; số đơn cách",
@@ -879,7 +879,7 @@
       "id": "loading-art",
       "title": "V8 · Màn tải: mẹo + hình",
       "spec": "specs/v8.md",
-      "options": [
+      "views": [
         {
           "label": "1 · Quái ở vùng này",
           "note": "giữ màn tải nhẹ; thêm hàng 4 quái của vùng (chạy tại chỗ) có tên, mẹo ở dưới",
@@ -905,7 +905,7 @@
       "id": "credits",
       "title": "V8 · Màn Credits",
       "spec": "specs/v8.md",
-      "options": [
+      "views": [
         {
           "label": "1 · Trang sổ",
           "note": "hai trang sổ như các màn menu: Ghi công bên trái, Giấy phép từng mục bên phải (Enter xem đủ)",
@@ -925,7 +925,7 @@
       "id": "cursor",
       "title": "V8 · Con trỏ chuột pixel",
       "spec": "specs/v8.md",
-      "options": [
+      "views": [
         {
           "label": "Ba mẫu con trỏ",
           "note": "1 mũi tên giấy · 2 thanh kiếm · 3 găng tay chỉ; 12×12 ô, vẽ ×2 · người dùng 2026-12-04: không cần con trỏ riêng",
@@ -938,7 +938,7 @@
       "id": "store",
       "title": "V9 · Ảnh cửa hàng (Steam, Google Play)",
       "spec": "specs/v9.md",
-      "options": [
+      "views": [
         {
           "label": "1 · Cổng ải",
           "note": "bốn nhân vật đứng trước cổng hoàng hôn, logo trên",

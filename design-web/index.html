@@ -97,8 +97,16 @@
 
   function base() { return "games/" + games[ui.game].slug + "/"; }
 
+  // a screen without "views" stopped the whole lab (black frame, 2026-12-05: the store entry used "options"):
+  // say which entry is wrong on the page instead
+  function checkScreens(data) {
+    const bad = (data.screens || []).filter((s) => !Array.isArray(s.views) || !s.views.length).map((s) => s.id || "?");
+    if (bad.length) throw new Error("screens.json: thiếu \"views\" ở " + bad.join(", "));
+    return data;
+  }
+
   async function loadGame(fromHash) {
-    ui.data = await (await fetch(base() + "screens.json")).json();
+    ui.data = checkScreens(await (await fetch(base() + "screens.json")).json());
     if (!fromHash) { ui.screen = 0; ui.view = Math.max(0, ui.data.screens[0]?.views.findIndex((v) => v.chosen) ?? 0); }
     drawLists();
   }
@@ -184,7 +192,8 @@
   const [hs, hscreen, hview] = decodeURIComponent(location.hash.slice(1)).split("/");
   const gi = games.findIndex((g) => g.slug === hs);
   if (gi >= 0) { ui.game = gi; $("game").value = gi; }
-  ui.data = await (await fetch(base() + "screens.json")).json();
+  try { ui.data = checkScreens(await (await fetch(base() + "screens.json")).json()); }
+  catch (e) { $("area").innerHTML = `<div class="empty">${e.message}</div>`; return; }
   const si = ui.data.screens.findIndex((s) => s.id === hscreen);
   if (si >= 0) { ui.screen = si; ui.view = +hview || 0; } else { ui.view = Math.max(0, ui.data.screens[0]?.views.findIndex((v) => v.chosen) ?? 0); }
   drawLists();
