@@ -462,23 +462,25 @@ def quiver(rarity):
 
 # --- gloves (user 2026-12-05): a clawed gauntlet in the style of the user's reference sheet (thick dark outline, a
 # coloured rim light down one side, a cuff on top, fingers pointing down), drawn anew; colours per class and tier.
-GAUNT = [
-    "....CCCCCCCC....",
-    "....CccccccC....",
-    "....CchhhhcC....",
-    "....CCCCCCCC....",
-    ".....rmmmmmd....",
-    "....rmllmmmmd...",
-    "...rmlhlmmmmmd..",
-    "..rmmllmmmmmmmd.",
-    ".rmm.rmmmmmmmmd.",
-    ".rmd.rmmmmmmmmd.",
-    "..t..rmmmmmmmmd.",
-    ".....rmdrmdrmdd.",
-    ".....rmdrmdrmd..",
-    ".....rmdrmdrmd..",
-    "......t..t..t...",
+GAUNT = [   # the left glove of a pair, laid out like the user's reference sheet: a metal cuff with a coloured band at the
+    # top inner corner, the back of the hand dark at the wrist and lit at the knuckles, three fingers and the thumb
+    # pointing down, split by dark lines (k), a rim light (r) down the outer edge and claw tips (t)
+    "....gcccccr",
+    "....CCCCCCr",
+    "....ggggggr",
+    "....CCCCCCd",
+    "...dmmmmdd.",
+    "..mlmmmmdd.",
+    ".mlhlmmmdd.",
+    "rlhhlmmmkd.",
+    "rlhllmmdkd.",
+    "rllmmmddrd.",
+    "rlmkmmdkr..",
+    "rmk.mdk.r..",
+    "rmk.md..d..",
+    ".t...t.....",
 ]
+BAND = {"common": "#9aa83a", "rare": "#d7dce2", "epic": "#c38df5", "legendary": "#fff2a8"}
 # class -> tier -> (m body, l light, h shine, d shade, c cuff, C cuff dark, r rim, t claw tips)
 GAUNT_PAL = {
     "archer": {
@@ -497,13 +499,18 @@ GAUNT_PAL = {
 
 
 def gauntlet(cls, rarity):
+    """A pair, like the reference: the left glove and its mirror one pixel apart."""
     m, l, h, d, c, cd, r, t = GAUNT_PAL[cls][rarity]
-    art = from_rows(GAUNT, {"m": m, "l": l, "h": h, "d": d, "c": c, "C": cd, "r": r, "t": t})
+    art = from_rows(GAUNT, {"m": m, "l": l, "h": h, "d": d, "c": c, "C": cd, "r": r, "t": t, "g": BAND[rarity],
+                            "k": OUTLINE})
+    art.img = art.img.crop(art.img.getbbox())
+    pair = Canvas(art.img.width * 2 + 2, art.img.height)
+    pair.img.alpha_composite(art.img, (0, 0))
+    pair.img.alpha_composite(art.img.transpose(Image.FLIP_LEFT_RIGHT), (art.img.width + 2, 0))
     cv = Canvas(SIZE, SIZE)
-    x0, y0, x1, y1 = art.img.getbbox()
-    cv.paste(art, (SIZE - x0 - x1) // 2, (SIZE - y0 - y1) // 2)
+    x0, y0, x1, y1 = pair.img.getbbox()
+    cv.paste(pair, (SIZE - x0 - x1) // 2, (SIZE - y0 - y1) // 2)
     return cv.outline(OUTLINE)
-
 
 def icon(cls, slot, rarity):
     if slot == "arms" and cls in GAUNT_PAL:
