@@ -3,7 +3,7 @@
 // Roles: d/m/l/w body dark-mid-light-shine, f/F/h finger or toe plates, c/C/l cuff, g/G gem (common: no gem).
 // Build: node tools/pxl/bin/pxl.js build sprite-lab/sprites/gear-icons/pxl/armour.px.js --out <dir> --no-preview
 //        then copy <dir>/sprites/*.png here (gen.py reads them).
-pal({ k: "#1b1726", d: "#3e4a6a", m: "#7a8cb0", l: "#c8d4e8", w: "#f4f8ff",
+pal({ s: "#a8b4c8", S: "#5a6478", k: "#1b1726", d: "#3e4a6a", m: "#7a8cb0", l: "#c8d4e8", w: "#f4f8ff",
       f: "#6a2a7a", F: "#c040c0", h: "#ff9ae8", c: "#3a2a5a", C: "#5a4a8a", g: "#ff3ad0", G: "#ffd0f4" })
 
 sprite("_glove", { outline: "k" }, `
@@ -96,6 +96,84 @@ sprite("_tunic", { outline: "k" }, `
   ...dmmmmm..mmmmdd...
   ...dddddd..dddddd...`)
 
+// assassin knife (user 2026-12-05: "dao của sát thủ cũng xấu", then "nó là dao chứ không phải là kiếm"): a short
+// single-edged blade (spine S, edge w), no crossguard, a small bolster, wrapped handle and pommel gem in the item colour. s/S/w steel stay steel.
+sprite("_dagger", { outline: "k" }, `
+  ..............w....
+  ............Ssw....
+  ...........Sslw....
+  .........Shsslw....
+  .......Shssslw.....
+  ......Shssslw......
+  .....Shssslw.......
+  .....Shslw.........
+  .....Ssw...........
+  ....FhF............
+  ...FhF.............
+  ..Fff..............
+  .fFf...............
+  Fff................
+  gG.................
+  c..................`)
+
+// knight cuirass and mage robe + shoes (user 2026-12-05: "kiếm sĩ và pháp sư luôn áo và giày"); knight boots reuse _boot
+sprite("_cuirass", { outline: "k" }, `
+  ....................
+  .hFFFllmkkkkmmdFFFf.
+  hFFFFFlmdlwdmmFFFFFf
+  hFFFFFlmmlwmmmFFFFFf
+  hfffFFlmmlwmmmFFffff
+  .fFFFllmmlwmmmdFFFf.
+  ..fFdllmmllmmmddFf..
+  ....dllmmllmmmdd....
+  ....dllmmllmmmdd....
+  ....dllmmllmmmdd....
+  ....dllmmllmmmdd....
+  ....cccccgGccccc....
+  ....dffffffffffd....
+  .....FFFFFFFFFF.....
+  .....ffffmmffff.....
+  .....FFFFmmFFFF.....
+  .....ffff..ffff.....
+  .....FFFF..FFFF.....
+  ....................`)
+
+sprite("_robe", { outline: "k" }, `
+  ........ffff........
+  .......ffkkff.......
+  ....dllffkkffmmd....
+  ...dllmmmFFmmmmmd...
+  ...dlwmmmFhmmmmmd...
+  d..dlwmmmFhmmmmmd..d
+  d.dllmmmmFFmmmmmmd.d
+  dmdllmmmmFhmmmmmmdmd
+  dmdllmmmmFhmmmmmmdmd
+  dmmccccccgGccccccmmd
+  dmmlmmmmmFhmmmmmmmmd
+  dmmlmmmmmFhmmmmmmmmd
+  dmmmmmmmmFFmmmmmmmmd
+  dmmmmmmmmFhmmmmmmmmd
+  dllmmmmmmFhmmmmmmmmd
+  dllmmmmmmFFmmmmmmmmd
+  dllmmmmmmFhmmmmmmmmd
+  dllmmmmmmFhmmmmmmmmd
+  dllmmmmmmFFmmmmmmmmd
+  dllmmmmmmFhmmmmmmmmd
+  dllmmmmmmFhmmmmmmmmd`)
+
+sprite("_shoe", { outline: "k" }, `
+  ......cCCCc........
+  ......cCCCc........
+  ......dmmmd........
+  .....dmlmmmd.......
+  .....dmlwmmmd......
+  ....dmllmmmmmd...hF
+  ...dmllmmmmmmmdd.Ff
+  ..dmlmmmmmmmmmmmdFd
+  .dmmmgmmmmmmmmmmmd.
+  .dFFFFFFFFFFFFFFd..
+  ..dddddddddddddd...`)
+
 // item -> [d, m, l, w, f, F, h, c, C, g, G]; a null gem hides it (common tier)
 const LOOK = {
   leather: ["#4a2c16", "#7a4a26", "#a8703e", "#d0985a", "#3a2214", "#6a4426", "#9a6a3a", "#2a1a10", "#5a3a1e", null, null],
@@ -105,14 +183,31 @@ const LOOK = {
   dusk:    ["#2a1e18", "#4a3628", "#6e5440", "#9a8060", "#3a2c22", "#5e4a38", "#8a7458", "#1e1612", "#3e3024", null, null],
   night:   ["#141826", "#252c44", "#3a4466", "#6a789e", "#2a2e3e", "#4a5068", "#9aa4c0", "#0e1018", "#22283a", "#4fd0ff", "#d0f4ff"],
   blood:   ["#2a0e12", "#4e161e", "#7a2630", "#b04a50", "#3a1a1e", "#5e2a30", "#9a4a50", "#1a0a0c", "#3a1418", "#ff3a4a", "#ffc0c8"],
+  iron:    ["#4a4f5c", "#7a808c", "#a8aeb8", "#d7dce2", "#4a4f5c", "#7a808c", "#a8aeb8", "#4a321c", "#6b4a2b", null, null],
+  steel:   ["#5f7186", "#9fb3c8", "#c9d6e2", "#f2f7fb", "#24508c", "#3f7fd0", "#8ab8f0", "#3e2819", "#5a3a26", "#37b9e8", "#bfe6ff"],
+  dragon:  ["#2e1b2e", "#5a2f4f", "#8a4a6e", "#c27aa0", "#7b4bb0", "#c38df5", "#e8d0ff", "#2a1a10", "#3e2819", "#ff4a6a", "#ffb3c0"],
+  aegis:   ["#8a5a1a", "#d49a2a", "#f2c14e", "#fff2a8", "#9fb3c8", "#e8f0f6", "#ffffff", "#3e1a52", "#6b2a8a", "#4fd0ff", "#d8f6ff"],
+  cloth:   ["#5a4632", "#8a6e4e", "#b8976a", "#e0c89a", "#4a4a58", "#6e6e7e", "#9a9aa8", "#4a321c", "#6b4a2b", null, null],
+  mage:    ["#1f3a6e", "#2f5fa8", "#4f8ad8", "#9cc8ff", "#b8862a", "#ffd04a", "#fff0a0", "#b9b2a0", "#e8e2d0", "#7ef0ff", "#ffffff"],
+  void:    ["#2a1648", "#4a2a80", "#6e48b0", "#a07ae0", "#7b4bb0", "#c38df5", "#f0dcff", "#140e20", "#2a1a40", "#e05aff", "#ffd0ff"],
+  star:    ["#141a3a", "#232c66", "#36449a", "#6a7ad8", "#b8862a", "#f2c14e", "#fff2a8", "#e8e2d0", "#ffffff", "#ffd04a", "#fffbe0"],
   phantom: ["#8a94a8", "#c4ccd8", "#e4e8f0", "#ffffff", "#a8b2c4", "#dce2ec", "#ffffff", "#b8962a", "#e8c45a", "#4fd0ff", "#e0f8ff"],
 }
 const KEYS = ["d", "m", "l", "w", "f", "F", "h", "c", "C", "g", "G"]
+// look -> [gloves, boots, chest, weapon] sprite names and bases (null: that class has no such slot here)
+const CLASS_OF = { leather: "archer", forest: "archer", shadow: "archer", sun: "archer",
+  dusk: "assassin", night: "assassin", blood: "assassin", phantom: "assassin",
+  iron: "knight", steel: "knight", dragon: "knight", aegis: "knight",
+  cloth: "mage", mage: "mage", void: "mage", star: "mage" }
+const PARTS = {
+  archer:   [["gloves", "_glove"], ["boots", "_boot"], ["armor", "_jerkin"]],
+  assassin: [["gloves", "_glove"], ["boots", "_boot"], ["tunic", "_tunic"], ["dagger", "_dagger"]],
+  knight:   [["boots", "_boot"], ["chest", "_cuirass"]],
+  mage:     [["shoes", "_shoe"], ["robe", "_robe"]],
+}
 for (const [look, cols] of Object.entries(LOOK)) {
   const swap = {}
   KEYS.forEach((k, i) => { swap[k] = cols[i] ?? cols[1] })   // no gem: the body's mid colour
-  sprite(`${look}_gloves`, { base: "_glove", swap })
-  sprite(`${look}_boots`, { base: "_boot", swap })
-  const archer = ["leather", "forest", "shadow", "sun"].includes(look)
-  sprite(archer ? `${look}_armor` : `${look}_tunic`, { base: archer ? "_jerkin" : "_tunic", swap })
+  for (const [item, base] of PARTS[CLASS_OF[look]])
+    sprite(`${look}_${item}`, { base, swap: base === "_dagger" ? { ...swap, w: "#eef4fb" } : swap })
 }
