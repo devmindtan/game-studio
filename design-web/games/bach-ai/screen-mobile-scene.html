@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mobile 3 · Trận địa</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1560px; height: 720px; overflow: hidden; background: #000; font-family: "VT323", monospace; color: #fff2d8; }
+img { image-rendering: pixelated; }
+.ic { display: block; }
+[hidden] { display: none !important; }
+.scr { position: absolute; inset: 0; overflow: hidden; }
+/* dusk camp scene, flat bands */
+.sky { position: absolute; inset: 0; background: linear-gradient(#1a1030 0 18%, #3a1a3e 18% 34%, #6a2a3a 34% 48%, #a8442a 48% 56%, #2a1a1c 56% 100%); }
+.hill { position: absolute; left: -40px; right: -40px; top: 380px; height: 400px; background: #1d1418; clip-path: polygon(0 20%, 15% 8%, 32% 18%, 50% 4%, 70% 16%, 86% 6%, 100% 14%, 100% 100%, 0 100%); }
+.fire { position: absolute; left: 760px; top: 500px; width: 64px; height: 80px; }
+.fire i { position: absolute; bottom: 14px; left: 12px; width: 40px; height: 48px; background: #e0461e; }
+.fire i + i { left: 20px; width: 24px; height: 64px; background: #ffb02a; }
+.fire b { position: absolute; bottom: 0; left: -8px; width: 80px; height: 14px; background: #5a3618; }
+.glow { position: absolute; left: 792px; top: 540px; width: 900px; height: 360px; transform: translate(-50%, -50%); background: radial-gradient(ellipse, #ff9a2a38, transparent 65%); }
+.hero { position: absolute; left: 560px; top: 340px; width: 240px; height: 240px; }
+/* round buttons floating on the scene */
+.rnd { position: absolute; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 28px; text-shadow: 3px 3px 0 #000; }
+.rnd .o { width: 112px; height: 112px; border-radius: 50%; background: #1d1418dd; border: 5px solid #e8b04a; display: flex; align-items: center; justify-content: center; }
+.rnd.off { color: #9a8a8a; }
+.rnd.off .o { border-color: #5a4a4a; }
+.rnd.off .ic { filter: grayscale(1) brightness(.6); }
+.chip { position: absolute; display: flex; align-items: center; gap: 10px; height: 72px; padding: 0 18px; background: #1d1418dd; border: 4px solid #e8b04a; font-size: 32px; }
+.name { left: 48px; top: 24px; width: 520px; height: 112px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+.name b { font-size: 44px; font-weight: normal; color: #ffd76a; }
+.name span { font-size: 28px; color: #e8d0b0; }
+.gold { top: 24px; }
+.go { position: absolute; right: 48px; bottom: 32px; width: 360px; height: 150px; border-radius: 75px; background: #c8361e; border: 6px solid #ffd76a; box-shadow: 0 8px 0 #6a160e;
+  display: flex; align-items: center; justify-content: center; font-size: 58px; }
+.statsbox { position: absolute; left: 48px; bottom: 32px; display: flex; gap: 10px; }
+.statsbox .chip { position: static; }
+/* stage: a map of the region with big nodes, a drawer from the bottom */
+.map { position: absolute; inset: 0; background: #5a7a3a; }
+.map .river { position: absolute; left: 0; right: 0; top: 270px; height: 40px; background: #3a6a8a; clip-path: polygon(0 40%, 20% 0, 45% 60%, 70% 10%, 100% 50%, 100% 100%, 0 100%); }
+.trail { position: absolute; left: 220px; top: 110px; width: 1320px; height: 300px; }
+.nd { position: absolute; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 30px; text-shadow: 3px 3px 0 #000; }
+.nd .o { width: 104px; height: 104px; border-radius: 50%; background: #1d1418cc; border: 5px solid #5a4a4a; display: flex; align-items: center; justify-content: center; }
+.nd.on .o { border-color: #ffd76a; background: #c8361e; box-shadow: 0 0 0 8px #ffd76a44; }
+.nd .o img { width: 52px; height: 52px; }
+.drawer { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: #1d1418f2; border-top: 6px solid #e8b04a; padding: 20px 48px; display: flex; gap: 36px; }
+.drawer h2 { font-size: 56px; font-weight: normal; color: #ffd76a; }
+.drawer .sub { font-size: 28px; color: #ff9a6a; }
+.drawer .foes { display: flex; gap: 8px; margin-top: 14px; }
+.drawer .foes .ic { background: #2a2024; border: 3px solid #5a4a4a; }
+.drawer .rows { width: 330px; }
+.drawer .row { display: flex; height: 52px; align-items: center; font-size: 30px; border-bottom: 2px dashed #5a4a4a; }
+.drawer .row b { margin-left: auto; font-weight: normal; color: #ffd76a; }
+.seg { display: flex; flex-direction: column; gap: 8px; }
+.seg span { width: 200px; height: 62px; border: 3px solid #5a4a4a; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #9a8a8a; }
+.seg span.on { border-color: #ffd76a; color: #1d1418; background: #ffd76a; }
+.back { position: absolute; left: 48px; top: 24px; }
+.drawer .go { position: static; margin-left: auto; align-self: center; width: 330px; height: 140px; }
+/* hud: corners only */
+.field { position: absolute; inset: 0; background: repeating-conic-gradient(#3a5a2a 0 25%, #355426 0 50%) 0 0 / 288px 288px; }
+.field .h { position: absolute; left: 708px; top: 288px; width: 144px; height: 144px; }
+.field .f { position: absolute; width: 72px; height: 72px; }
+.ring { position: absolute; left: 48px; top: 24px; width: 136px; height: 136px; border-radius: 50%; background: conic-gradient(#d23a2a 0 100%, #1d1418 0); display: flex; align-items: center; justify-content: center; }
+.ring div { width: 104px; height: 104px; border-radius: 50%; background: #1d1418; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 26px; line-height: .9; }
+.ring b { font-size: 46px; font-weight: normal; color: #ffd76a; }
+.hpt { position: absolute; left: 200px; top: 44px; font-size: 40px; text-shadow: 3px 3px 0 #000; }
+.xpt { position: absolute; left: 200px; top: 96px; width: 300px; height: 18px; background: #1d1418; border: 3px solid #000; }
+.xpt i { display: block; width: 35%; height: 100%; background: #6ad0ff; }
+.tm { position: absolute; left: 0; right: 0; top: 24px; text-align: center; font-size: 64px; text-shadow: 4px 4px 0 #000; }
+.ps { position: absolute; right: 48px; top: 24px; width: 112px; height: 112px; border-radius: 50%; background: #1d1418cc; border: 5px solid #e8b04a; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.ps i { width: 16px; height: 46px; background: #ffd76a; }
+.kl { position: absolute; right: 184px; top: 44px; font-size: 40px; display: flex; gap: 20px; text-shadow: 3px 3px 0 #000; }
+.kl span { display: flex; align-items: center; gap: 8px; }
+.sks { position: absolute; right: 48px; bottom: 32px; display: flex; gap: 12px; }
+.sks .o { width: 104px; height: 104px; border-radius: 50%; background: #1d1418cc; border: 5px solid #e8b04a; display: flex; align-items: center; justify-content: center; }
+.stick { position: absolute; left: 110px; bottom: 50px; width: 250px; height: 250px; border-radius: 50%; background: #00000030; border: 6px solid #ffffff38; }
+.stick i { position: absolute; left: 72px; top: 72px; width: 106px; height: 106px; border-radius: 50%; background: #ffffff50; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script src="mobile.js"></script>
+<script>
+const spots = [[1000, 150], [1150, 150], [1300, 150], [1000, 330], [1150, 330], [1300, 330]];
+document.getElementById("game").innerHTML = `
+<div class="scr" data-s="lobby"><div class="sky"></div><div class="hill"></div><div class="glow"></div>
+  <img class="hero" src="${M.hero.sprite}"><div class="fire"><i></i><i></i><b></b></div>
+  <div class="chip name"><b>${M.hero.name}</b><span>${M.hero.cls} · ${M.hero.stage}</span></div>
+  <div class="chip gold" style="left:600px">${icon("coin", 44)}0</div><div class="chip gold" style="left:760px">${icon("gem", 44)}0</div>
+  <div class="rnd" style="right:48px;top:24px"><div class="o">${icon("settings", 60)}</div></div>
+  ${M.menu.map(([i, k, on], j) => `<div class="rnd ${on ? "" : "off"}" style="left:${spots[j][0]}px;top:${spots[j][1] - 30}px"><div class="o">${icon(i, 64)}</div>${k}</div>`).join("")}
+  <div class="statsbox">${M.stats.slice(0, 3).map(([i, , v]) => `<div class="chip">${icon(i, 40)}${v}</div>`).join("")}</div>
+  <div class="go">Lên đường ▸</div>
+</div>
+<div class="scr" data-s="stage"><div class="map"><div class="river"></div></div>
+  <div class="trail">${M.stages.map((s, i) => `<div class="nd ${s.open ? "on" : ""}" style="left:${(i % 5) * 280}px;top:${i < 5 ? (i % 2) * 36 : 200 - (i % 2) * 36}px"><div class="o">${s.open ? icon("stages", 56) : '<img src="assets/lobby/lock.svg">'}</div>${s.boss ? "Trùm" : "Ải " + s.n}</div>`).join("")}</div>
+  <div class="rnd back"><div class="o" style="font-size:60px;color:#ffd76a">◂</div></div>
+  <div class="chip" style="left:200px;top:40px">${M.region.name} · ${M.region.range}</div>
+  <div class="drawer"><div><h2>${M.detail.title}</h2><div class="sub">${M.detail.first}</div>
+      <div class="foes">${M.detail.foes.map((f) => foe(f, 72)).join("")}</div></div>
+    <div class="rows">${M.detail.rows.map(([k, v]) => `<div class="row">${k}<b>${v}</b></div>`).join("")}</div>
+    <div class="seg">${M.detail.modes.map((m, i) => `<span class="${i ? "" : "on"}">${m}</span>`).join("")}</div>
+    <div class="go">Vào trận ▸</div></div>
+</div>
+<div class="scr" data-s="hud"><div class="field"><img class="h" src="${M.hero.sprite}">
+  ${[[300, 220, "slime"], [1100, 200, "bat"], [1000, 470, "slime"], [480, 500, "goblin"], [1250, 400, "slime"]].map(([x, y, n]) => `<img class="f" src="assets/store/${n}.png" style="left:${x}px;top:${y}px">`).join("")}</div>
+  <div class="ring"><div>cấp<b>1</b></div></div><div class="hpt">♥ 108 / 108</div><div class="xpt"><i></i></div>
+  <div class="tm">00:06</div><div class="kl"><span>☠ 0</span><span>${icon("coin", 40)}0</span></div>
+  <div class="ps"><i></i><i></i></div>
+  <div class="stick"><i></i></div>
+  <div class="sks">${["blade", "extra_strike"].map((i) => `<div class="o">${icon(i, 64)}</div>`).join("")}</div>
+</div>`;
+show();
+</script>
+</body>
+</html>

@@ -1,867 +1,963 @@
 {
- "_doc": "Design Lab screens of Bách Ải. view: one way to see a screen (a direction or a state): page (+ query) in this folder, shot in shots/, chosen = the direction the user picked. spec: specs/<id>.md. game_shot: the screen as the game draws it now (production/ui).",
- "screens": [
-  {
-   "id": "run-end",
-   "title": "Bảng tổng kết cuối trận (giữ bảng cũ, sắp xếp lại)",
-   "spec": "specs/run-end.md",
-   "game_shot": "07-win.png",
-   "views": [
+  "_doc": "Design Lab screens of Bách Ải. view: one way to see a screen (a direction or a state): page (+ query) in this folder, shot in shots/, chosen = the direction the user picked. spec: specs/<id>.md. game_shot: the screen as the game draws it now (production/ui).",
+  "screens": [
     {
-     "label": "Bản cũ sắp xếp lại",
-     "note": "cùng màu, khung, nút của bảng cũ; số của trận gom một cột trái, phần thưởng / trang bị thành ô icon, bảng chiêu rộng bên phải",
-     "page": "screen-runend-tidy.html",
-     "shot": "screen-runend-tidy.png",
-     "chosen": true
+      "id": "mobile-lobby",
+      "title": "Mobile · Sảnh (sổ nhân vật)",
+      "spec": "specs/mobile.md",
+      "size": [
+        1560,
+        720
+      ],
+      "views": [
+        {
+          "label": "1 · Thanh đáy",
+          "note": "sơn mài tối, viền vàng; thanh 6 tab icon to ở đáy, nút chính góc phải dưới",
+          "page": "screen-mobile-tabbar.html",
+          "query": "s=lobby",
+          "shot": "screen-mobile-tabbar-lobby.png"
+        },
+        {
+          "label": "2 · Ray trái + thẻ lớn",
+          "note": "giấy sáng + gỗ; ray icon có chữ bên trái, nội dung là thẻ to, ải là dải thẻ vuốt ngang",
+          "page": "screen-mobile-rail.html",
+          "query": "s=lobby",
+          "shot": "screen-mobile-rail-lobby.png"
+        },
+        {
+          "label": "3 · Trận địa",
+          "note": "cả màn là cảnh (trại lửa / bản đồ), nút tròn to nổi trên cảnh, chi tiết ải là ngăn kéo đáy",
+          "page": "screen-mobile-scene.html",
+          "query": "s=lobby",
+          "shot": "screen-mobile-scene-lobby.png"
+        }
+      ]
     },
     {
-     "label": "A · Bia đá",
-     "note": "tấm bia đá khắc; kết quả + nhân vật + 4 chỉ số bên trái, bục vinh danh 3 chiêu mạnh nhất, phần thưởng là ô khảm",
-     "page": "screen-runend-stone.html",
-     "shot": "screen-runend-stone.png"
+      "id": "mobile-stage",
+      "title": "Mobile · Chọn ải",
+      "spec": "specs/mobile.md",
+      "size": [
+        1560,
+        720
+      ],
+      "views": [
+        {
+          "label": "1 · Thanh đáy",
+          "note": "sơn mài tối, viền vàng; thanh 6 tab icon to ở đáy, nút chính góc phải dưới",
+          "page": "screen-mobile-tabbar.html",
+          "query": "s=stage",
+          "shot": "screen-mobile-tabbar-stage.png"
+        },
+        {
+          "label": "2 · Ray trái + thẻ lớn",
+          "note": "giấy sáng + gỗ; ray icon có chữ bên trái, nội dung là thẻ to, ải là dải thẻ vuốt ngang",
+          "page": "screen-mobile-rail.html",
+          "query": "s=stage",
+          "shot": "screen-mobile-rail-stage.png"
+        },
+        {
+          "label": "3 · Trận địa",
+          "note": "cả màn là cảnh (trại lửa / bản đồ), nút tròn to nổi trên cảnh, chi tiết ải là ngăn kéo đáy",
+          "page": "screen-mobile-scene.html",
+          "query": "s=stage",
+          "shot": "screen-mobile-scene-stage.png"
+        }
+      ]
     },
     {
-     "label": "B · Ba cột",
-     "note": "dải kết quả ngang; ba cột Tổng quan / Chiêu (thanh, có tab) / Phần thưởng; nền ngọc lục bảo",
-     "page": "screen-runend-columns.html",
-     "shot": "screen-runend-columns.png"
+      "id": "mobile-hud",
+      "title": "Mobile · HUD trong trận (camera gần ~2×)",
+      "spec": "specs/mobile.md",
+      "size": [
+        1560,
+        720
+      ],
+      "views": [
+        {
+          "label": "1 · Thanh đáy",
+          "note": "sơn mài tối, viền vàng; thanh 6 tab icon to ở đáy, nút chính góc phải dưới",
+          "page": "screen-mobile-tabbar.html",
+          "query": "s=hud",
+          "shot": "screen-mobile-tabbar-hud.png"
+        },
+        {
+          "label": "2 · Ray trái + thẻ lớn",
+          "note": "giấy sáng + gỗ; ray icon có chữ bên trái, nội dung là thẻ to, ải là dải thẻ vuốt ngang",
+          "page": "screen-mobile-rail.html",
+          "query": "s=hud",
+          "shot": "screen-mobile-rail-hud.png"
+        },
+        {
+          "label": "3 · Trận địa",
+          "note": "cả màn là cảnh (trại lửa / bản đồ), nút tròn to nổi trên cảnh, chi tiết ải là ngăn kéo đáy",
+          "page": "screen-mobile-scene.html",
+          "query": "s=hud",
+          "shot": "screen-mobile-scene-hud.png"
+        }
+      ]
     },
     {
-     "label": "C · Chiêu MVP",
-     "note": "chiêu mạnh nhất phóng to, các chiêu khác thành thẻ, phần thưởng thành hàng thẻ; xanh đêm nhấn cam",
-     "page": "screen-runend-mvp.html",
-     "shot": "screen-runend-mvp.png"
+      "id": "run-end",
+      "title": "Bảng tổng kết cuối trận (giữ bảng cũ, sắp xếp lại)",
+      "spec": "specs/run-end.md",
+      "game_shot": "07-win.png",
+      "views": [
+        {
+          "label": "Bản cũ sắp xếp lại",
+          "note": "cùng màu, khung, nút của bảng cũ; số của trận gom một cột trái, phần thưởng / trang bị thành ô icon, bảng chiêu rộng bên phải",
+          "page": "screen-runend-tidy.html",
+          "shot": "screen-runend-tidy.png",
+          "chosen": true
+        },
+        {
+          "label": "A · Bia đá",
+          "note": "tấm bia đá khắc; kết quả + nhân vật + 4 chỉ số bên trái, bục vinh danh 3 chiêu mạnh nhất, phần thưởng là ô khảm",
+          "page": "screen-runend-stone.html",
+          "shot": "screen-runend-stone.png"
+        },
+        {
+          "label": "B · Ba cột",
+          "note": "dải kết quả ngang; ba cột Tổng quan / Chiêu (thanh, có tab) / Phần thưởng; nền ngọc lục bảo",
+          "page": "screen-runend-columns.html",
+          "shot": "screen-runend-columns.png"
+        },
+        {
+          "label": "C · Chiêu MVP",
+          "note": "chiêu mạnh nhất phóng to, các chiêu khác thành thẻ, phần thưởng thành hàng thẻ; xanh đêm nhấn cam",
+          "page": "screen-runend-mvp.html",
+          "shot": "screen-runend-mvp.png"
+        }
+      ]
+    },
+    {
+      "id": "deck-name",
+      "title": "Bộ thẻ: đặt tên 3 bộ",
+      "spec": "specs/deck-loadout.md",
+      "views": [
+        {
+          "label": "A · Nhãn có sẵn",
+          "note": "chọn tên + biểu tượng trong danh sách (Destiny 2); đọc nhanh, không cần gõ",
+          "page": "screen-deck-name-preset.html",
+          "shot": "screen-deck-name-preset.png"
+        },
+        {
+          "label": "B · Tự đặt tên",
+          "note": "gõ tên tối đa 16 chữ, có Chép sang bộ khác (Neverwinter)",
+          "page": "screen-deck-name-free.html",
+          "shot": "screen-deck-name-free.png"
+        }
+      ]
+    },
+    {
+      "id": "stage-deck",
+      "title": "Chi tiết ải: đổi bộ thẻ trước khi vào trận",
+      "spec": "specs/deck-loadout.md",
+      "views": [
+        {
+          "label": "A · Mũi tên ◂ ▸",
+          "note": "một dòng tên bộ + 8 icon chiêu, Tab đổi",
+          "page": "screen-stage-deck-arrows.html",
+          "shot": "screen-stage-deck-arrows.png"
+        },
+        {
+          "label": "B · Ba ô",
+          "note": "ba ô cạnh nhau với điểm hiếm, B sửa bộ",
+          "page": "screen-stage-deck-tabs.html",
+          "shot": "screen-stage-deck-tabs.png"
+        }
+      ]
+    },
+    {
+      "id": "run-shrine",
+      "title": "Sự kiện giữa trận: đài tế / thương nhân",
+      "spec": "specs/run-shrine.md",
+      "views": [
+        {
+          "label": "A · Đài tế trên bản đồ",
+          "note": "vật thể trên sân, đứng cạnh giữ E (Risk of Rain); trận không dừng",
+          "page": "screen-shrine-field.html",
+          "shot": "screen-shrine-field.png"
+        },
+        {
+          "label": "B · Thương nhân (bảng)",
+          "note": "bảng như lên cấp: đổi / khoá / mua thẻ bằng vàng trong trận + huyết tế",
+          "page": "screen-shrine-merchant.html",
+          "shot": "screen-shrine-merchant.png"
+        }
+      ]
+    },
+    {
+      "id": "skill-vector",
+      "title": "Icon chiêu: pixel → vector",
+      "spec": "specs/skill-vector.md",
+      "views": [
+        {
+          "label": "Bộ 34 icon vector",
+          "note": "game-icons.net (CC BY 3.0), màu giấy như icon thẻ chỉ số",
+          "page": "screen-skill-vector.html",
+          "shot": "skill-vector.png"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "title": "▶ Mô phỏng cả luồng",
+      "spec": "specs/menus.md",
+      "views": [
+        {
+          "label": "Từ tiêu đề",
+          "page": "flow.html",
+          "shot": "flow-lobby.png",
+          "note": "Enter vào, Esc quay lại, như trong game",
+          "chosen": true
+        },
+        {
+          "label": "Đang ở Trang bị",
+          "page": "flow.html",
+          "shot": "flow-equipment.png",
+          "query": "path=title,lobby,equipment"
+        }
+      ]
+    },
+    {
+      "id": "levelup",
+      "title": "Lên cấp: chọn thẻ (kiểu tối trước khi đổi sang giấy, làm đẹp)",
+      "spec": "specs/levelup.md",
+      "game_shot": "04-level-up.png",
+      "views": [
+        {
+          "label": "Đề xuất · kiểu tối làm đẹp",
+          "note": "giữ bố cục tối cũ; thẻ có dải độ hiếm, hốc icon lớn, dấu MỚI; nút có nắp phím, dòng phụ, huy hiệu lượt; thẻ chia ra, thẻ chọn nhô lên, lấy thì loé, Đổi lật thẻ. Tab xem bản trước",
+          "page": "screen-levelup-polish.html",
+          "shot": "levelup-polish.png"
+        },
+        {
+          "label": "Trước (kiểu tối cũ)",
+          "note": "màn lên cấp trước commit 6c5ff68a (27/11)",
+          "page": "screen-levelup-polish.html",
+          "query": "v=now",
+          "shot": "levelup-polish-before.png"
+        },
+        {
+          "label": "D · Ngọc ấn (vòng 2)",
+          "page": "screen-levelup-gem.html",
+          "shot": "levelup-gem.png"
+        },
+        {
+          "label": "E · Dải kính (vòng 2)",
+          "page": "screen-levelup-glass.html",
+          "shot": "levelup-glass.png"
+        },
+        {
+          "label": "F · Vòng quanh nhân vật (vòng 2)",
+          "page": "screen-levelup-orbit.html",
+          "shot": "levelup-orbit.png"
+        }
+      ]
+    },
+    {
+      "id": "hud-hp",
+      "title": "Trong trận: thanh máu và cấp (thiết kế lại)",
+      "spec": "specs/hud-hp.md",
+      "game_shot": "02-run-start.png",
+      "views": [
+        {
+          "label": "A · Viền trên",
+          "note": "kinh nghiệm là thanh dày chạy hết mép trên, cấp ở thẻ vàng cuối thanh; máu gọn góc trái có tim",
+          "page": "screen-hud-hp-top.html",
+          "shot": "hud-hp-top.png"
+        },
+        {
+          "label": "B · Huy hiệu cấp",
+          "note": "huy hiệu tròn số cấp, vòng xanh quanh là kinh nghiệm; bên cạnh tên, thanh máu dày, giáp",
+          "page": "screen-hud-hp-badge.html",
+          "shot": "hud-hp-badge.png"
+        },
+        {
+          "label": "C · Dưới thanh chiêu",
+          "note": "máu ngay trên thanh chiêu giữa màn, cấp là hình thoi, kinh nghiệm là vạch mảnh ở mép dưới; góc trái trống",
+          "page": "screen-hud-hp-bottom.html",
+          "shot": "hud-hp-bottom.png"
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "title": "Màn tiêu đề",
+      "spec": "specs/title.md",
+      "game_shot": "00-title.png",
+      "views": [
+        {
+          "label": "A · Bìa sổ",
+          "note": "bìa sổ hành trình, menu là dải đánh dấu",
+          "page": "screen-title-cover.html",
+          "shot": "title-a-cover.png"
+        },
+        {
+          "label": "B · Bản đồ trăm ải",
+          "note": "đường qua 100 ải, đánh dấu ải đang tới",
+          "page": "screen-title-map.html",
+          "shot": "title-b-map.png"
+        },
+        {
+          "label": "C · Hoàng hôn trước trận",
+          "note": "cảnh rộng, cổng lớn trên đồi, dãy cổng xa dần",
+          "page": "screen-title-dusk.html",
+          "shot": "title-c-dusk.png",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "lobby",
+      "title": "Sảnh (chuẩn bị)",
+      "spec": "specs/lobby.md",
+      "game_shot": "01-lobby.png",
+      "views": [
+        {
+          "label": "A · Trại lửa",
+          "note": "cảnh trại, đồ vật là menu",
+          "page": "screen-lobby-camp.html",
+          "shot": "lobby-a-camp.png"
+        },
+        {
+          "label": "B · Sổ hành trình",
+          "note": "sổ mở, mục lục",
+          "page": "screen-lobby-journal.html",
+          "shot": "lobby-b-journal.png",
+          "chosen": true
+        },
+        {
+          "label": "B · Phụ lục chỉ số (C)",
+          "note": "mọi chỉ số: gốc / trang bị / cây / tổng",
+          "page": "screen-lobby-journal.html",
+          "query": "view=stats",
+          "shot": "lobby-stats.png"
+        },
+        {
+          "label": "B · Dải đánh dấu (→)",
+          "note": "Cài đặt / Đổi nhân vật / Tiêu đề",
+          "page": "screen-lobby-journal.html",
+          "query": "rib=1",
+          "shot": "lobby-ribbon.png"
+        },
+        {
+          "label": "C · Tối giản",
+          "note": "danh sách chữ, nhân vật sáng",
+          "page": "screen-lobby-stark.html",
+          "shot": "lobby-c-stark.png"
+        }
+      ]
+    },
+    {
+      "id": "characters",
+      "title": "Các cuốn sổ (nhân vật)",
+      "spec": "specs/menus.md",
+      "game_shot": "00b-characters.png",
+      "views": [
+        {
+          "label": "Danh sách",
+          "page": "screen-characters-journal.html",
+          "shot": "chars-list.png",
+          "chosen": true
+        },
+        {
+          "label": "Viết sổ mới",
+          "page": "screen-characters-journal.html",
+          "shot": "chars-create.png",
+          "query": "mode=create"
+        },
+        {
+          "label": "Danh sách (đủ thông tin)",
+          "page": "screen-characters-journal.html",
+          "query": "view=full",
+          "shot": "chars-list-full.png",
+          "note": "trang bị, Máu/Sát thương/Tốc độ, lời nội tại, Đổi tên/Xóa sổ, sổ hỏng"
+        }
+      ]
+    },
+    {
+      "id": "equipment",
+      "title": "Trang bị",
+      "spec": "specs/menus.md",
+      "game_shot": "01d-equipment.png",
+      "views": [
+        {
+          "label": "Trang bị",
+          "page": "screen-equipment-journal.html",
+          "shot": "equipment.png",
+          "chosen": true
+        },
+        {
+          "label": "Đề xuất: tính năng game đang có",
+          "page": "screen-equipment-journal.html",
+          "query": "view=extra",
+          "shot": "equipment-extra.png",
+          "note": "phần game có mà bản web chưa có"
+        },
+        {
+          "label": "Bảng Cường hoá (C)",
+          "page": "screen-equipment-journal.html",
+          "query": "view=enhance",
+          "shot": "equipment-enhance.png",
+          "note": "mẩu giấy ghim, mỗi bậc một dòng"
+        },
+        {
+          "label": "Đề xuất: túi đồ rộng, icon, chỉ số chi tiết",
+          "page": "screen-equipment-journal.html",
+          "query": "view=full",
+          "shot": "equipment-full.png",
+          "note": "chỉ số có icon (8 dòng), ô đồ +bậc và Đang mặc, món: icon lớn, dòng chính/phụ có icon, so sánh mọi chỉ số đổi, giá cường hoá"
+        },
+        {
+          "label": "Đề xuất: lật trang khi vào màn (bấm F xem lại)",
+          "page": "screen-equipment-journal.html",
+          "query": "view=full&flip=1",
+          "shot": "pageflip.png",
+          "note": "mọi màn sổ: tờ giấy lật từ trang phải qua gáy sang trái, 0,32 s, 8 bước pixel nguyên, không xoay"
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "title": "Chọn ải",
+      "spec": "specs/menus.md",
+      "game_shot": "01f-stage-select.png",
+      "views": [
+        {
+          "label": "Chọn ải",
+          "page": "screen-stages-journal.html",
+          "shot": "stages.png",
+          "chosen": true
+        },
+        {
+          "label": "Đề xuất: độ khó + Chi tiết",
+          "page": "screen-stages-journal.html",
+          "query": "view=detail-open",
+          "shot": "stages-detail.png",
+          "note": "phím D mở/đóng tờ Chi tiết; độ khó trên trang phải"
+        },
+        {
+          "label": "Đề xuất: độ khó trên trang",
+          "page": "screen-stages-journal.html",
+          "query": "view=detail",
+          "shot": "stages-diff.png"
+        },
+        {
+          "label": "Chi tiết: A · trang sổ",
+          "page": "screen-stages-journal.html",
+          "query": "view=detail-a",
+          "shot": "stages-detail-a.png",
+          "note": "cả hai trang lật sang trang tra cứu"
+        },
+        {
+          "label": "Chi tiết: B · mẩu giấy ghim",
+          "page": "screen-stages-journal.html",
+          "query": "view=detail-b",
+          "shot": "stages-detail-b.png",
+          "note": "mẩu giấy đúng khổ trang phải, bản đồ vẫn thấy"
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Tải trận (mới)",
+      "spec": "specs/menus.md",
+      "views": [
+        {
+          "label": "Tải trận",
+          "page": "screen-loading.html",
+          "shot": "loading.png",
+          "note": "nhẹ: màu phẳng, một sprite chạy",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Trong trận",
+      "spec": "specs/menus.md",
+      "game_shot": "04-level-up.png",
+      "views": [
+        {
+          "label": "HUD",
+          "page": "screen-hud-journal.html",
+          "query": "view=hud",
+          "shot": "hud-hud.png",
+          "note": "mẩu giấy ghim ở góc",
+          "chosen": true
+        },
+        {
+          "label": "HUD gọn A: dải mép",
+          "page": "screen-hud-journal.html",
+          "query": "view=hud-a",
+          "shot": "hud-a.png",
+          "note": "không khung; XP kẻ ngang mép trên, chữ viền đen, chiêu 40 px"
+        },
+        {
+          "label": "HUD gọn B: một thẻ góc",
+          "page": "screen-hud-journal.html",
+          "query": "view=hud-b",
+          "shot": "hud-b.png",
+          "note": "mọi thông tin dồn vào một thẻ giấy nhỏ góc trái; chiêu xếp dọc góc trái dưới"
+        },
+        {
+          "label": "HUD gọn C: máu dưới chân",
+          "page": "screen-hud-journal.html",
+          "query": "view=hud-c",
+          "shot": "hud-c.png",
+          "note": "máu/XP dưới nhân vật, chỉ một dòng chữ góc trên, chiêu nhỏ góc phải dưới"
+        },
+        {
+          "label": "Thanh máu trùm",
+          "page": "screen-hud-journal.html",
+          "query": "view=boss",
+          "shot": "hud-boss.png"
+        },
+        {
+          "label": "Mốc cấp 7/14/21",
+          "page": "screen-hud-journal.html",
+          "query": "view=milestone",
+          "shot": "hud-milestone.png"
+        },
+        {
+          "label": "Nhân vật (Tab)",
+          "page": "screen-hud-journal.html",
+          "query": "view=character",
+          "shot": "hud-character.png"
+        },
+        {
+          "label": "Lên cấp",
+          "page": "screen-run-journal.html",
+          "shot": "run-levelup.png",
+          "query": "view=levelup"
+        },
+        {
+          "label": "Tạm dừng",
+          "page": "screen-run-journal.html",
+          "shot": "run-pause.png",
+          "query": "view=pause"
+        },
+        {
+          "label": "Thắng",
+          "page": "screen-run-journal.html",
+          "shot": "run-win.png",
+          "query": "view=win"
+        },
+        {
+          "label": "Thua",
+          "page": "screen-run-journal.html",
+          "shot": "run-lose.png",
+          "query": "view=lose"
+        },
+        {
+          "label": "Lên cấp (đủ thông tin)",
+          "page": "screen-run-journal.html",
+          "query": "view=levelup-full",
+          "shot": "run-levelup-full.png",
+          "note": "tỉ lệ bậc, bậc tiến hoá, chỉ số trước → sau, chiêu đã có"
+        },
+        {
+          "label": "Tạm dừng (đủ thông tin)",
+          "page": "screen-run-journal.html",
+          "query": "view=pause-full",
+          "shot": "run-pause-full.png",
+          "note": "thẻ đã chọn theo loại + cấp; ← → xem thẻ"
+        },
+        {
+          "label": "Thắng (đủ thông tin)",
+          "page": "screen-run-journal.html",
+          "query": "view=win-full",
+          "shot": "run-win-full.png",
+          "note": "bảng sát thương 3 mục (Q/E), trang bị nhận"
+        },
+        {
+          "label": "Thua (đủ thông tin)",
+          "page": "screen-run-journal.html",
+          "query": "view=lose-full",
+          "shot": "run-lose-full.png",
+          "note": "như game: Thử lại / Về sổ"
+        },
+        {
+          "label": "Nhân vật (đủ thông tin)",
+          "page": "screen-hud-journal.html",
+          "query": "view=character-full",
+          "shot": "hud-character-full.png",
+          "note": "chỉ số kèm nguồn, chiêu thức, buff, thẻ chỉ số"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Cây kỹ năng",
+      "spec": "specs/menus.md",
+      "game_shot": "01i-skill-tree.png",
+      "views": [
+        {
+          "label": "Cây kỹ năng",
+          "page": "screen-tree-journal.html",
+          "shot": "tree.png",
+          "chosen": true
+        },
+        {
+          "label": "Đề xuất: tính năng game đang có",
+          "page": "screen-tree-journal.html",
+          "query": "view=extra",
+          "shot": "tree-extra.png",
+          "note": "phần game có mà bản web chưa có"
+        },
+        {
+          "label": "Đề xuất: hiện rõ giá Tinh hoa",
+          "page": "screen-tree-journal.html",
+          "query": "view=cost",
+          "shot": "tree-cost.png",
+          "note": "ví Tinh hoa góc trang, giá từng hàng cạnh cây, nút Học ghi −giá, báo thiếu, nguồn Tinh hoa"
+        }
+      ]
+    },
+    {
+      "id": "deck",
+      "title": "Bộ thẻ",
+      "spec": "specs/menus.md",
+      "game_shot": "01i2-deck.png",
+      "views": [
+        {
+          "label": "Bộ thẻ",
+          "page": "screen-deck-journal.html",
+          "shot": "deck.png",
+          "chosen": true
+        },
+        {
+          "label": "Đề xuất: tính năng game đang có",
+          "page": "screen-deck-journal.html",
+          "query": "view=extra",
+          "shot": "deck-extra.png",
+          "note": "phần game có mà bản web chưa có"
+        }
+      ]
+    },
+    {
+      "id": "cardtree",
+      "title": "Cây thẻ",
+      "spec": "specs/menus.md",
+      "game_shot": "01i3-card-tree.png",
+      "views": [
+        {
+          "label": "Cây thẻ",
+          "page": "screen-cardtree-journal.html",
+          "shot": "cardtree.png",
+          "chosen": true
+        },
+        {
+          "label": "Đề xuất: tính năng game đang có",
+          "page": "screen-cardtree-journal.html",
+          "query": "view=extra",
+          "shot": "cardtree-extra.png",
+          "note": "phần game có mà bản web chưa có"
+        }
+      ]
+    },
+    {
+      "id": "trials",
+      "title": "Thử thách",
+      "spec": "specs/menus.md",
+      "game_shot": "01j-trials.png",
+      "views": [
+        {
+          "label": "Thử thách",
+          "page": "screen-trials-journal.html",
+          "shot": "trials.png",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "gacha",
+      "title": "Quay đồ",
+      "spec": "specs/menus.md",
+      "game_shot": "01k-gacha.png",
+      "views": [
+        {
+          "label": "Quay đồ",
+          "page": "screen-gacha-journal.html",
+          "shot": "gacha.png",
+          "chosen": true
+        },
+        {
+          "label": "Lịch sử quay",
+          "page": "screen-gacha-journal.html",
+          "shot": "gacha-history.png",
+          "query": "view=history"
+        }
+      ]
+    },
+    {
+      "id": "missions",
+      "title": "Nhiệm vụ",
+      "spec": "specs/menus.md",
+      "game_shot": "01m-missions.png",
+      "views": [
+        {
+          "label": "Nhiệm vụ",
+          "page": "screen-missions-journal.html",
+          "shot": "missions.png",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Cài đặt",
+      "spec": "specs/menus.md",
+      "game_shot": "01b-lobby-settings.png",
+      "views": [
+        {
+          "label": "Cài đặt",
+          "page": "screen-settings-journal.html",
+          "shot": "settings.png",
+          "chosen": true
+        },
+        {
+          "label": "Nút Trở lại (thẻ icon như góc sảnh)",
+          "page": "screen-settings-journal.html",
+          "shot": "back-tab.png"
+        }
+      ]
+    },
+    {
+      "id": "album",
+      "title": "Album (Bách khoa)",
+      "spec": "specs/album.md",
+      "game_shot": "01n-album.png",
+      "views": [
+        {
+          "label": "Quái",
+          "note": "dải Quái; quái chưa hạ là bóng đen",
+          "page": "screen-album-journal.html",
+          "query": "tab=0&sel=1",
+          "shot": "album-journal-mon.png",
+          "chosen": true
+        },
+        {
+          "label": "Boss",
+          "page": "screen-album-journal.html",
+          "query": "tab=1&sel=0",
+          "shot": "album-journal-boss.png"
+        },
+        {
+          "label": "Kỹ năng (Cung thủ)",
+          "note": "chia theo lớp, Z / C đổi lớp",
+          "page": "screen-album-journal.html",
+          "query": "tab=2&cls=2&sel=3",
+          "shot": "album-journal-skill.png"
+        }
+      ]
+    },
+    {
+      "id": "notices",
+      "title": "Xác nhận và thông báo",
+      "spec": "specs/menus.md",
+      "views": [
+        {
+          "label": "Hỏi trước khi xóa sổ",
+          "page": "screen-notices-journal.html",
+          "query": "view=delete",
+          "shot": "notice-delete.png",
+          "note": "xóa sổ luôn hỏi"
+        },
+        {
+          "label": "Hỏi trước khi tẩy tuỷ (có Không hỏi lại)",
+          "page": "screen-notices-journal.html",
+          "query": "view=reset",
+          "shot": "notice-reset.png",
+          "note": "giá và thứ nhận lại; Space: không hỏi lại"
+        },
+        {
+          "label": "Thông báo khi mặc / học / cường hoá",
+          "page": "screen-notices-journal.html",
+          "query": "view=toast",
+          "shot": "notice-toast.png",
+          "note": "góc phải trên, tự ẩn 2 s"
+        }
+      ]
+    },
+    {
+      "id": "feel",
+      "title": "Cảm giác nút",
+      "spec": "specs/menus.md",
+      "views": [
+        {
+          "label": "Bây giờ vs đề xuất (bấm thử, có tiếng)",
+          "page": "screen-feel-journal.html",
+          "query": "",
+          "shot": "feel.png"
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "title": "Icon game + logo (V1–V2)",
+      "spec": "specs/brand.md",
+      "game_shot": "00-title.png",
+      "views": [
+        {
+          "label": "A · Cận mặt",
+          "note": "nhân vật (bản vẽ gốc phóng 2×) chiếm cả ô trước mặt trời đỏ; logo chữ kem đổ bóng đỏ, dải phụ đề đỏ",
+          "page": "screen-brand-close.html",
+          "shot": "screen-brand-close.png"
+        },
+        {
+          "label": "B · Ấn triện",
+          "note": "con dấu son đỏ, nhân vật thành hình cắt màu kem; logo mực đen trên nền giấy, dấu BÁCH ẢI bên trái",
+          "page": "screen-brand-seal.html",
+          "shot": "screen-brand-seal.png"
+        },
+        {
+          "label": "C · Vòng vây",
+          "note": "anh hùng giữa vòng quái (nhầy, dơi, yêu tinh) với vệt kiếm vàng; logo trên nền đêm, mắt quái quanh chữ",
+          "page": "screen-brand-ring.html",
+          "shot": "screen-brand-ring.png"
+        },
+        {
+          "label": "D · Cổng ải",
+          "note": "cửa ải đá có ấn son trên đỉnh, đuốc hai bên, lửa sáng trong hầm (không có nhân vật, người dùng 2026-12-03); logo khắc trên vòm cổng",
+          "page": "screen-brand-gate.html",
+          "shot": "screen-brand-gate.png",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "title-gate",
+      "title": "Màn tiêu đề V3–V4: cổng ải + logo + cảnh động",
+      "spec": "specs/title.md",
+      "game_shot": "00-title.png",
+      "views": [
+        {
+          "label": "1 · Logo font game",
+          "note": "giữ màn Hoàng hôn đã chọn; cổng lớn thành Cổng ải đá (ấn son, đuốc, lửa trong hầm); chữ BÁCH ẢI font của game, khắc kiểu logo D (kem, bóng đá xám); mây trôi, chim bay, đuốc lập loè, tàn lửa bay",
+          "page": "screen-title-gate-font.html",
+          "shot": "screen-title-gate-font.png"
+        },
+        {
+          "label": "2 · Logo chữ pixel vẽ tay",
+          "note": "cùng cảnh; chữ BÁCH ẢI vẽ tay từng ô pixel (nét dày 2 ô, viền tối, bóng đỏ), dấu sắc / dấu hỏi vẽ riêng",
+          "page": "screen-title-gate-pixel.html",
+          "shot": "screen-title-gate-pixel.png",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "title": "V6 · Font pixel có dấu",
+      "spec": "specs/font.md",
+      "options": [
+        {
+          "label": "1 · VT323 cho mọi chữ",
+          "note": "font terminal pixel, chữ cao, đều nét; dấu rõ ở cỡ nhỏ; số đơn cách",
+          "page": "screen-font-vt323.html",
+          "shot": "screen-font-vt323.png",
+          "chosen": true
+        },
+        {
+          "label": "2 · Handjet cho mọi chữ",
+          "note": "pixel hẹp, gọn, nhiều chữ hơn trên một dòng; cỡ 22 hơi mảnh",
+          "page": "screen-font-handjet.html",
+          "shot": "screen-font-handjet.png"
+        },
+        {
+          "label": "3 · Handjet tiêu đề + VT323 nội dung",
+          "note": "tên/tiêu đề/menu hẹp gọn, nội dung và số dễ đọc",
+          "page": "screen-font-mix.html",
+          "shot": "screen-font-mix.png"
+        }
+      ]
+    },
+    {
+      "id": "loading-art",
+      "title": "V8 · Màn tải: mẹo + hình",
+      "spec": "specs/v8.md",
+      "options": [
+        {
+          "label": "1 · Quái ở vùng này",
+          "note": "giữ màn tải nhẹ; thêm hàng 4 quái của vùng (chạy tại chỗ) có tên, mẹo ở dưới",
+          "page": "screen-loading-foes.html",
+          "shot": "screen-loading-foes.png"
+        },
+        {
+          "label": "2 · Trang bách khoa",
+          "note": "bên trái một trang sổ: quái mới của vùng, phóng to, một dòng cách đánh; bên phải vùng/ải, thanh tải, mẹo",
+          "page": "screen-loading-entry.html",
+          "shot": "screen-loading-entry.png"
+        },
+        {
+          "label": "3 · Bị đuổi",
+          "note": "giữ nguyên bố cục cũ; quái của vùng đuổi theo nhân vật trên thanh tải",
+          "page": "screen-loading-chase.html",
+          "shot": "screen-loading-chase.png",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "credits",
+      "title": "V8 · Màn Credits",
+      "spec": "specs/v8.md",
+      "options": [
+        {
+          "label": "1 · Trang sổ",
+          "note": "hai trang sổ như các màn menu: Ghi công bên trái, Giấy phép từng mục bên phải (Enter xem đủ)",
+          "page": "screen-credits-book.html",
+          "shot": "screen-credits-book.png"
+        },
+        {
+          "label": "2 · Cuộn trước cổng",
+          "note": "cảnh hoàng hôn của màn tiêu đề, chữ tự cuộn bên trái cổng ải",
+          "page": "screen-credits-roll.html",
+          "shot": "screen-credits-roll.png",
+          "chosen": true
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "title": "V8 · Con trỏ chuột pixel",
+      "spec": "specs/v8.md",
+      "options": [
+        {
+          "label": "Ba mẫu con trỏ",
+          "note": "1 mũi tên giấy · 2 thanh kiếm · 3 găng tay chỉ; 12×12 ô, vẽ ×2 · người dùng 2026-12-04: không cần con trỏ riêng",
+          "page": "screen-cursor.html",
+          "shot": "screen-cursor.png"
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "title": "V9 · Ảnh cửa hàng (Steam, Google Play)",
+      "spec": "specs/v9.md",
+      "options": [
+        {
+          "label": "1 · Cổng ải",
+          "note": "bốn nhân vật đứng trước cổng hoàng hôn, logo trên",
+          "page": "screen-store-gate.html",
+          "shot": "screen-store-gate.png"
+        },
+        {
+          "label": "2 · Đối đầu",
+          "note": "nhân vật bên trái, quái kéo tới từ bên phải, logo dải trên",
+          "page": "screen-store-horde.html",
+          "shot": "screen-store-horde.png"
+        },
+        {
+          "label": "3 · Kiếm sĩ",
+          "note": "một kiếm sĩ lớn trước lửa cổng, logo bên trái",
+          "page": "screen-store-hero.html",
+          "shot": "screen-store-hero.png"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "deck-name",
-   "title": "Bộ thẻ: đặt tên 3 bộ",
-   "spec": "specs/deck-loadout.md",
-   "views": [
-    {
-     "label": "A · Nhãn có sẵn",
-     "note": "chọn tên + biểu tượng trong danh sách (Destiny 2); đọc nhanh, không cần gõ",
-     "page": "screen-deck-name-preset.html",
-     "shot": "screen-deck-name-preset.png"
-    },
-    {
-     "label": "B · Tự đặt tên",
-     "note": "gõ tên tối đa 16 chữ, có Chép sang bộ khác (Neverwinter)",
-     "page": "screen-deck-name-free.html",
-     "shot": "screen-deck-name-free.png"
-    }
-   ]
-  },
-  {
-   "id": "stage-deck",
-   "title": "Chi tiết ải: đổi bộ thẻ trước khi vào trận",
-   "spec": "specs/deck-loadout.md",
-   "views": [
-    {
-     "label": "A · Mũi tên ◂ ▸",
-     "note": "một dòng tên bộ + 8 icon chiêu, Tab đổi",
-     "page": "screen-stage-deck-arrows.html",
-     "shot": "screen-stage-deck-arrows.png"
-    },
-    {
-     "label": "B · Ba ô",
-     "note": "ba ô cạnh nhau với điểm hiếm, B sửa bộ",
-     "page": "screen-stage-deck-tabs.html",
-     "shot": "screen-stage-deck-tabs.png"
-    }
-   ]
-  },
-  {
-   "id": "run-shrine",
-   "title": "Sự kiện giữa trận: đài tế / thương nhân",
-   "spec": "specs/run-shrine.md",
-   "views": [
-    {
-     "label": "A · Đài tế trên bản đồ",
-     "note": "vật thể trên sân, đứng cạnh giữ E (Risk of Rain); trận không dừng",
-     "page": "screen-shrine-field.html",
-     "shot": "screen-shrine-field.png"
-    },
-    {
-     "label": "B · Thương nhân (bảng)",
-     "note": "bảng như lên cấp: đổi / khoá / mua thẻ bằng vàng trong trận + huyết tế",
-     "page": "screen-shrine-merchant.html",
-     "shot": "screen-shrine-merchant.png"
-    }
-   ]
-  },
-  {
-   "id": "skill-vector",
-   "title": "Icon chiêu: pixel → vector",
-   "spec": "specs/skill-vector.md",
-   "views": [
-    {
-     "label": "Bộ 34 icon vector",
-     "note": "game-icons.net (CC BY 3.0), màu giấy như icon thẻ chỉ số",
-     "page": "screen-skill-vector.html",
-     "shot": "skill-vector.png"
-    }
-   ]
-  },
-  {
-   "id": "flow",
-   "title": "▶ Mô phỏng cả luồng",
-   "spec": "specs/menus.md",
-   "views": [
-    {
-     "label": "Từ tiêu đề",
-     "page": "flow.html",
-     "shot": "flow-lobby.png",
-     "note": "Enter vào, Esc quay lại, như trong game",
-     "chosen": true
-    },
-    {
-     "label": "Đang ở Trang bị",
-     "page": "flow.html",
-     "shot": "flow-equipment.png",
-     "query": "path=title,lobby,equipment"
-    }
-   ]
-  },
-  {
-   "id": "levelup",
-   "title": "Lên cấp: chọn thẻ (kiểu tối trước khi đổi sang giấy, làm đẹp)",
-   "spec": "specs/levelup.md",
-   "game_shot": "04-level-up.png",
-   "views": [
-    {
-     "label": "Đề xuất · kiểu tối làm đẹp",
-     "note": "giữ bố cục tối cũ; thẻ có dải độ hiếm, hốc icon lớn, dấu MỚI; nút có nắp phím, dòng phụ, huy hiệu lượt; thẻ chia ra, thẻ chọn nhô lên, lấy thì loé, Đổi lật thẻ. Tab xem bản trước",
-     "page": "screen-levelup-polish.html",
-     "shot": "levelup-polish.png"
-    },
-    {
-     "label": "Trước (kiểu tối cũ)",
-     "note": "màn lên cấp trước commit 6c5ff68a (27/11)",
-     "page": "screen-levelup-polish.html",
-     "query": "v=now",
-     "shot": "levelup-polish-before.png"
-    },
-    {
-     "label": "D · Ngọc ấn (vòng 2)",
-     "page": "screen-levelup-gem.html",
-     "shot": "levelup-gem.png"
-    },
-    {
-     "label": "E · Dải kính (vòng 2)",
-     "page": "screen-levelup-glass.html",
-     "shot": "levelup-glass.png"
-    },
-    {
-     "label": "F · Vòng quanh nhân vật (vòng 2)",
-     "page": "screen-levelup-orbit.html",
-     "shot": "levelup-orbit.png"
-    }
-   ]
-  },
-  {
-   "id": "hud-hp",
-   "title": "Trong trận: thanh máu và cấp (thiết kế lại)",
-   "spec": "specs/hud-hp.md",
-   "game_shot": "02-run-start.png",
-   "views": [
-    {
-     "label": "A · Viền trên",
-     "note": "kinh nghiệm là thanh dày chạy hết mép trên, cấp ở thẻ vàng cuối thanh; máu gọn góc trái có tim",
-     "page": "screen-hud-hp-top.html",
-     "shot": "hud-hp-top.png"
-    },
-    {
-     "label": "B · Huy hiệu cấp",
-     "note": "huy hiệu tròn số cấp, vòng xanh quanh là kinh nghiệm; bên cạnh tên, thanh máu dày, giáp",
-     "page": "screen-hud-hp-badge.html",
-     "shot": "hud-hp-badge.png"
-    },
-    {
-     "label": "C · Dưới thanh chiêu",
-     "note": "máu ngay trên thanh chiêu giữa màn, cấp là hình thoi, kinh nghiệm là vạch mảnh ở mép dưới; góc trái trống",
-     "page": "screen-hud-hp-bottom.html",
-     "shot": "hud-hp-bottom.png"
-    }
-   ]
-  },
-  {
-   "id": "title",
-   "title": "Màn tiêu đề",
-   "spec": "specs/title.md",
-   "game_shot": "00-title.png",
-   "views": [
-    {
-     "label": "A · Bìa sổ",
-     "note": "bìa sổ hành trình, menu là dải đánh dấu",
-     "page": "screen-title-cover.html",
-     "shot": "title-a-cover.png"
-    },
-    {
-     "label": "B · Bản đồ trăm ải",
-     "note": "đường qua 100 ải, đánh dấu ải đang tới",
-     "page": "screen-title-map.html",
-     "shot": "title-b-map.png"
-    },
-    {
-     "label": "C · Hoàng hôn trước trận",
-     "note": "cảnh rộng, cổng lớn trên đồi, dãy cổng xa dần",
-     "page": "screen-title-dusk.html",
-     "shot": "title-c-dusk.png",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "lobby",
-   "title": "Sảnh (chuẩn bị)",
-   "spec": "specs/lobby.md",
-   "game_shot": "01-lobby.png",
-   "views": [
-    {
-     "label": "A · Trại lửa",
-     "note": "cảnh trại, đồ vật là menu",
-     "page": "screen-lobby-camp.html",
-     "shot": "lobby-a-camp.png"
-    },
-    {
-     "label": "B · Sổ hành trình",
-     "note": "sổ mở, mục lục",
-     "page": "screen-lobby-journal.html",
-     "shot": "lobby-b-journal.png",
-     "chosen": true
-    },
-    {
-     "label": "B · Phụ lục chỉ số (C)",
-     "note": "mọi chỉ số: gốc / trang bị / cây / tổng",
-     "page": "screen-lobby-journal.html",
-     "query": "view=stats",
-     "shot": "lobby-stats.png"
-    },
-    {
-     "label": "B · Dải đánh dấu (→)",
-     "note": "Cài đặt / Đổi nhân vật / Tiêu đề",
-     "page": "screen-lobby-journal.html",
-     "query": "rib=1",
-     "shot": "lobby-ribbon.png"
-    },
-    {
-     "label": "C · Tối giản",
-     "note": "danh sách chữ, nhân vật sáng",
-     "page": "screen-lobby-stark.html",
-     "shot": "lobby-c-stark.png"
-    }
-   ]
-  },
-  {
-   "id": "characters",
-   "title": "Các cuốn sổ (nhân vật)",
-   "spec": "specs/menus.md",
-   "game_shot": "00b-characters.png",
-   "views": [
-    {
-     "label": "Danh sách",
-     "page": "screen-characters-journal.html",
-     "shot": "chars-list.png",
-     "chosen": true
-    },
-    {
-     "label": "Viết sổ mới",
-     "page": "screen-characters-journal.html",
-     "shot": "chars-create.png",
-     "query": "mode=create"
-    },
-    {
-     "label": "Danh sách (đủ thông tin)",
-     "page": "screen-characters-journal.html",
-     "query": "view=full",
-     "shot": "chars-list-full.png",
-     "note": "trang bị, Máu/Sát thương/Tốc độ, lời nội tại, Đổi tên/Xóa sổ, sổ hỏng"
-    }
-   ]
-  },
-  {
-   "id": "equipment",
-   "title": "Trang bị",
-   "spec": "specs/menus.md",
-   "game_shot": "01d-equipment.png",
-   "views": [
-    {
-     "label": "Trang bị",
-     "page": "screen-equipment-journal.html",
-     "shot": "equipment.png",
-     "chosen": true
-    },
-    {
-     "label": "Đề xuất: tính năng game đang có",
-     "page": "screen-equipment-journal.html",
-     "query": "view=extra",
-     "shot": "equipment-extra.png",
-     "note": "phần game có mà bản web chưa có"
-    },
-    {
-     "label": "Bảng Cường hoá (C)",
-     "page": "screen-equipment-journal.html",
-     "query": "view=enhance",
-     "shot": "equipment-enhance.png",
-     "note": "mẩu giấy ghim, mỗi bậc một dòng"
-    },
-    {
-     "label": "Đề xuất: túi đồ rộng, icon, chỉ số chi tiết",
-     "page": "screen-equipment-journal.html",
-     "query": "view=full",
-     "shot": "equipment-full.png",
-     "note": "chỉ số có icon (8 dòng), ô đồ +bậc và Đang mặc, món: icon lớn, dòng chính/phụ có icon, so sánh mọi chỉ số đổi, giá cường hoá"
-    },
-    {
-     "label": "Đề xuất: lật trang khi vào màn (bấm F xem lại)",
-     "page": "screen-equipment-journal.html",
-     "query": "view=full&flip=1",
-     "shot": "pageflip.png",
-     "note": "mọi màn sổ: tờ giấy lật từ trang phải qua gáy sang trái, 0,32 s, 8 bước pixel nguyên, không xoay"
-    }
-   ]
-  },
-  {
-   "id": "stages",
-   "title": "Chọn ải",
-   "spec": "specs/menus.md",
-   "game_shot": "01f-stage-select.png",
-   "views": [
-    {
-     "label": "Chọn ải",
-     "page": "screen-stages-journal.html",
-     "shot": "stages.png",
-     "chosen": true
-    },
-    {
-     "label": "Đề xuất: độ khó + Chi tiết",
-     "page": "screen-stages-journal.html",
-     "query": "view=detail-open",
-     "shot": "stages-detail.png",
-     "note": "phím D mở/đóng tờ Chi tiết; độ khó trên trang phải"
-    },
-    {
-     "label": "Đề xuất: độ khó trên trang",
-     "page": "screen-stages-journal.html",
-     "query": "view=detail",
-     "shot": "stages-diff.png"
-    },
-    {
-     "label": "Chi tiết: A · trang sổ",
-     "page": "screen-stages-journal.html",
-     "query": "view=detail-a",
-     "shot": "stages-detail-a.png",
-     "note": "cả hai trang lật sang trang tra cứu"
-    },
-    {
-     "label": "Chi tiết: B · mẩu giấy ghim",
-     "page": "screen-stages-journal.html",
-     "query": "view=detail-b",
-     "shot": "stages-detail-b.png",
-     "note": "mẩu giấy đúng khổ trang phải, bản đồ vẫn thấy"
-    }
-   ]
-  },
-  {
-   "id": "loading",
-   "title": "Tải trận (mới)",
-   "spec": "specs/menus.md",
-   "views": [
-    {
-     "label": "Tải trận",
-     "page": "screen-loading.html",
-     "shot": "loading.png",
-     "note": "nhẹ: màu phẳng, một sprite chạy",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "run",
-   "title": "Trong trận",
-   "spec": "specs/menus.md",
-   "game_shot": "04-level-up.png",
-   "views": [
-    {
-     "label": "HUD",
-     "page": "screen-hud-journal.html",
-     "query": "view=hud",
-     "shot": "hud-hud.png",
-     "note": "mẩu giấy ghim ở góc",
-     "chosen": true
-    },
-    {
-     "label": "HUD gọn A: dải mép",
-     "page": "screen-hud-journal.html",
-     "query": "view=hud-a",
-     "shot": "hud-a.png",
-     "note": "không khung; XP kẻ ngang mép trên, chữ viền đen, chiêu 40 px"
-    },
-    {
-     "label": "HUD gọn B: một thẻ góc",
-     "page": "screen-hud-journal.html",
-     "query": "view=hud-b",
-     "shot": "hud-b.png",
-     "note": "mọi thông tin dồn vào một thẻ giấy nhỏ góc trái; chiêu xếp dọc góc trái dưới"
-    },
-    {
-     "label": "HUD gọn C: máu dưới chân",
-     "page": "screen-hud-journal.html",
-     "query": "view=hud-c",
-     "shot": "hud-c.png",
-     "note": "máu/XP dưới nhân vật, chỉ một dòng chữ góc trên, chiêu nhỏ góc phải dưới"
-    },
-    {
-     "label": "Thanh máu trùm",
-     "page": "screen-hud-journal.html",
-     "query": "view=boss",
-     "shot": "hud-boss.png"
-    },
-    {
-     "label": "Mốc cấp 7/14/21",
-     "page": "screen-hud-journal.html",
-     "query": "view=milestone",
-     "shot": "hud-milestone.png"
-    },
-    {
-     "label": "Nhân vật (Tab)",
-     "page": "screen-hud-journal.html",
-     "query": "view=character",
-     "shot": "hud-character.png"
-    },
-    {
-     "label": "Lên cấp",
-     "page": "screen-run-journal.html",
-     "shot": "run-levelup.png",
-     "query": "view=levelup"
-    },
-    {
-     "label": "Tạm dừng",
-     "page": "screen-run-journal.html",
-     "shot": "run-pause.png",
-     "query": "view=pause"
-    },
-    {
-     "label": "Thắng",
-     "page": "screen-run-journal.html",
-     "shot": "run-win.png",
-     "query": "view=win"
-    },
-    {
-     "label": "Thua",
-     "page": "screen-run-journal.html",
-     "shot": "run-lose.png",
-     "query": "view=lose"
-    },
-    {
-     "label": "Lên cấp (đủ thông tin)",
-     "page": "screen-run-journal.html",
-     "query": "view=levelup-full",
-     "shot": "run-levelup-full.png",
-     "note": "tỉ lệ bậc, bậc tiến hoá, chỉ số trước → sau, chiêu đã có"
-    },
-    {
-     "label": "Tạm dừng (đủ thông tin)",
-     "page": "screen-run-journal.html",
-     "query": "view=pause-full",
-     "shot": "run-pause-full.png",
-     "note": "thẻ đã chọn theo loại + cấp; ← → xem thẻ"
-    },
-    {
-     "label": "Thắng (đủ thông tin)",
-     "page": "screen-run-journal.html",
-     "query": "view=win-full",
-     "shot": "run-win-full.png",
-     "note": "bảng sát thương 3 mục (Q/E), trang bị nhận"
-    },
-    {
-     "label": "Thua (đủ thông tin)",
-     "page": "screen-run-journal.html",
-     "query": "view=lose-full",
-     "shot": "run-lose-full.png",
-     "note": "như game: Thử lại / Về sổ"
-    },
-    {
-     "label": "Nhân vật (đủ thông tin)",
-     "page": "screen-hud-journal.html",
-     "query": "view=character-full",
-     "shot": "hud-character-full.png",
-     "note": "chỉ số kèm nguồn, chiêu thức, buff, thẻ chỉ số"
-    }
-   ]
-  },
-  {
-   "id": "tree",
-   "title": "Cây kỹ năng",
-   "spec": "specs/menus.md",
-   "game_shot": "01i-skill-tree.png",
-   "views": [
-    {
-     "label": "Cây kỹ năng",
-     "page": "screen-tree-journal.html",
-     "shot": "tree.png",
-     "chosen": true
-    },
-    {
-     "label": "Đề xuất: tính năng game đang có",
-     "page": "screen-tree-journal.html",
-     "query": "view=extra",
-     "shot": "tree-extra.png",
-     "note": "phần game có mà bản web chưa có"
-    },
-    {
-     "label": "Đề xuất: hiện rõ giá Tinh hoa",
-     "page": "screen-tree-journal.html",
-     "query": "view=cost",
-     "shot": "tree-cost.png",
-     "note": "ví Tinh hoa góc trang, giá từng hàng cạnh cây, nút Học ghi −giá, báo thiếu, nguồn Tinh hoa"
-    }
-   ]
-  },
-  {
-   "id": "deck",
-   "title": "Bộ thẻ",
-   "spec": "specs/menus.md",
-   "game_shot": "01i2-deck.png",
-   "views": [
-    {
-     "label": "Bộ thẻ",
-     "page": "screen-deck-journal.html",
-     "shot": "deck.png",
-     "chosen": true
-    },
-    {
-     "label": "Đề xuất: tính năng game đang có",
-     "page": "screen-deck-journal.html",
-     "query": "view=extra",
-     "shot": "deck-extra.png",
-     "note": "phần game có mà bản web chưa có"
-    }
-   ]
-  },
-  {
-   "id": "cardtree",
-   "title": "Cây thẻ",
-   "spec": "specs/menus.md",
-   "game_shot": "01i3-card-tree.png",
-   "views": [
-    {
-     "label": "Cây thẻ",
-     "page": "screen-cardtree-journal.html",
-     "shot": "cardtree.png",
-     "chosen": true
-    },
-    {
-     "label": "Đề xuất: tính năng game đang có",
-     "page": "screen-cardtree-journal.html",
-     "query": "view=extra",
-     "shot": "cardtree-extra.png",
-     "note": "phần game có mà bản web chưa có"
-    }
-   ]
-  },
-  {
-   "id": "trials",
-   "title": "Thử thách",
-   "spec": "specs/menus.md",
-   "game_shot": "01j-trials.png",
-   "views": [
-    {
-     "label": "Thử thách",
-     "page": "screen-trials-journal.html",
-     "shot": "trials.png",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "gacha",
-   "title": "Quay đồ",
-   "spec": "specs/menus.md",
-   "game_shot": "01k-gacha.png",
-   "views": [
-    {
-     "label": "Quay đồ",
-     "page": "screen-gacha-journal.html",
-     "shot": "gacha.png",
-     "chosen": true
-    },
-    {
-     "label": "Lịch sử quay",
-     "page": "screen-gacha-journal.html",
-     "shot": "gacha-history.png",
-     "query": "view=history"
-    }
-   ]
-  },
-  {
-   "id": "missions",
-   "title": "Nhiệm vụ",
-   "spec": "specs/menus.md",
-   "game_shot": "01m-missions.png",
-   "views": [
-    {
-     "label": "Nhiệm vụ",
-     "page": "screen-missions-journal.html",
-     "shot": "missions.png",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "settings",
-   "title": "Cài đặt",
-   "spec": "specs/menus.md",
-   "game_shot": "01b-lobby-settings.png",
-   "views": [
-    {
-     "label": "Cài đặt",
-     "page": "screen-settings-journal.html",
-     "shot": "settings.png",
-     "chosen": true
-    },
-    {
-     "label": "Nút Trở lại (thẻ icon như góc sảnh)",
-     "page": "screen-settings-journal.html",
-     "shot": "back-tab.png"
-    }
-   ]
-  },
-  {
-   "id": "album",
-   "title": "Album (Bách khoa)",
-   "spec": "specs/album.md",
-   "game_shot": "01n-album.png",
-   "views": [
-    {
-     "label": "Quái",
-     "note": "dải Quái; quái chưa hạ là bóng đen",
-     "page": "screen-album-journal.html",
-     "query": "tab=0&sel=1",
-     "shot": "album-journal-mon.png",
-     "chosen": true
-    },
-    {
-     "label": "Boss",
-     "page": "screen-album-journal.html",
-     "query": "tab=1&sel=0",
-     "shot": "album-journal-boss.png"
-    },
-    {
-     "label": "Kỹ năng (Cung thủ)",
-     "note": "chia theo lớp, Z / C đổi lớp",
-     "page": "screen-album-journal.html",
-     "query": "tab=2&cls=2&sel=3",
-     "shot": "album-journal-skill.png"
-    }
-   ]
-  },
-  {
-   "id": "notices",
-   "title": "Xác nhận và thông báo",
-   "spec": "specs/menus.md",
-   "views": [
-    {
-     "label": "Hỏi trước khi xóa sổ",
-     "page": "screen-notices-journal.html",
-     "query": "view=delete",
-     "shot": "notice-delete.png",
-     "note": "xóa sổ luôn hỏi"
-    },
-    {
-     "label": "Hỏi trước khi tẩy tuỷ (có Không hỏi lại)",
-     "page": "screen-notices-journal.html",
-     "query": "view=reset",
-     "shot": "notice-reset.png",
-     "note": "giá và thứ nhận lại; Space: không hỏi lại"
-    },
-    {
-     "label": "Thông báo khi mặc / học / cường hoá",
-     "page": "screen-notices-journal.html",
-     "query": "view=toast",
-     "shot": "notice-toast.png",
-     "note": "góc phải trên, tự ẩn 2 s"
-    }
-   ]
-  },
-  {
-   "id": "feel",
-   "title": "Cảm giác nút",
-   "spec": "specs/menus.md",
-   "views": [
-    {
-     "label": "Bây giờ vs đề xuất (bấm thử, có tiếng)",
-     "page": "screen-feel-journal.html",
-     "query": "",
-     "shot": "feel.png"
-    }
-   ]
-  },
-  {
-   "id": "brand",
-   "title": "Icon game + logo (V1–V2)",
-   "spec": "specs/brand.md",
-   "game_shot": "00-title.png",
-   "views": [
-    {
-     "label": "A · Cận mặt",
-     "note": "nhân vật (bản vẽ gốc phóng 2×) chiếm cả ô trước mặt trời đỏ; logo chữ kem đổ bóng đỏ, dải phụ đề đỏ",
-     "page": "screen-brand-close.html",
-     "shot": "screen-brand-close.png"
-    },
-    {
-     "label": "B · Ấn triện",
-     "note": "con dấu son đỏ, nhân vật thành hình cắt màu kem; logo mực đen trên nền giấy, dấu BÁCH ẢI bên trái",
-     "page": "screen-brand-seal.html",
-     "shot": "screen-brand-seal.png"
-    },
-    {
-     "label": "C · Vòng vây",
-     "note": "anh hùng giữa vòng quái (nhầy, dơi, yêu tinh) với vệt kiếm vàng; logo trên nền đêm, mắt quái quanh chữ",
-     "page": "screen-brand-ring.html",
-     "shot": "screen-brand-ring.png"
-    },
-    {
-     "label": "D · Cổng ải",
-     "note": "cửa ải đá có ấn son trên đỉnh, đuốc hai bên, lửa sáng trong hầm (không có nhân vật, người dùng 2026-12-03); logo khắc trên vòm cổng",
-     "page": "screen-brand-gate.html",
-     "shot": "screen-brand-gate.png",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "title-gate",
-   "title": "Màn tiêu đề V3–V4: cổng ải + logo + cảnh động",
-   "spec": "specs/title.md",
-   "game_shot": "00-title.png",
-   "views": [
-    {
-     "label": "1 · Logo font game",
-     "note": "giữ màn Hoàng hôn đã chọn; cổng lớn thành Cổng ải đá (ấn son, đuốc, lửa trong hầm); chữ BÁCH ẢI font của game, khắc kiểu logo D (kem, bóng đá xám); mây trôi, chim bay, đuốc lập loè, tàn lửa bay",
-     "page": "screen-title-gate-font.html",
-     "shot": "screen-title-gate-font.png"
-    },
-    {
-     "label": "2 · Logo chữ pixel vẽ tay",
-     "note": "cùng cảnh; chữ BÁCH ẢI vẽ tay từng ô pixel (nét dày 2 ô, viền tối, bóng đỏ), dấu sắc / dấu hỏi vẽ riêng",
-     "page": "screen-title-gate-pixel.html",
-     "shot": "screen-title-gate-pixel.png",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "font",
-   "title": "V6 · Font pixel có dấu",
-   "spec": "specs/font.md",
-   "options": [
-    {
-     "label": "1 · VT323 cho mọi chữ",
-     "note": "font terminal pixel, chữ cao, đều nét; dấu rõ ở cỡ nhỏ; số đơn cách",
-     "page": "screen-font-vt323.html",
-     "shot": "screen-font-vt323.png",
-     "chosen": true
-    },
-    {
-     "label": "2 · Handjet cho mọi chữ",
-     "note": "pixel hẹp, gọn, nhiều chữ hơn trên một dòng; cỡ 22 hơi mảnh",
-     "page": "screen-font-handjet.html",
-     "shot": "screen-font-handjet.png"
-    },
-    {
-     "label": "3 · Handjet tiêu đề + VT323 nội dung",
-     "note": "tên/tiêu đề/menu hẹp gọn, nội dung và số dễ đọc",
-     "page": "screen-font-mix.html",
-     "shot": "screen-font-mix.png"
-    }
-   ]
-  },
-  {
-   "id": "loading-art",
-   "title": "V8 · Màn tải: mẹo + hình",
-   "spec": "specs/v8.md",
-   "options": [
-    {
-     "label": "1 · Quái ở vùng này",
-     "note": "giữ màn tải nhẹ; thêm hàng 4 quái của vùng (chạy tại chỗ) có tên, mẹo ở dưới",
-     "page": "screen-loading-foes.html",
-     "shot": "screen-loading-foes.png"
-    },
-    {
-     "label": "2 · Trang bách khoa",
-     "note": "bên trái một trang sổ: quái mới của vùng, phóng to, một dòng cách đánh; bên phải vùng/ải, thanh tải, mẹo",
-     "page": "screen-loading-entry.html",
-     "shot": "screen-loading-entry.png"
-    },
-    {
-     "label": "3 · Bị đuổi",
-     "note": "giữ nguyên bố cục cũ; quái của vùng đuổi theo nhân vật trên thanh tải",
-     "page": "screen-loading-chase.html",
-     "shot": "screen-loading-chase.png",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "credits",
-   "title": "V8 · Màn Credits",
-   "spec": "specs/v8.md",
-   "options": [
-    {
-     "label": "1 · Trang sổ",
-     "note": "hai trang sổ như các màn menu: Ghi công bên trái, Giấy phép từng mục bên phải (Enter xem đủ)",
-     "page": "screen-credits-book.html",
-     "shot": "screen-credits-book.png"
-    },
-    {
-     "label": "2 · Cuộn trước cổng",
-     "note": "cảnh hoàng hôn của màn tiêu đề, chữ tự cuộn bên trái cổng ải",
-     "page": "screen-credits-roll.html",
-     "shot": "screen-credits-roll.png",
-     "chosen": true
-    }
-   ]
-  },
-  {
-   "id": "cursor",
-   "title": "V8 · Con trỏ chuột pixel",
-   "spec": "specs/v8.md",
-   "options": [
-    {
-     "label": "Ba mẫu con trỏ",
-     "note": "1 mũi tên giấy · 2 thanh kiếm · 3 găng tay chỉ; 12×12 ô, vẽ ×2 · người dùng 2026-12-04: không cần con trỏ riêng",
-     "page": "screen-cursor.html",
-     "shot": "screen-cursor.png"
-    }
-   ]
-  },
-  {
-   "id": "store",
-   "title": "V9 · Ảnh cửa hàng (Steam, Google Play)",
-   "spec": "specs/v9.md",
-   "options": [
-    {
-     "label": "1 · Cổng ải",
-     "note": "bốn nhân vật đứng trước cổng hoàng hôn, logo trên",
-     "page": "screen-store-gate.html",
-     "shot": "screen-store-gate.png"
-    },
-    {
-     "label": "2 · Đối đầu",
-     "note": "nhân vật bên trái, quái kéo tới từ bên phải, logo dải trên",
-     "page": "screen-store-horde.html",
-     "shot": "screen-store-horde.png"
-    },
-    {
-     "label": "3 · Kiếm sĩ",
-     "note": "một kiếm sĩ lớn trước lửa cổng, logo bên trái",
-     "page": "screen-store-hero.html",
-     "shot": "screen-store-hero.png"
-    }
-   ]
-  }
- ]
+  ]
 }

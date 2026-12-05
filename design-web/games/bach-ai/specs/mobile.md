@@ -1,0 +1,45 @@
+# Bộ giao diện mobile (Android, màn ngang)
+
+Người dùng 2026-12-05: "cần thiết kế lại bộ giao diện phù hợp hơn với mobile, tôi thấy giống như game trên máy tính chỉ
+là bị thu nhỏ hơn … không hướng dẫn phím … gameplay cũng cần gần hơn". Đã chốt: **màn ngang**, **bản PC giữ nguyên**
+(hai bộ giao diện), soát mọi màn trước và sau. Biên bản soát: `games/bach-ai/production/qa/mobile-audit-2026-12-05.md`.
+
+## Bản cũ (để tránh)
+
+- Một khung 1280×720 (16:9) cho mọi máy; trên điện thoại 19,5:9 bị viền đen hai bên, thanh trạng thái Android vẫn hiện.
+- Mọi màn ngoài trận là **cuốn sổ hai trang** giấy kem, viền gỗ đỏ, chữ VT323 15–20 px (≈ 1,2–1,6 mm trên máy 6").
+- Điều hướng bằng phím, dòng gợi ý phím dưới đáy mọi màn; nút phụ là chữ gạch chân "(H)", "(C)", "(D)", "(Tab)".
+- Vùng chạm 10–40 px (1–3,5 mm). Trong trận camera xa: nhân vật ≈ 3,5 mm.
+
+## Tham khảo
+
+- **Vampire Survivors (mobile)** — [TouchArcade](https://toucharcade.com/2022/12/09/vampire-survivors-mobile-review-controller-cloud-save-sync-dlc-unlock-iphone-ipad-pro/), [altema](https://altema.jp/vampiresurvivors/app):
+  học: một cần ảo cho mọi thứ, chọn hướng ngang/dọc trong Cài đặt; tránh: menu PC chỉ phóng to (bị chê cảm ứng kém nhạy);
+  quyết định: trận chỉ cần một ngón, mọi nút ngoài trận ≥ 9 mm.
+- **Brotato (mobile)** — [TouchArcade review](https://toucharcade.com/2023/04/04/brotato-iphone-ipad-android-review/), [diễn đàn](https://devforums.toucharcade.com/threads/brotato-by-erabit-studios.430144/page-2):
+  học: điều khiển một tay; tránh: giao diện "phóng to quá" trên iPad làm chữ nâng cấp bị cắt, menu không chạm tới;
+  quyết định: tính cỡ theo mm của máy, chữ dài xuống dòng chứ không cắt, nút chính ở tầm ngón cái (hai góc dưới).
+- **Chuẩn vùng chạm** — [Google Android a11y](https://support.google.com/accessibility/android/answer/7101858), [NN/g](https://www.nngroup.com/articles/touch-target-size/):
+  48 dp ≈ 9 mm, cách nhau ≥ 8 dp; NN/g: tối thiểu ~1 cm.
+
+## Thông số (khung 1560×720 = tỉ lệ 19,5:9, cao 720 như bản PC)
+
+Máy 6" 2340×1080: 1 px khung ≈ 0,086 mm.
+
+| | px khung | trên máy |
+|---|---|---|
+| chữ tối thiểu (phụ) | 26 | 2,2 mm |
+| chữ thường | 30–34 | 2,6–2,9 mm |
+| tiêu đề | 48+ | 4 mm+ |
+| vùng chạm tối thiểu | 96×96 | 8,3 mm |
+| nút chính (Vào trận) | ≥ 120 cao | 10 mm+ |
+| lề an toàn (tai thỏ, bo góc) | 48 hai bên | |
+
+Không gợi ý phím, không nút chỉ có chữ gạch chân; nút quay lại là nút ◂ lớn góc trên trái (Android: nút Back hệ thống
+cũng quay lại). Nhân vật trong trận cao ≥ 8 mm (camera gần hơn ~2×, chỉ bản mobile).
+
+## Ba hướng
+
+1. **Thanh đáy** — sơn mài tối + viền vàng; thanh 6 tab icon to ở đáy như game mobile, nút "Lên đường" to góc phải dưới.
+2. **Ray trái + thẻ lớn** — giấy sáng + gỗ; ray dọc icon có chữ bên trái, nội dung là thẻ to; chọn ải là dải thẻ ngang.
+3. **Trận địa** — cả màn là cảnh (trại lửa / bản đồ), nút tròn to nổi trên cảnh; chi tiết ải là ngăn kéo từ đáy.

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mobile 2 · Ray trái + thẻ lớn</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1560px; height: 720px; overflow: hidden; background: #000; font-family: "VT323", monospace; color: #3a2414; }
+img { image-rendering: pixelated; }
+.ic { display: block; }
+[hidden] { display: none !important; }
+.scr { position: absolute; inset: 0; background: #6a4424; }
+/* the wooden rail, left */
+.rail { position: absolute; left: 0; top: 0; bottom: 0; width: 200px; background: #4a2c16; border-right: 6px solid #2a180c;
+  padding: 24px 0 24px 48px; display: flex; flex-direction: column; gap: 6px; }
+.rb { height: 106px; width: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 26px; color: #f0dcb0; }
+.rb.on { background: #f0e2c0; color: #3a2414; box-shadow: 6px 0 0 #f0e2c0; }
+.rb.off { color: #9a7a5a; }
+.rb.off .ic { filter: grayscale(1) brightness(.6); }
+/* paper cards */
+.card { position: absolute; background: #f0e2c0; border: 4px solid #2a180c; box-shadow: 8px 8px 0 #2a180c55; }
+.head { position: absolute; left: 236px; right: 48px; top: 24px; height: 88px; display: flex; align-items: center; gap: 20px; }
+.head h1 { font-size: 56px; font-weight: normal; color: #fff4d0; text-shadow: 4px 4px 0 #2a180c; }
+.coins { margin-left: auto; display: flex; gap: 10px; }
+.coins span { height: 64px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 32px; background: #f0e2c0; border: 3px solid #2a180c; }
+.btn { height: 88px; min-width: 96px; padding: 0 22px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: #f0e2c0; border: 4px solid #2a180c; font-size: 34px; }
+.red { background: #b8301c; color: #fff4d0; border-color: #2a180c; box-shadow: 0 8px 0 #5a140a; }
+/* lobby */
+.who { left: 236px; top: 136px; width: 620px; height: 560px; padding: 24px; display: flex; gap: 20px; }
+.who .pic { width: 260px; height: 300px; background: #d8c49a; border: 4px solid #2a180c; display: flex; align-items: center; justify-content: center; }
+.who .pic img { width: 240px; height: 240px; }
+.who h2 { font-size: 44px; font-weight: normal; }
+.who .cls { font-size: 30px; color: #8a2a14; margin-bottom: 10px; }
+.who .st { display: flex; align-items: center; gap: 12px; height: 46px; font-size: 30px; border-bottom: 2px dotted #8a6a4a; }
+.who .st b { margin-left: auto; font-weight: normal; }
+.who .pass { position: absolute; left: 24px; right: 24px; bottom: 24px; font-size: 28px; line-height: 1.15; padding-top: 12px; border-top: 3px solid #2a180c; }
+.who .pass b { color: #8a2a14; font-weight: normal; }
+.next { left: 884px; top: 136px; width: 628px; height: 380px; padding: 24px; }
+.next h3 { font-size: 40px; font-weight: normal; }
+.next p { font-size: 30px; margin: 8px 0 14px; }
+.next .foes { display: flex; gap: 10px; }
+.next .foes .ic { background: #d8c49a; border: 3px solid #2a180c; }
+.go { position: absolute; right: 48px; bottom: 24px; width: 628px; height: 152px; font-size: 60px; }
+/* stage: a strip of big cards */
+.strip { position: absolute; left: 236px; right: 48px; top: 136px; height: 300px; display: flex; gap: 20px; }
+.sc { width: 236px; flex: none; height: 300px; background: #d8c49a; border: 4px solid #2a180c; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px; font-size: 38px; color: #8a6a4a; }
+.sc.on { background: #f0e2c0; color: #3a2414; outline: 6px solid #b8301c; outline-offset: -14px; }
+.sc img { width: 72px; height: 72px; }
+.sc small { font-size: 26px; }
+.dots { position: absolute; left: 236px; top: 452px; display: flex; gap: 10px; font-size: 28px; color: #f0dcb0; align-items: center; }
+.dots i { width: 20px; height: 20px; background: #f0dcb055; }
+.dots i.on { background: #f0dcb0; }
+.sdet { left: 236px; top: 496px; width: 820px; height: 200px; padding: 18px 24px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-content: start; }
+.sdet .row { display: flex; height: 52px; align-items: center; font-size: 30px; border-bottom: 2px dotted #8a6a4a; }
+.sdet .row b { margin-left: auto; font-weight: normal; }
+.modes { position: absolute; left: 1084px; top: 496px; display: flex; gap: 8px; }
+.modes .btn { height: 72px; font-size: 28px; padding: 0 14px; }
+.modes .on { background: #3a2414; color: #f0e2c0; }
+.go2 { position: absolute; right: 48px; bottom: 24px; width: 428px; height: 112px; font-size: 52px; }
+/* hud: thin wooden strip at the top */
+.field { position: absolute; inset: 0; background: repeating-conic-gradient(#5a7a34 0 25%, #52722e 0 50%) 0 0 / 288px 288px; }
+.field .h { position: absolute; left: 708px; top: 288px; width: 144px; height: 144px; }
+.field .f { position: absolute; width: 72px; height: 72px; }
+.strip2 { position: absolute; left: 0; right: 0; top: 0; height: 104px; background: #4a2c16ee; border-bottom: 6px solid #2a180c;
+  display: flex; align-items: center; gap: 20px; padding: 0 48px; color: #f0dcb0; }
+.strip2 .lv { font-size: 40px; width: 88px; height: 88px; background: #f0e2c0; color: #3a2414; border: 4px solid #2a180c; display: flex; align-items: center; justify-content: center; }
+.strip2 .bars { width: 520px; }
+.strip2 .hpb { height: 36px; background: #2a180c; position: relative; }
+.strip2 .hpb i { position: absolute; inset: 4px; background: #c8361e; }
+.strip2 .hpb span { position: absolute; inset: 0; text-align: center; font-size: 30px; line-height: 36px; color: #fff4d0; }
+.strip2 .xpb { height: 16px; margin-top: 6px; background: #2a180c; }
+.strip2 .xpb i { display: block; height: 100%; width: 35%; background: #6ad0ff; }
+.strip2 .t { margin-left: auto; margin-right: auto; font-size: 60px; color: #fff4d0; }
+.strip2 .k { font-size: 36px; display: flex; gap: 18px; }
+.strip2 .k span { display: flex; align-items: center; gap: 8px; }
+.strip2 .p { width: 96px; height: 88px; background: #f0e2c0; border: 4px solid #2a180c; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.strip2 .p i { width: 14px; height: 44px; background: #3a2414; }
+.sk { position: absolute; left: 48px; bottom: 24px; display: flex; gap: 10px; }
+.sk .ic { background: #f0e2c0; border: 4px solid #2a180c; padding: 8px; }
+.stick { position: absolute; right: 140px; bottom: 60px; width: 240px; height: 240px; border-radius: 50%; border: 6px dashed #ffffff50; }
+.stick i { position: absolute; left: 70px; top: 70px; width: 100px; height: 100px; border-radius: 50%; background: #ffffff60; }
+.note { position: absolute; right: 48px; bottom: 316px; width: 420px; text-align: right; font-size: 26px; color: #fff4d0; text-shadow: 3px 3px 0 #2a180c; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script src="mobile.js"></script>
+<script>
+const rail = (on) => `<div class="rail">${[["stages", "Ải", true], ...M.menu.slice(0, 5)].map(([i, k, open], j) => `<div class="rb ${j === on ? "on" : open ? "" : "off"}">${icon(i, 56)}${k}</div>`).join("")}</div>`;
+const head = (t, back) => `<div class="head">${back ? '<div class="btn">◂</div>' : ""}<h1>${t}</h1>
+  <div class="coins">${M.purse.slice(0, 3).map(([i, v]) => `<span>${icon(i, 40)}${v}</span>`).join("")}</div>
+  <div class="btn">${icon("settings", 52)}</div></div>`;
+document.getElementById("game").innerHTML = `
+<div class="scr" data-s="lobby">${rail(-1)}${head(M.hero.name)}
+  <div class="card who"><div class="pic"><img src="${M.hero.sprite}"></div>
+    <div style="flex:1"><h2>${M.hero.cls}</h2><div class="cls">${M.hero.stage}</div>
+      ${M.stats.slice(0, 5).map(([i, k, v]) => `<div class="st">${icon(i, 36)}${k}<b>${v}</b></div>`).join("")}</div>
+    <div class="pass"><b>${M.passive[0]}.</b> ${M.passive[1]}</div></div>
+  <div class="card next"><h3>Tiếp theo: ${M.region.name} · Ải 1</h3><p>${M.region.range}</p>
+    <div class="foes">${M.detail.foes.slice(0, 3).map((f) => foe(f, 88)).join("")}</div></div>
+  <div class="btn red go">Lên đường ▸</div>
+</div>
+<div class="scr" data-s="stage">${rail(0)}${head(M.region.name, true)}
+  <div class="strip">${M.stages.slice(0, 5).map((s) => `<div class="sc ${s.open ? "on" : ""}">${s.open ? icon("stages", 72) : '<img src="assets/lobby/lock.svg">'}Ải ${s.n}<small>${s.open ? "05:00" : "chưa mở"}</small></div>`).join("")}</div>
+  <div class="dots">${[0, 1].map((i) => `<i class="${i ? "" : "on"}"></i>`).join("")} vuốt ngang: Ải 6–10</div>
+  <div class="card sdet">${[["Thời gian", "05:00"], ["Vàng", "25"], ["Đá", "10"], ["Quái", "5 loại"]].map(([k, v]) => `<div class="row">${k}<b>${v}</b></div>`).join("")}
+    <div class="row" style="grid-column:1/3;color:#8a2a14">${M.detail.first}</div></div>
+  <div class="modes">${M.detail.modes.map((m, i) => `<div class="btn ${i ? "" : "on"}">${m}</div>`).join("")}</div>
+  <div class="btn red go2">Vào trận ▸</div>
+</div>
+<div class="scr" data-s="hud"><div class="field"><img class="h" src="${M.hero.sprite}">
+  ${[[300, 220, "slime"], [1100, 200, "bat"], [1000, 470, "slime"], [420, 520, "goblin"], [1250, 400, "slime"]].map(([x, y, n]) => `<img class="f" src="assets/store/${n}.png" style="left:${x}px;top:${y}px">`).join("")}</div>
+  <div class="strip2"><div class="lv">1</div><div class="bars"><div class="hpb"><i></i><span>108 / 108</span></div><div class="xpb"><i></i></div></div>
+    <div class="t">00:06</div><div class="k"><span>☠ 0</span><span>${icon("coin", 40)}0</span></div><div class="p"><i></i><i></i></div></div>
+  <div class="sk">${["blade", "extra_strike"].map((i) => icon(i, 72)).join("")}</div>
+  <div class="note">cần điều khiển hiện ở chỗ ngón cái chạm</div>
+  <div class="stick"><i></i></div>
+</div>`;
+show();
+</script>
+</body>
+</html>

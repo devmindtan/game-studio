@@ -84,7 +84,7 @@
         <div class="overlay" id="ov"></div></div>
     </div>
     <div class="statusbar"><span><b id="st-game"></b> · <b id="st-screen"></b> · <b id="st-view"></b></span>
-      <span>1280×720 · 16:9</span></div>
+      <span id="st-size">1280×720 · 16:9</span></div>
   </div>
 </main>
 <script>
@@ -149,21 +149,30 @@
 
   function setLink(id, href) { $(id).classList.toggle("off", !href); if (href) $(id).href = href; }
 
+  // a screen may declare its own frame, e.g. "size": [1560, 720] for a phone (19.5:9); default 1280x720
+  function frameSize() {
+    const s = ui.data?.screens[ui.screen];
+    return (s && s.size) || [1280, 720];
+  }
+
   function fit() {
     const z = $("zoom").value;
-    const sc = z === "fit" ? Math.min(($("area").clientWidth - 44) / 1280, ($("area").clientHeight - 44) / 720) : Number(z);
+    const [W, H] = frameSize();
+    const sc = z === "fit" ? Math.min(($("area").clientWidth - 44) / W, ($("area").clientHeight - 44) / H) : Number(z);
     const k = Math.max(0.2, Math.min(sc, 1));
     // the page draws itself smaller (CSS zoom) instead of being shrunk as a picture: a transform resamples the
     // pixel art and blurs it; zoom keeps image-rendering: pixelated (user 2026-11-26: the hero looked blurry)
     ui.k = k;
     const f = $("frame");
     f.style.transform = "none";
-    f.style.width = Math.round(1280 * k) + "px";
-    f.style.height = Math.round(720 * k) + "px";
+    f.style.width = Math.round(W * k) + "px";
+    f.style.height = Math.round(H * k) + "px";
     zoomPage();
+    $("ov").style.width = W + "px"; $("ov").style.height = H + "px";
     $("ov").style.transform = `scale(${k})`;
-    $("stage").style.width = Math.round(1280 * k) + "px";
-    $("stage").style.height = Math.round(720 * k) + "px";
+    $("stage").style.width = Math.round(W * k) + "px";
+    $("stage").style.height = Math.round(H * k) + "px";
+    $("st-size").textContent = W === 1280 && H === 720 ? "1280×720 · 16:9" : `${W}×${H} · điện thoại`;
   }
 
   $("game").onchange = () => { ui.game = +$("game").value; loadGame(false); };

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mobile 1 · Thanh đáy</title>
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1560px; height: 720px; overflow: hidden; background: #000; font-family: "VT323", monospace; color: #f3e6c8; }
+img { image-rendering: pixelated; }
+.ic { display: block; }
+[hidden] { display: none !important; }
+.scr { position: absolute; inset: 0; background: #17111c; }
+/* lacquer panels with a gold rim */
+.pan { position: absolute; background: #261a2a; border: 4px solid #c8962a; box-shadow: inset 0 0 0 4px #3a2636; }
+/* top bar: back, title, purse */
+.top { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: #0f0a12; border-bottom: 4px solid #c8962a;
+  display: flex; align-items: center; padding: 0 48px; gap: 24px; }
+.top h1 { font-size: 52px; font-weight: normal; color: #ffd76a; }
+.back { width: 96px; height: 80px; background: #3a2636; border: 4px solid #c8962a; font-size: 56px; color: #ffd76a;
+  display: flex; align-items: center; justify-content: center; }
+.purse { margin-left: auto; display: flex; gap: 12px; }
+.purse span { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 16px; background: #261a2a;
+  border: 3px solid #5a3e30; font-size: 34px; }
+.gear { width: 80px; height: 80px; background: #3a2636; border: 4px solid #c8962a; display: flex; align-items: center; justify-content: center; }
+/* bottom tab bar */
+.tabs { position: absolute; left: 0; bottom: 0; width: 1160px; height: 140px; background: #0f0a12; border-top: 4px solid #c8962a;
+  display: flex; padding: 0 0 0 48px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 30px; }
+.tab.off { color: #6a5a6a; }
+.tab.off .ic { filter: grayscale(1) brightness(.55); }
+.tab.on { background: #3a2636; box-shadow: inset 0 -8px 0 #ffd76a; color: #ffd76a; }
+.go { position: absolute; right: 48px; bottom: 20px; width: 340px; height: 140px; background: #c8361e; border: 6px solid #ffd76a;
+  box-shadow: 0 8px 0 #6a160e; font-size: 56px; color: #fff4d0; display: flex; align-items: center; justify-content: center; gap: 16px; }
+/* lobby body */
+.hero { left: 48px; top: 124px; width: 520px; height: 440px; display: flex; flex-direction: column; align-items: center; padding-top: 16px; }
+.hero h2 { font-size: 48px; font-weight: normal; color: #ffd76a; }
+.hero p { font-size: 30px; color: #c8b8a8; }
+.hero img.big { width: 288px; height: 288px; margin-top: 8px; }
+.stats { left: 596px; top: 124px; width: 520px; height: 440px; padding: 20px 28px; display: grid; grid-template-columns: 1fr; gap: 6px; align-content: start; }
+.stat { display: flex; align-items: center; gap: 16px; height: 56px; font-size: 32px; border-bottom: 2px dashed #5a3e30; }
+.stat b { margin-left: auto; font-weight: normal; color: #ffd76a; }
+.pass { left: 1144px; top: 124px; width: 368px; height: 260px; padding: 20px 24px; font-size: 30px; line-height: 1.15; }
+.pass h3 { font-size: 36px; font-weight: normal; color: #ff9a6a; margin-bottom: 8px; }
+/* stage select */
+.region { position: absolute; left: 48px; top: 124px; display: flex; gap: 12px; }
+.region span { height: 88px; padding: 0 28px; display: flex; align-items: center; font-size: 34px; background: #261a2a; border: 4px solid #5a3e30; }
+.region span.on { border-color: #ffd76a; color: #ffd76a; background: #3a2636; }
+.path { left: 48px; top: 236px; width: 860px; height: 448px; padding: 24px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.node { height: 180px; background: #1d1420; border: 4px solid #5a3e30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 34px; color: #6a5a6a; }
+.node.open { border-color: #ffd76a; color: #ffd76a; background: #3a2636; box-shadow: inset 0 0 0 4px #c8962a; }
+.node img { width: 56px; height: 56px; }
+.det { left: 936px; top: 124px; width: 576px; height: 560px; padding: 24px 28px; }
+.det h2 { font-size: 52px; font-weight: normal; color: #ffd76a; display: flex; align-items: baseline; gap: 20px; }
+.det h2 small { font-size: 28px; color: #ff9a6a; }
+.det .first { font-size: 28px; color: #ff9a6a; margin-bottom: 14px; }
+.modes { display: flex; gap: 8px; margin-bottom: 14px; }
+.modes span { flex: 1; height: 72px; display: flex; align-items: center; justify-content: center; font-size: 30px; border: 3px solid #5a3e30; color: #8a7a8a; }
+.modes span.on { background: #c8962a; color: #1d1420; border-color: #ffd76a; }
+.foes { display: flex; gap: 8px; margin-bottom: 10px; }
+.foes .ic { background: #1d1420; border: 3px solid #5a3e30; padding: 0; }
+.row { display: flex; height: 44px; align-items: center; font-size: 30px; border-bottom: 2px dashed #5a3e30; }
+.row b { margin-left: auto; font-weight: normal; color: #ffd76a; }
+.det .go { right: 24px; bottom: 24px; width: 528px; height: 112px; }
+/* hud */
+.field { position: absolute; inset: 0; background: repeating-conic-gradient(#2d4a26 0 25%, #284322 0 50%) 0 0 / 288px 288px; }
+.field .h { position: absolute; left: 708px; top: 264px; width: 144px; height: 144px; }   /* camera ~2x closer: hero ~8 mm */
+.field .f { position: absolute; width: 72px; height: 72px; }
+.hp { position: absolute; left: 48px; top: 24px; display: flex; align-items: center; gap: 16px; }
+.lv { width: 96px; height: 96px; border-radius: 50%; background: #261a2a; border: 5px solid #ffd76a; display: flex; align-items: center; justify-content: center; font-size: 52px; color: #ffd76a; }
+.bar { width: 420px; height: 44px; background: #1d1420; border: 4px solid #0f0a12; position: relative; }
+.bar i { position: absolute; inset: 0; width: 100%; background: #d23a2a; }
+.bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.xp { position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #1d1420; }
+.xp i { display: block; width: 35%; height: 100%; background: #6ad0ff; }
+.time { position: absolute; left: 0; right: 0; top: 28px; text-align: center; font-size: 56px; text-shadow: 4px 4px 0 #0f0a12; }
+.pause { position: absolute; right: 48px; top: 28px; width: 104px; height: 104px; background: #261a2acc; border: 5px solid #ffd76a; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.pause i { width: 16px; height: 48px; background: #ffd76a; }
+.kills { position: absolute; right: 176px; top: 40px; display: flex; gap: 20px; font-size: 40px; }
+.kills span { display: flex; align-items: center; gap: 8px; }
+.stick { position: absolute; left: 120px; bottom: 60px; width: 240px; height: 240px; border-radius: 50%; border: 6px solid #ffffff40; background: #ffffff14; }
+.stick i { position: absolute; left: 70px; top: 70px; width: 100px; height: 100px; border-radius: 50%; background: #ffffff55; }
+.skills { position: absolute; right: 48px; bottom: 40px; display: flex; gap: 12px; }
+.skills .ic { background: #261a2acc; border: 4px solid #c8962a; padding: 10px; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script src="mobile.js"></script>
+<script>
+const topbar = (title, back) => `<div class="top">${back ? '<div class="back">◂</div>' : ""}<h1>${title}</h1>
+  <div class="purse">${M.purse.map(([i, v]) => `<span>${icon(i, 40)}${v}</span>`).join("")}</div>
+  <div class="gear">${icon("settings", 52)}</div></div>`;
+document.getElementById("game").innerHTML = `
+<div class="scr" data-s="lobby">${topbar(M.hero.name)}
+  <div class="pan hero"><h2>${M.hero.cls}</h2><p>${M.hero.stage}</p><img class="big" src="${M.hero.sprite}"></div>
+  <div class="pan stats">${M.stats.map(([i, k, v]) => `<div class="stat">${icon(i, 40)}${k}<b>${v}</b></div>`).join("")}</div>
+  <div class="pan pass"><h3>${M.passive[0]}</h3>${M.passive[1]}</div>
+  <div class="tabs">${M.menu.map(([i, k, on], j) => `<div class="tab ${j === 0 ? "on" : on ? "" : "off"}">${icon(i, 64)}${k}</div>`).join("")}</div>
+  <div class="go">Lên đường ▸</div>
+</div>
+<div class="scr" data-s="stage">${topbar("Chọn ải", true)}
+  <div class="region">${M.regions.map((r, i) => `<span class="${i ? "" : "on"}">${i ? '<img src="assets/lobby/lock.svg" style="width:36px;height:36px;margin-right:10px">' : ""}${r}</span>`).join("")}</div>
+  <div class="pan path">${M.stages.map((s) => `<div class="node ${s.open ? "open" : ""}">${s.open ? icon("stages", 56) : '<img src="assets/lobby/lock.svg">'}${s.boss ? "Trùm" : "Ải " + s.n}</div>`).join("")}</div>
+  <div class="pan det"><h2>${M.detail.title}<small>${M.detail.first}</small></h2>
+    <div class="modes">${M.detail.modes.map((m, i) => `<span class="${i ? "" : "on"}">${m}</span>`).join("")}</div>
+    <div class="foes">${M.detail.foes.map((f) => foe(f, 72)).join("")}</div>
+    ${M.detail.rows.map(([k, v]) => `<div class="row">${k}<b>${v}</b></div>`).join("")}
+    <div class="go">Vào trận ▸</div></div>
+</div>
+<div class="scr" data-s="hud"><div class="field"><img class="h" src="${M.hero.sprite}">
+  ${[[300, 200, "slime"], [1100, 180, "bat"], [1000, 460, "slime"], [420, 500, "goblin"], [1250, 380, "slime"]].map(([x, y, n]) => `<img class="f" src="assets/store/${n}.png" style="left:${x}px;top:${y}px">`).join("")}</div>
+  <div class="xp"><i></i></div>
+  <div class="hp"><div class="lv">1</div><div class="bar"><i></i><span>108 / 108</span></div></div>
+  <div class="time">00:06</div>
+  <div class="kills"><span>☠ 0</span><span>${icon("coin", 40)}0</span></div>
+  <div class="pause"><i></i><i></i></div>
+  <div class="stick"><i></i></div>
+  <div class="skills">${["blade", "extra_strike"].map((i) => icon(i, 72)).join("")}</div>
+</div>`;
+show();
+</script>
+</body>
+</html>
