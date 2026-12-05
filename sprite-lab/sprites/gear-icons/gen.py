@@ -511,11 +511,11 @@ FIST = [   # user 2026-12-05 reference (images/3.png): a compact gauntlet on the
     "..kmlhlmgGGgddk..",
     ".kmlhllgGwGgdd...",
     ".kmllmmggGggd....",
-    "kmllmmmdgggd.....",
-    "kmlmddmmmdd......",
-    "kmllmdmmdd.......",
-    ".kmlmkmd.........",
-    "..kkkk...........",
+    "khlkhlkhgggd.....",   # the fist: three curled fingers, a lit knuckle on each,
+    "kmlkmlkmldd......",   # split by dark gaps,
+    "kddkddkdd........",   # a crease at the middle joint,
+    ".khlkhlkd........",   # the second knuckles lit again
+    "..kkkkkk.........",
 ]
 FIST_BODY = {   # class -> metal (m, l, h, d)
     "archer": ("#8a9aa8", "#b8c8d4", "#eef4f8", "#4e5e70"),
