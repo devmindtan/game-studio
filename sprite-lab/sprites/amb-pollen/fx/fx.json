@@ -1,0 +1,13 @@
+{
+ "amb-pollen": {
+  "n": 16,
+  "cols": 8,
+  "w": 24,
+  "h": 24,
+  "ms": 125,
+  "loop": true,
+  "px": 12,
+  "py": 12,
+  "src": "fx3d/scene.js (three.js r170, MIT) rendered by gamekit art fx3d"
+ }
+}

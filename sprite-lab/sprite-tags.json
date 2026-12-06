@@ -1546,5 +1546,61 @@
       "three.js",
       "thử nghiệm"
     ]
+  },
+  "amb-pollen": {
+    "cat": "base",
+    "tags": [
+      "ambient",
+      "meadow",
+      "three.js"
+    ]
+  },
+  "decor-wildflower": {
+    "cat": "base",
+    "tags": [
+      "decor",
+      "meadow",
+      "three.js"
+    ]
+  },
+  "amb-leaf": {
+    "cat": "base",
+    "tags": [
+      "ambient",
+      "forest",
+      "three.js"
+    ]
+  },
+  "decor-glowshroom": {
+    "cat": "base",
+    "tags": [
+      "decor",
+      "forest",
+      "three.js"
+    ]
+  },
+  "amb-spore": {
+    "cat": "base",
+    "tags": [
+      "ambient",
+      "marsh",
+      "three.js"
+    ]
+  },
+  "decor-cattail": {
+    "cat": "base",
+    "tags": [
+      "decor",
+      "marsh",
+      "three.js"
+    ]
+  },
+  "decor-bubble": {
+    "cat": "base",
+    "tags": [
+      "decor",
+      "marsh",
+      "three.js"
+    ]
   }
 }

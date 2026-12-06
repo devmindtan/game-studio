@@ -1,0 +1,13 @@
+{
+ "decor-cattail": {
+  "n": 12,
+  "cols": 8,
+  "w": 24,
+  "h": 32,
+  "ms": 167,
+  "loop": true,
+  "px": 12,
+  "py": 29,
+  "src": "fx3d/scene.js (three.js r170, MIT) rendered by gamekit art fx3d"
+ }
+}

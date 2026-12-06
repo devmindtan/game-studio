@@ -1,0 +1,13 @@
+{
+ "decor-wildflower": {
+  "n": 12,
+  "cols": 8,
+  "w": 24,
+  "h": 24,
+  "ms": 167,
+  "loop": true,
+  "px": 12,
+  "py": 21,
+  "src": "fx3d/scene.js (three.js r170, MIT) rendered by gamekit art fx3d"
+ }
+}
