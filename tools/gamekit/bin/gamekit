@@ -103,7 +103,7 @@ Sprite Lab (sprite-lab/: make + test sprites here, then promote into a game)
   hires <game> [names]         x4 Scale2x copies of skill sprites (drawn big): denser pixels, same size
 
 Audio (sounds are code: assets/source/audio/sfx.json + music.json)
-  audio <game> [--only a,b] [--play id]  render .wav into assets/audio/, review sheet, import; --play listens
+  audio <game> [--only a,b] [--play id] [--import file name]  render .wav (synth + CC0 samples), review sheet; --play listens
   audio test                   unit tests of the synth
 
 Release

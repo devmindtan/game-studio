@@ -25,7 +25,16 @@ A layer (all keys optional):
     delay     start time inside the sound, s
     gain      layer mix level (default 1)
     seed      noise seed (default 1)
-A sound may also set "volume" (peak after mixing, default 0.8).
+A sample layer plays a recorded sound instead of an oscillator (gamekit audio <g> --import f.ogg name
+puts it at assets/source/audio/samples/<name>.wav, mono 22050 Hz):
+    sample    name of the wav in samples/
+    pitch     playback rate: 0.7 = lower and longer, 1.4 = higher and shorter (default 1)
+    start, length   trim, seconds of the source after its leading silence is cut (defaults 0, to the end)
+    reverse   true plays it backwards
+    gain, delay, lowpass, highpass, attack, decay   as above (attack/decay fade in/out; default 0.002/0.01)
+A sound may also set "volume" (peak after mixing, default 0.8) and
+    drive     soft-clip amount (2..4): recorded hits get louder without a higher peak
+    reverb    {"mix": 0..1, "size": 0..1} small room (Schroeder: 4 combs + 2 allpasses), adds a tail
 
 A song: {"bpm": 120, "steps_per_beat": 4, "volume": 0.7, "repeat": 1,
          "tracks": [{"wave": "square", "duty": 0.25, "gain": 0.3, "octave": 0,
@@ -100,8 +109,95 @@ class _OnePole:
 
 # ---------------------------------------------------------------- effects
 
+SAMPLE_DIR = None          # set by build(): <game>/assets/source/audio/samples
+_SAMPLES = {}
+
+
+def load_sample(name):
+    if SAMPLE_DIR is None:
+        raise AudioError(f"sample {name!r}: no samples folder")
+    f = Path(SAMPLE_DIR) / f"{name}.wav"
+    key = str(f)
+    if key not in _SAMPLES:
+        if not f.exists():
+            raise AudioError(f"sample {name!r}: {f} missing (gamekit audio <g> --import <file> {name})")
+        with wave.open(key) as w:
+            if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != RATE:
+                raise AudioError(f"sample {name!r}: must be mono 16-bit {RATE} Hz (re-import it)")
+            raw = array("h", w.readframes(w.getnframes()))
+        vals = [v / 32768.0 for v in raw]
+        top = max((abs(v) for v in vals), default=0.0)
+        k = next((i for i, v in enumerate(vals) if abs(v) > 0.03 * top), 0)
+        _SAMPLES[key] = vals[k:]       # recordings start late: the sound must land on the hit
+    return _SAMPLES[key]
+
+
+def render_sample(layer):
+    src = load_sample(layer["sample"])
+    a = int(float(layer.get("start", 0.0)) * RATE)
+    ln = layer.get("length")
+    src = src[a:a + int(float(ln) * RATE)] if ln is not None else src[a:]
+    if layer.get("reverse"):
+        src = src[::-1]
+    if not src:
+        raise AudioError(f"sample {layer['sample']!r}: trimmed to nothing")
+    rate = float(layer.get("pitch", 1.0))
+    if rate <= 0:
+        raise AudioError("pitch must be > 0")
+    n = max(1, int(round(len(src) / rate)))
+    gain = float(layer.get("gain", 1.0))
+    filt = _OnePole(layer.get("lowpass"), layer.get("highpass"))
+    fi = max(1, int(float(layer.get("attack", 0.002)) * RATE))
+    fo = max(1, int(float(layer.get("decay", 0.01)) * RATE))
+    out = [0.0] * (int(float(layer.get("delay", 0.0)) * RATE))
+    last = len(src) - 1
+    for i in range(n):
+        x = i * rate
+        j = int(x)
+        v = src[min(j, last)] + (src[min(j + 1, last)] - src[min(j, last)]) * (x - j)
+        env = min(1.0, i / fi, (n - i) / fo)
+        out.append(filt(v) * env * gain)
+    return out
+
+
+def reverb(samples, mix_amt, size):
+    """Small Schroeder room: the dry signal plus a tail of up to ~0.6 s."""
+    size = min(1.0, max(0.0, size))
+    fb = 0.7 + 0.25 * size
+    tail = int((0.25 + 0.6 * size) * RATE)
+    x = samples + [0.0] * tail
+    wet = [0.0] * len(x)
+    for ms in (29.7, 37.1, 41.1, 43.7):
+        d = int(ms / 1000 * RATE * (0.6 + 0.8 * size))
+        buf = [0.0] * d
+        k = 0
+        lp = 0.0
+        for i, v in enumerate(x):
+            y = buf[k]
+            lp = y * 0.6 + lp * 0.4          # damping: the tail gets darker
+            buf[k] = v + lp * fb
+            k = (k + 1) % d
+            wet[i] += y * 0.25
+    for ms, g in ((5.0, 0.7), (1.7, 0.7)):
+        d = int(ms / 1000 * RATE)
+        buf = [0.0] * d
+        k = 0
+        for i, v in enumerate(wet):
+            b = buf[k]
+            y = -g * v + b
+            buf[k] = v + g * y
+            k = (k + 1) % d
+            wet[i] = y
+    out = [d_ * (1.0 - mix_amt) + w * mix_amt for d_, w in zip(x, wet)]
+    while len(out) > len(samples) and abs(out[-1]) < 1e-4:
+        out.pop()
+    return out
+
+
 def render_layer(layer):
-    """Samples (floats -1..1) of one sfxr-style layer, starting at its delay."""
+    """Samples (floats -1..1) of one sfxr-style or sample layer, starting at its delay."""
+    if "sample" in layer:
+        return render_sample(layer)
     wave_name = layer.get("wave", "square")
     f0 = float(layer.get("freq", 440.0))
     f1 = float(layer.get("freq_end", f0))
@@ -172,6 +268,13 @@ def normalize(samples, peak):
 def render_sfx(spec):
     layers = spec.get("layers") or [spec]
     samples = mix([render_layer(layer) for layer in layers])
+    rv = spec.get("reverb")
+    if rv:
+        samples = reverb(samples, float(rv.get("mix", 0.25)), float(rv.get("size", 0.5)))
+    drive = float(spec.get("drive", 0.0))
+    if drive > 0:     # soft clip (tanh): louder body, same peak after normalize
+        top = max((abs(v) for v in samples), default=0.0) or 1.0
+        samples = [math.tanh(drive * v / top) for v in samples]
     # 3 ms fade-out so a cut never clicks
     fade = min(len(samples), int(0.003 * RATE))
     for j in range(fade):
@@ -379,7 +482,9 @@ def load(path):
 
 
 def build(game, only=None):
+    global SAMPLE_DIR
     src = game / "assets" / "source" / "audio"
+    SAMPLE_DIR = src / "samples"
     sfx, music = load(src / "sfx.json"), load(src / "music.json")
     if not sfx and not music:
         raise AudioError(f"nothing to build: add {src}/sfx.json or music.json")
@@ -411,13 +516,40 @@ def build(game, only=None):
     return lines
 
 
+def import_sample(game, f, name):
+    """Decode [f] with gstreamer into <game>/assets/source/audio/samples/<name>.wav (mono, 16-bit, RATE)."""
+    if not f.exists():
+        raise AudioError(f"{f}: no such file")
+    out = game / "assets" / "source" / "audio" / "samples" / f"{name}.wav"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["gst-launch-1.0", "-q", "filesrc", f"location={f}", "!", "decodebin", "!", "audioconvert", "!",
+           "audioresample", "!", f"audio/x-raw,rate={RATE},channels=1,format=S16LE", "!", "wavenc", "!",
+           "filesink", f"location={out}"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True)
+    except FileNotFoundError:
+        raise AudioError("gst-launch-1.0 missing (install gstreamer1.0-tools)") from None
+    if r.returncode != 0 or not out.exists():
+        raise AudioError(f"{f}: decode failed: {r.stderr.strip()[-200:]}")
+    return f"imported {out}"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("game")
     ap.add_argument("--only", default="", help="comma-separated ids to rebuild")
     ap.add_argument("--play", default="", help="build then play this id (pw-play/paplay/aplay)")
+    ap.add_argument("--import", dest="imp", nargs=2, metavar=("FILE", "NAME"),
+                    help="decode an ogg/wav/mp3 (gstreamer) into samples/NAME.wav, mono 22050 Hz")
     a = ap.parse_args(argv)
     game = Path(a.game).resolve()
+    if a.imp:
+        try:
+            print(import_sample(game, Path(a.imp[0]), a.imp[1]))
+        except AudioError as e:
+            print(f"soundkit: {e}", file=sys.stderr)
+            return 1
+        return 0
     only = set(filter(None, a.only.split(","))) or None
     try:
         lines = build(game, only)
@@ -447,4 +579,4 @@ if __name__ == "__main__":
 
 
 __all__ = ["render_layer", "render_sfx", "render_song", "note_freq", "write_wav", "wav_loop", "stats", "check",
-           "build", "AudioError", "RATE"]
+           "build", "AudioError", "RATE", "render_sample", "reverb", "import_sample", "load_sample"]

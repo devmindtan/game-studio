@@ -71,6 +71,46 @@ class SoundkitTest(unittest.TestCase):
             with wave.open(str(f)) as w:   # still a valid WAV
                 self.assertEqual(w.getnframes(), 1000)
 
+    def _sample_dir(self, d):
+        sd = Path(d) / "samples"
+        sd.mkdir()
+        sk.write_wav(sd / "tone.wav", [0.5 * ((i // 20) % 2 * 2 - 1) for i in range(2205)])
+        return sd
+
+    def test_sample_layer_pitch_trim_and_delay(self):
+        with tempfile.TemporaryDirectory() as d:
+            sk.SAMPLE_DIR = self._sample_dir(d)
+            base = sk.render_layer({"sample": "tone"})
+            self.assertEqual(len(base), 2205)
+            self.assertEqual(len(sk.render_layer({"sample": "tone", "pitch": 2.0})), 1102)   # faster = shorter
+            self.assertEqual(len(sk.render_layer({"sample": "tone", "length": 0.05, "delay": 0.01})), 220 + 1102)
+            with self.assertRaises(sk.AudioError):
+                sk.render_layer({"sample": "missing"})
+
+    def test_sample_leading_silence_is_trimmed(self):
+        with tempfile.TemporaryDirectory() as d:
+            sd = Path(d) / "samples"
+            sd.mkdir()
+            sk.write_wav(sd / "late.wav", [0.0] * 1000 + [0.5, -0.5] * 500)
+            sk.SAMPLE_DIR = sd
+            self.assertEqual(len(sk.render_layer({"sample": "late"})), 1000)
+            self.assertGreater(abs(sk.render_layer({"sample": "late", "attack": 0.0001})[1]), 0.1)
+
+    def test_reverb_adds_a_tail(self):
+        with tempfile.TemporaryDirectory() as d:
+            sk.SAMPLE_DIR = self._sample_dir(d)
+            dry = sk.render_sfx({"sample": "tone"})
+            wet = sk.render_sfx({"layers": [{"sample": "tone"}], "reverb": {"mix": 0.3, "size": 0.5}})
+            self.assertGreater(len(wet), len(dry))
+            self.assertGreater(max(abs(v) for v in wet[len(dry):]), 0.001)
+
+    def test_drive_raises_loudness_not_peak(self):
+        spec = {"wave": "noise", "freq": 3000, "decay": 0.3, "volume": 0.6, "seed": 3}
+        dry = sk.render_sfx(spec)
+        hot = sk.render_sfx(dict(spec, drive=3.0))
+        self.assertAlmostEqual(max(abs(v) for v in hot), 0.6, places=3)
+        self.assertGreater(sk.stats(hot)["rms"], sk.stats(dry)["rms"] * 1.3)
+
     def test_bad_spec_is_an_audio_error(self):
         with self.assertRaises(sk.AudioError):
             sk.render_sfx({"wave": "pluck"})
