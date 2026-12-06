@@ -1,0 +1,15 @@
+{
+ "gold-coin-3d": {
+  "n": 8,
+  "cols": 8,
+  "w": 8,
+  "h": 8,
+  "ms": 100,
+  "loop": true,
+  "px": 4,
+  "py": 4,
+  "anim": "idle",
+  "hitbox": null,
+  "src": "fx3d/scene.js (three.js r170, MIT) rendered by gamekit art fx3d"
+ }
+}

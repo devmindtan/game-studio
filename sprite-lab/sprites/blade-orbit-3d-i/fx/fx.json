@@ -1,0 +1,27 @@
+{
+ "blade-orbit-3d-i": {
+  "n": 8,
+  "cols": 8,
+  "w": 92,
+  "h": 92,
+  "ms": 71,
+  "loop": true,
+  "px": 46,
+  "py": 46,
+  "anim": "spin",
+  "hitbox": {
+   "shape": "circle",
+   "center": [
+    46,
+    46
+   ],
+   "active": [
+    0,
+    7
+   ],
+   "radius": 42,
+   "inner": 24
+  },
+  "src": "fx3d/scene.js (three.js r170, MIT) rendered by gamekit art fx3d"
+ }
+}

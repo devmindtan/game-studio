@@ -1602,5 +1602,56 @@
       "marsh",
       "three.js"
     ]
+  },
+  "blade-orbit-3d-i": {
+    "cat": "aoe",
+    "tags": [
+      "three.js",
+      "ứng viên"
+    ]
+  },
+  "blade-orbit-3d-ii": {
+    "cat": "aoe",
+    "tags": [
+      "three.js",
+      "ứng viên"
+    ]
+  },
+  "blade-orbit-3d-iii": {
+    "cat": "aoe",
+    "tags": [
+      "three.js",
+      "ứng viên"
+    ]
+  },
+  "blade-orbit-3d-iv": {
+    "cat": "aoe",
+    "tags": [
+      "three.js",
+      "ứng viên"
+    ]
+  },
+  "blade-orbit-3d-v": {
+    "cat": "aoe",
+    "tags": [
+      "three.js",
+      "ứng viên"
+    ]
+  },
+  "exp-gem-3d": {
+    "cat": "item",
+    "tags": [
+      "pickup",
+      "three.js",
+      "ứng viên"
+    ]
+  },
+  "gold-coin-3d": {
+    "cat": "item",
+    "tags": [
+      "pickup",
+      "three.js",
+      "ứng viên"
+    ]
   }
 }

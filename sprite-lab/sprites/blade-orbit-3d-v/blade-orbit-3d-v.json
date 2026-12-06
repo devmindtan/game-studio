@@ -1,0 +1,36 @@
+{
+  "frames": 8,
+  "frame_size": [
+    108,
+    108
+  ],
+  "fps": 14.08,
+  "loop": true,
+  "anchor": [
+    54.0,
+    54.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "spin",
+      "start": 0,
+      "frames": 8,
+      "fps": 14.08,
+      "loop": true,
+      "hitbox": {
+        "shape": "circle",
+        "center": [
+          54.0,
+          54.0
+        ],
+        "active": [
+          0,
+          7
+        ],
+        "radius": 48.0,
+        "inner": 36.0
+      }
+    }
+  ]
+}
