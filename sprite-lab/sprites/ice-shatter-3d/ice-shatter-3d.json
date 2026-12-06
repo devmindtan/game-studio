@@ -1,0 +1,23 @@
+{
+  "frames": 14,
+  "frame_size": [
+    80,
+    80
+  ],
+  "fps": 16.13,
+  "loop": false,
+  "anchor": [
+    40.0,
+    44.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "play",
+      "start": 0,
+      "frames": 14,
+      "fps": 16.13,
+      "loop": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+ "ice-shatter-3d": {
+  "n": 14,
+  "cols": 8,
+  "w": 80,
+  "h": 80,
+  "ms": 62,
+  "loop": false,
+  "px": 40,
+  "py": 44,
+  "src": "fx3d/scene.js (three.js r170, MIT) rendered by gamekit art fx3d"
+ }
+}

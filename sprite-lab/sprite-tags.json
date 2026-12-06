@@ -1538,5 +1538,13 @@
     "tags": [
       "enemy"
     ]
+  },
+  "ice-shatter-3d": {
+    "cat": "aoe",
+    "tags": [
+      "ice",
+      "three.js",
+      "thử nghiệm"
+    ]
   }
 }
