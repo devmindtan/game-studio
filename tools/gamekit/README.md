@@ -111,6 +111,7 @@ gamekit art lab [<tên>] [sheet|move]  # mở lab (người dùng tự điều k
 gamekit art test | check | list       # test lab / kiểm mọi sprite / sprite nào ở game nào
 gamekit art promote <tên> <game>      # chép strip + json (+ "source") vào game
 gamekit art fx list|preview|import <id> <tên>  # hiệu ứng pixel CC0 (PVFX Foundry, tools/spritecast) -> sprite-lab/sprites/<tên>/
+gamekit art fx3d new|render <tên>     # tự viết hiệu ứng bằng three.js (fx3d/scene.js) -> Chrome headless -> sheet pixel trong lab
 gamekit art ase|open <tên>            # .ase cho LibreSprite
 ```
 

@@ -96,6 +96,7 @@ Sprite Lab (sprite-lab/: make + test sprites here, then promote into a game)
   art ase|open <name>               .ase for editing by hand in LibreSprite
   art fx list [--search w] [--category c] | preview <id>... | import <id> <name> [--scale N] [--palette P] [--hue H]
                                     PVFX Foundry pixel effects (CC0, 253) from tools/spritecast -> sprite-lab/sprites/<name>/
+  art fx3d new <name> | render <name>  effect written in three.js (fx3d/scene.js) -> headless Chrome -> pixel sheet
   art concept <name> "<prompt>" [--seeds N]  AI (GPU) chốt ngoại hình -> sprite tham chiếu pixel + palette
   art comfy smoke|keyframe|animate|workflow  ComfyUI on GPU host (gpuhost), pixel art/FX tests
 
@@ -789,6 +790,27 @@ cmd_art() {
           chmod +x "$src/gen.py"
           echo "   sprite-lab/sprites/$n/ (fx/ sheet + gen.py)  next: gamekit art run $n" ;;
         *) die "usage: gamekit art fx list|preview|import" ;;
+      esac
+      ;;
+    fx3d)
+      # three.js effects: sprite-lab/sprites/<n>/fx3d/scene.js -> headless Chrome -> fx/ sheet (same layout as fx import)
+      local fsub="${1:-}"; shift || true
+      n="$(art_name "${1:-}")"
+      local src="$LAB/sprites/$n"
+      case "$fsub" in
+        new)
+          [[ -e "$src" ]] && die "already exists: sprite-lab/sprites/$n (pick another name)"
+          mkdir -p "$src/fx3d"
+          sed "s/__NAME__/$n/g" "$KIT/templates/fx3d/scene.js" > "$src/fx3d/scene.js"
+          sed "s/__NAME__/$n/g" "$KIT/templates/fx3d/gen.py" > "$src/gen.py"; chmod +x "$src/gen.py"
+          echo "   sprite-lab/sprites/$n/fx3d/scene.js  next: edit it, then gamekit art fx3d render $n" ;;
+        render)
+          [[ -f "$src/fx3d/scene.js" ]] || die "no scene: sprite-lab/sprites/$n/fx3d/scene.js (gamekit art fx3d new $n)"
+          local runarg=(); ((${#RUN[@]})) && runarg=(--run "${RUN[0]}")
+          python3 "$KIT/pipeline/fx3d_render.py" "$src" "$n" "$KIT/vendor/three/three.module.js" "${runarg[@]}" \
+            || die "fx3d render failed"
+          cmd_art run "$n" ;;
+        *) die "usage: gamekit art fx3d new <name> | render <name>" ;;
       esac
       ;;
     family)
