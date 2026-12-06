@@ -43,7 +43,7 @@ gamekit export bach-ai                  # build Linux + Windows + Web → games/
 sprite-lab/serve-viewer.sh              # dashboard http://localhost:8765/sprite-lab/games.html (mọi game: kỹ năng, quái, clip trong game)
 
 design-web/setup.sh                     # lần đầu: font + tool tham khảo cho Design Lab
-design-web/serve.sh                     # http://localhost:8770/design-web/ (mọi game, mọi màn, mọi hướng)
+design-web/serve.sh                     # http://localhost:8765/design-web/ (mọi game, mọi màn, mọi hướng)
 ```
 
 Trong một thư mục game có thể bỏ tên game (`gamekit test`) hoặc dùng `make help`.

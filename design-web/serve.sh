@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Design Lab server. Rooted at the workspace so screens can use the game's own sprites.
+# Design Lab is served by the one Studio server (sprite-lab/serve-viewer.sh, port 8765), rooted at the workspace,
+# together with the Sprite Lab viewer and the game dashboard (user 2026-12-06: one port for every page).
 set -euo pipefail
-
 WS="$(cd "$(dirname "$0")/.." && pwd)"
-PORT="${PORT:-8770}"
-
+PORT="${PORT:-${1:-8765}}"
 echo "Design Lab:      http://localhost:$PORT/design-web/index.html"
 echo "Link một màn:    http://localhost:$PORT/design-web/#<game>/<màn>/<số hướng>"
-echo "Ctrl+C để dừng."
-exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$WS"
+NO_OPEN=1 exec "$WS/sprite-lab/serve-viewer.sh" "$PORT"

@@ -24,7 +24,7 @@ design-web/
 
 ```sh
 design-web/setup.sh          # lần đầu: tải font + clone tool tham khảo (vendor/)
-design-web/serve.sh          # http://localhost:8770/design-web/  (link chia sẻ: #<game>/<màn>/<số hướng>)
+design-web/serve.sh          # http://localhost:8765/design-web/  (link chia sẻ: #<game>/<màn>/<số hướng>)
 ```
 
 Mở `index.html`, bấm vào khung game rồi dùng:
@@ -70,4 +70,4 @@ giấy phép OFL, có subset tiếng Việt (đã kiểm `ế ụ ậ Ả ư ợ
 4. Viết `specs/<màn>.md`: **## Bản cũ** (khi thiết kế lại), **## Tham khảo** (≥ 2 game cùng thể loại: học gì / tránh
    gì / quyết định), các hướng.
 5. Chụp 1280×720 từng hướng vào `shots/` (Chrome headless qua `limited`), soi từng vùng ×2.
-6. Đưa người dùng link Design Lab `http://localhost:8770/design-web/#<slug>/<màn>/<số>`; chưa chọn thì không port.
+6. Đưa người dùng link Design Lab `http://localhost:8765/design-web/#<slug>/<màn>/<số>`; chưa chọn thì không port.

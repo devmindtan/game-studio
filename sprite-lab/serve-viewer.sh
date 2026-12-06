@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Studio web: Sprite Lab viewer (viewer.html) + game dashboard (games.html).
+# Studio web, the ONE local web server (port 8765): Sprite Lab viewer (viewer.html), game dashboard (games.html)
+# and Design Lab (/design-web/), linked from each other's header.
 # The server is rooted at the workspace so the dashboard can show each game's own
 # sprites and screenshots (games/<g>/...); pages live in sprite-lab/.
 #   GET  /sprite-lab/games-manifest.json     rebuilt on every request (always current)
@@ -11,6 +12,7 @@ PORT="${1:-8765}"
 URL="http://localhost:${PORT}/sprite-lab/viewer.html"
 echo "Studio: $URL"
 echo "Game dashboard: http://localhost:${PORT}/sprite-lab/games.html"
+echo "Design Lab:     http://localhost:${PORT}/design-web/"
 echo "Nhấn Ctrl+C để dừng."
 python3 build_manifest.py
 python3 build_games_manifest.py
