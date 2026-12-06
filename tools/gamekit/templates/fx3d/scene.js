@@ -13,6 +13,9 @@ export const config = {
   pivot: [32, 32],       // anchor in the frame (px): where the game places the effect
   alpha_cut: 96,
   colors: 8,
+  // outline: "1a1420",   // 1 px dark outline round every shape (like the lab's 2D sprites)
+  // anim: "play",       // animation name the game asks for (e.g. "spin", "idle")
+  // hitbox: {shape: "circle", center: [32, 32], radius: 20, active: [0, 11]},   // checked against the pixels
 };
 
 // setup(THREE, scene, camera) builds the scene once and returns update(t), t from 0 to 1 over the animation.

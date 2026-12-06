@@ -66,6 +66,27 @@ def read_config(scene: Path) -> dict:
     return cfg
 
 
+def outline(img: Image.Image, fw: int, fh: int, color: str) -> Image.Image:
+    """Paint each transparent pixel that touches an opaque one (4-neighbour, same frame) with [color]."""
+    from PIL import ImageColor
+    col = ImageColor.getrgb(color)[:3] + (255,)
+    src = img.load()
+    out = img.copy()
+    dst = out.load()
+    W, H = img.size
+    for y in range(H):
+        for x in range(W):
+            if src[x, y][3]:
+                continue
+            fx, fy = x // fw * fw, y // fh * fh
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if fx <= nx < fx + fw and fy <= ny < fy + fh and src[nx, ny][3]:
+                    dst[x, y] = col
+                    break
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("dir")
@@ -111,6 +132,8 @@ def main() -> None:
         rgb = rgb.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
     out = rgb.convert("RGBA")
     out.putalpha(a_ch)
+    if cfg.get("outline"):   # 1 px dark outline round every shape, per frame (the lab's 2D sprites have one)
+        out = outline(out, cfg["w"], cfg["h"], "#" + str(cfg["outline"]).lstrip("#"))
 
     fx = d / "fx"
     fx.mkdir(exist_ok=True)
@@ -118,6 +141,7 @@ def main() -> None:
     meta = {a.name: {"n": cfg["frames"], "cols": cols, "w": cfg["w"], "h": cfg["h"],
                      "ms": round(1000 / cfg["fps"]), "loop": bool(cfg.get("loop", False)),
                      "px": cfg["pivot"][0], "py": cfg["pivot"][1],
+                     "anim": str(cfg.get("anim", "play")), "hitbox": cfg.get("hitbox"),
                      "src": "fx3d/scene.js (three.js r170, MIT) rendered by gamekit art fx3d"}}
     (fx / "fx.json").write_text(json.dumps(meta, indent=1) + "\n")
     print(f"OK {a.name}: {cfg['frames']} frames {cfg['w']}x{cfg['h']} -> fx/{a.name}.png")

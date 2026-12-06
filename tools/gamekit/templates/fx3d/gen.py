@@ -34,7 +34,10 @@ for i in range(meta["n"]):
     c.img.alpha_composite(sheet.crop((x, y, x + meta["w"], y + meta["h"])))
     frames.append(c)
 
-ANIMATIONS = [("play", frames, round(1000 / meta["ms"], 2), bool(meta["loop"]), {})]
+# config.anim names the animation the game plays (default "play"); config.hitbox (spritekit hitbox dict) is checked
+# against the pixels by `gamekit art run`
+extra = {"hitbox": meta["hitbox"]} if meta.get("hitbox") else {}
+ANIMATIONS = [(meta.get("anim", "play"), frames, round(1000 / meta["ms"], 2), bool(meta["loop"]), extra)]
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIMATIONS, anchor=(float(meta["px"]), float(meta["py"])), preview_scale=2, gif_scale=2)
