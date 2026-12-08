@@ -106,6 +106,11 @@ Audio (sounds are code: assets/source/audio/sfx.json + music.json)
   audio <game> [--only a,b] [--play id] [--import file name]  render .wav (synth + CC0 samples), review sheet; --play listens
   audio test                   unit tests of the synth
 
+Android (emulator test loop)
+  android <game>               start the emulator if needed, export a debug APK, install, launch
+  android start|build|install|run|stop <game>   one step only (run = relaunch without reinstalling)
+  android shot <game> [name]   screenshot -> production/qa/evidence/android/<name>.png;  android log <game>: logcat
+
 Release
   templates                    install Godot export templates (once per Godot version)
   export <game> [preset...]    tests, then Linux/Windows/Web -> <game>/builds/dist/*.zip
@@ -989,6 +994,58 @@ STUB
   esac
 }
 
+# --- Android ----------------------------------------------------------------------
+# One command for the emulator loop (user 2026-12-08: "viết lệnh đóng gói lại luôn để mở android test dễ hơn"):
+# start the AVD if no device is up (-gpu host: swiftshader draws canvas shaders grey), export a debug APK,
+# install it, launch it. Subcommands: start | build | install | run | shot [name] | log | stop.
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+ADB="$SDK/platform-tools/adb"
+android_pkg() { sed -n 's/^package\/unique_name="\(.*\)"/\1/p' "$1/export_presets.cfg" | head -1; }
+android_up() {
+  "$ADB" get-state >/dev/null 2>&1 && return 0
+  local avd="${GK_AVD:-$("$SDK/emulator/emulator" -list-avds | head -1)}"
+  [[ -n "$avd" ]] || die "no Android AVD (create one in Android Studio > Device Manager)"
+  say "start emulator $avd (-gpu host)"
+  nohup "${RUN[@]}" "$SDK/emulator/emulator" -avd "$avd" -gpu host -no-snapshot-load -no-audio >/tmp/gamekit-emulator.log 2>&1 &
+  "$ADB" wait-for-device
+  local i
+  for i in $(seq 1 120); do
+    [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && { echo "booted"; return 0; }
+    sleep 2
+  done
+  die "emulator did not finish booting (log: /tmp/gamekit-emulator.log)"
+}
+cmd_android() {
+  local sub=all
+  case "${1:-}" in start|build|install|run|shot|log|stop) sub="$1"; shift ;; esac
+  [[ -x "$ADB" ]] || die "adb missing at $ADB (install Android SDK platform-tools)"
+  local g; g="$(resolve_game "${1:-}")"; shift || true
+  local pkg apk="$g/builds/android/$(basename "$g").apk"
+  pkg="$(android_pkg "$g")"; [[ -n "$pkg" ]] || die "no Android preset (package/unique_name) in $g/export_presets.cfg"
+  case "$sub" in
+    start) android_up ;;
+    stop) "$ADB" emu kill ;;
+    log) "$ADB" logcat -s godot:V ;;
+    shot)
+      local out="$g/production/qa/evidence/android/${1:-$(date +%Y%m%d-%H%M%S)}.png"
+      mkdir -p "$(dirname "$out")"; "$ADB" exec-out screencap -p > "$out"; echo "$out" ;;
+    build|all|install|run)
+      if [[ "$sub" == build || "$sub" == all ]]; then
+        say "export debug APK"
+        mkdir -p "$(dirname "$apk")"
+        "${RUN[@]}" "$GODOT" --headless --path "$g" --export-debug "Android" "$apk" >/tmp/gamekit-android-export.log 2>&1 \
+          || { tail -20 /tmp/gamekit-android-export.log; die "export failed"; }
+        echo "$apk"
+      fi
+      [[ "$sub" == build ]] && return 0
+      android_up
+      if [[ "$sub" != run ]]; then say "install"; "$ADB" install -r "$apk" | tail -1; fi
+      say "launch $pkg"
+      "$ADB" shell am force-stop "$pkg"
+      "$ADB" shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null ;;
+  esac
+}
+
 cmd_templates() { GODOT="$GODOT" "$KIT/build/install_export_templates.sh"; }
 
 cmd_export() {
@@ -1046,5 +1103,6 @@ case "$sub" in
   templates) cmd_templates ;;
   export) cmd_export "$@" ;;
   smoke-web) cmd_smoke_web "$@" ;;
+  android) cmd_android "$@" ;;
   *) die "unknown command: $sub (gamekit help)" ;;
 esac
