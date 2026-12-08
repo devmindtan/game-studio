@@ -1016,7 +1016,8 @@
           "note": "bảng chiêu 3 cột chữ 32 px bên phải; chạm dòng mở Trúng/Hạ/DPS",
           "page": "screen-mobile-runend.html",
           "query": "d=2",
-          "shot": "screen-mobile-runend-2.png"
+          "shot": "screen-mobile-runend-2.png",
+          "chosen": true
         },
         {
           "label": "3 · Chiêu mạnh nhất",
