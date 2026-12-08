@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mobile · Phần còn thiếu so với PC</title>
+<!-- Android plan 2026-12-08 ("Còn gì thì làm hết đi"): what each phone screen lacks against PC, added in the chosen
+     phone style (direction 1 Thanh đáy, specs/mobile.md). One view per screen: ?s=stage|detail|trials|lobby|deck|
+     equip|character|levelup|milestone|shop|altar. New parts carry class .new (a thin green tick in the corner of the
+     shot is NOT drawn: the user reviews the whole screen). Data: real values from the PC shots of production/ui. -->
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1560px; height: 720px; overflow: hidden; background: #000; font-family: "VT323", monospace; color: #f3e6c8; }
+img { image-rendering: pixelated; } img.vec { image-rendering: auto; }
+[hidden] { display: none !important; }
+.scr { position: absolute; inset: 0; background: #17111c; }
+.field { position: absolute; inset: 0; background: url("assets/levelup/field-clean.png") center / cover; }
+.dim { position: absolute; inset: 0; background: rgba(10, 6, 14, .78); }
+.pan { position: absolute; background: #261a2a; border: 4px solid #c8962a; box-shadow: inset 0 0 0 4px #3a2636; }
+.top { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: #0f0a12; border-bottom: 4px solid #c8962a;
+  display: flex; align-items: center; padding: 0 48px; gap: 24px; }
+.top h1 { font-size: 52px; font-weight: normal; color: #ffd76a; }
+.back { width: 96px; height: 80px; background: #3a2636; border: 4px solid #c8962a; display: flex; align-items: center; justify-content: center; }
+.back i { width: 0; height: 0; border-top: 18px solid transparent; border-bottom: 18px solid transparent; border-right: 26px solid #ffd76a; }
+.purse { margin-left: auto; display: flex; gap: 12px; }
+.purse span { display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 16px; background: #261a2a; border: 3px solid #5a3e30; font-size: 34px; }
+.purse img { width: 32px; height: 32px; }
+.gear { width: 64px; height: 64px; background: #261a2a; border: 3px solid #5a3e30; display: flex; align-items: center; justify-content: center; }
+.go { position: absolute; background: #c8361e; border: 6px solid #ffd76a; box-shadow: 0 8px 0 #6a160e; font-size: 52px; color: #fff4d0;
+  display: flex; align-items: center; justify-content: center; }
+.btn { display: flex; align-items: center; justify-content: center; background: #2a1f2e; border: 4px solid #c8962a; color: #f3e6c8; font-size: 32px; }
+.chip { display: flex; align-items: center; justify-content: center; height: 64px; font-size: 30px; border: 3px solid #5a3e30; color: #c8b8a8; background: #1d1420; }
+.chip.on { background: #c8962a; color: #1d1420; border-color: #ffd76a; }
+h2 { font-weight: normal; color: #ffd76a; }
+.soft { color: #c8b8a8; } .gold { color: #ffd76a; } .org { color: #ff9a6a; } .green { color: #7ae07a; } .red { color: #ff8a8a; }
+.row { display: flex; align-items: center; gap: 14px; height: 52px; font-size: 30px; border-bottom: 2px solid #3a2636; }
+.row img { width: 34px; height: 34px; }
+.row b { margin-left: auto; font-weight: normal; color: #ffd76a; }
+.foes { display: flex; gap: 8px; }
+.foes span { width: 64px; height: 64px; background: #1d1420; border: 3px solid #5a3e30; display: flex; align-items: center; justify-content: center; }
+.foes img { width: 52px; height: 52px; }
+.deckrow { display: flex; align-items: center; gap: 10px; height: 68px; }
+.deckrow .arr { width: 64px; height: 64px; font-size: 40px; flex-shrink: 0; }
+.deckrow .nm { font-size: 32px; min-width: 100px; text-align: center; }
+.deckrow img { width: 36px; height: 36px; }
+.mini { display: flex; gap: 4px; }
+.box { background: #1d1420; border: 3px solid #5a3e30; padding: 12px 16px; }
+.tl { display: flex; gap: 16px; font-size: 28px; height: 38px; align-items: center; }
+.tl em { font-style: normal; color: #c8b8a8; width: 70px; }
+/* tab bar for lobby */
+.tabs { position: absolute; left: 0; bottom: 0; width: 1160px; height: 140px; background: #0f0a12; border-top: 4px solid #c8962a; display: flex; padding: 0 0 0 48px; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 30px; color: #c8b8a8; }
+.tab img { width: 48px; height: 48px; }
+.strip { position: relative; background: #261a2a; border: 3px solid #3a2a3e; border-left: 10px solid #c8962a; padding: 10px 20px; }
+.cell { width: 84px; height: 84px; background: #1d1420; border: 4px solid #5a3e30; display: flex; align-items: center; justify-content: center; position: relative; }
+.cell img { width: 60px; height: 60px; }
+.cell.on { border-color: #ffd76a; background: #3a2636; }
+.bar { height: 18px; background: #1d1420; border: 2px solid #5a3e30; } .bar i { display: block; height: 100%; background: #c8361e; }
+.pip { display: inline-block; width: 16px; height: 16px; border: 2px solid #ffd76a; margin-right: 3px; } .pip.f { background: #ffd76a; }
+</style>
+</head>
+<body>
+
+<!-- ============ Chọn ải: độ khó, phần thưởng có icon, chọn bộ thẻ, nút Chi tiết ============ -->
+<section id="stage" hidden>
+  <div class="scr"></div>
+  <div class="top"><div class="back"><i></i></div><h1>Chọn ải</h1><div class="purse"><span><img src="assets/lobby/coin.png">545</span><span><img src="assets/lobby/gem.png">142</span></div><div class="gear"><img src="assets/mobile/hud-gear.png" style="width:40px"></div></div>
+  <div style="position:absolute;left:48px;top:124px;display:flex;gap:12px">
+    <span class="chip on" style="height:88px;padding:0 28px;font-size:34px">Đồng cỏ</span><span class="chip" style="height:88px;padding:0 28px;font-size:34px">Rừng Âm U</span></div>
+  <div class="pan" style="left:48px;top:236px;width:860px;height:448px;padding:24px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px" id="nodes"></div>
+  <div class="pan" style="left:936px;top:124px;width:576px;height:560px;padding:18px 28px">
+    <div style="display:flex;align-items:baseline;gap:18px"><h2 style="font-size:48px">Trùm · Ải 10</h2><span class="org" style="font-size:28px">Đã qua</span>
+      <span class="btn" style="margin-left:auto;height:52px;padding:0 16px;font-size:28px;border-color:#5a3e30">Chi tiết ▸</span></div>
+    <div style="display:flex;gap:8px;margin:8px 0 10px"><span class="chip on" style="flex:1;height:56px">Thường</span><span class="chip" style="flex:1;height:56px">Vô tận</span><span class="chip" style="flex:1;height:56px">Thử thách</span></div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="foes"><span><img src="assets/mobile/foe-slime.png"></span><span><img src="assets/mobile/foe-bat.png"></span><span><img src="assets/mobile/foe-goblin.png"></span></div>
+      <span style="margin-left:auto;font-size:32px">⏱ <span class="gold">05:00</span></span></div>
+    <div class="row" style="margin-top:6px"><span class="soft">Thắng nhận</span><b style="display:flex;gap:18px;align-items:center"><span><img src="assets/lobby/coin.png" style="vertical-align:middle"> 70</span><span><img src="assets/lobby/gem.png" style="vertical-align:middle"> 2</span></b></div>
+    <div class="row"><span class="soft">Độ khó</span><b style="font-size:28px">máu ×2,67 · đòn ×1,54 · quái ×1,18</b></div>
+    <div class="deckrow"><span class="btn arr">‹</span><span class="nm gold">Bộ 1</span><span class="btn arr">›</span>
+      <div class="mini" id="deckmini"></div></div>
+    <div class="go" style="left:28px;right:28px;bottom:24px;height:104px">Vào trận ▸</div>
+  </div>
+</section>
+
+<!-- ============ Chi tiết ải (trang phone, thay trang giấy PC) ============ -->
+<section id="detail" hidden>
+  <div class="scr"></div>
+  <div class="top"><div class="back"><i></i></div><h1>Chi tiết · Trùm · Ải 10</h1><span class="org" style="font-size:32px">Đồng cỏ</span></div>
+  <div class="pan" style="left:48px;top:124px;width:700px;height:560px;padding:20px 28px">
+    <h2 style="font-size:36px;margin-bottom:10px">Quái trong vùng</h2>
+    <div id="foestats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    <div class="soft" style="font-size:28px;margin-top:16px;line-height:1.15">Sự kiện có thể gặp: Săn tinh anh, Vòng thử thách, Thu thập sao</div>
+  </div>
+  <div class="pan" style="left:772px;top:124px;width:740px;height:560px;padding:20px 28px">
+    <h2 style="font-size:36px;margin-bottom:8px">Diễn biến</h2>
+    <div id="timeline"></div>
+  </div>
+</section>
+
+<!-- ============ Thử thách: mô tả luật, quái, độ khó, phần thưởng, bộ thẻ ============ -->
+<section id="trials" hidden>
+  <div class="scr"></div>
+  <div class="top"><div class="back"><i></i></div><h1>Thử thách</h1><div class="purse"><span><img src="assets/lobby/coin.png">545</span><span><img src="assets/lobby/pill.png">1</span></div><div class="gear"><img src="assets/mobile/hud-gear.png" style="width:40px"></div></div>
+  <div class="pan" style="left:48px;top:124px;width:860px;height:560px;padding:20px 24px">
+    <div class="org" style="font-size:28px;margin-bottom:10px">Luật riêng, cày lại được; thắng nhận Tẩy Tủy Đan để đặt lại cây kỹ năng.</div>
+    <div class="strip" style="border-color:#ffd76a;border-left-color:#ffd76a;margin-bottom:10px"><div style="font-size:36px" class="gold">Đêm dơi <span class="soft" style="font-size:26px;float:right">Chưa thắng</span></div>
+      <div style="font-size:28px">Dơi đông gấp ba, mỗi phút một bầy 60 con.</div><div class="soft" style="font-size:26px">Ải 8 · 3 phút · Tẩy Tủy Đan +2 / +1</div></div>
+    <div class="strip" style="border-left-color:#5a3e30;color:#8a7a8a;margin-bottom:10px"><div style="font-size:36px">🔒 Mùa nấm nở</div><div style="font-size:26px">Mở khi vượt Ải 12 · nấm bắn đông gấp ba</div></div>
+    <div class="strip" style="border-left-color:#5a3e30;color:#8a7a8a"><div style="font-size:36px">🔒 Hội tinh anh</div><div style="font-size:26px">Mở khi vượt Ải 15 · mỗi 20 giây ba quái tinh anh</div></div>
+  </div>
+  <div class="pan" style="left:936px;top:124px;width:576px;height:560px;padding:18px 28px">
+    <h2 style="font-size:48px">Đêm dơi</h2><div class="org" style="font-size:28px">Dựa trên Ải 8 · Đồng cỏ</div>
+    <div style="display:flex;align-items:center;gap:16px;margin:8px 0">
+      <div class="foes"><span><img src="assets/mobile/foe-slime.png"></span><span><img src="assets/mobile/foe-bat.png"></span><span><img src="assets/mobile/foe-goblin.png"></span></div>
+      <span style="margin-left:auto;font-size:32px">⏱ <span class="gold">03:00</span></span></div>
+    <div class="row"><span class="soft">Độ khó</span><b style="font-size:28px">máu ×2,25 · đòn ×1,42</b></div>
+    <div class="row"><span class="soft">Thắng nhận</span><b style="display:flex;gap:18px;align-items:center"><span><img src="assets/lobby/pill.png" style="vertical-align:middle"> 2</span><span><img src="assets/lobby/coin.png" style="vertical-align:middle"> 60</span></b></div>
+    <div class="deckrow"><span class="btn arr">‹</span><span class="nm gold">Bộ 1</span><span class="btn arr">›</span><div class="mini" id="deckmini2"></div></div>
+    <div class="go" style="left:28px;right:28px;bottom:24px;height:104px">Vào trận ▸</div>
+  </div>
+</section>
+
+<!-- ============ Sảnh: chiêu khởi đầu + Xem đủ chỉ số ============ -->
+<section id="lobby" hidden>
+  <div class="scr"></div>
+  <div class="top"><div class="back"><i></i></div><h1>Nhân vật 1</h1><div class="purse"><span><img src="assets/lobby/coin.png">545</span><span><img src="assets/lobby/gem.png">142</span><span><img src="assets/lobby/essence.png">24</span></div><div class="gear"><img src="assets/mobile/hud-gear.png" style="width:40px"></div></div>
+  <div class="pan" style="left:48px;top:124px;width:520px;height:440px;text-align:center;padding-top:16px">
+    <h2 style="font-size:48px">Kiếm sĩ</h2><div class="soft" style="font-size:30px">đã qua Ải 10</div>
+    <img src="assets/lobby/knight.png" style="width:288px;height:288px;margin-top:8px"></div>
+  <div class="pan" style="left:596px;top:124px;width:520px;height:440px;padding:12px 28px" id="lstats"></div>
+  <div class="pan" style="left:1144px;top:124px;width:368px;height:206px;padding:14px 20px;font-size:28px;line-height:1.1">
+    <div class="org" style="font-size:32px">Bất khuất</div>Khi máu dưới 30%: +25% sát thương, nhận ít hơn 30% sát thương.</div>
+  <div class="pan" style="left:1144px;top:342px;width:368px;height:222px;padding:14px 20px;font-size:28px;line-height:1.1">
+    <div style="display:flex;align-items:center;gap:10px"><img class="vec" src="assets/runend/saber-slash.svg" style="width:40px;height:40px"><span class="org" style="font-size:32px">Chém kiếm</span><span class="soft" style="font-size:24px;margin-left:auto">khởi đầu</span></div>
+    Tự chém một nhát kiếm ngắn về phía quái gần nhất. Mỗi cấp: +20% sát thương. Cấp 4: gây cháy máu.</div>
+  <div class="tabs" id="ltabs"></div>
+  <div class="go" style="right:48px;bottom:20px;width:340px;height:140px;font-size:56px">Lên đường ▸</div>
+</section>
+
+<!-- ============ Bộ thẻ: mô tả thẻ đang chọn, thanh điểm hiếm, đặt tên, tỉ lệ thẻ ============ -->
+<section id="deck" hidden>
+  <div class="scr"></div>
+  <div class="top"><div class="back"><i></i></div><h1>Bộ thẻ</h1><div class="purse"><span><img src="assets/lobby/shard.png">20</span></div><div class="gear"><img src="assets/mobile/hud-gear.png" style="width:40px"></div></div>
+  <div style="position:absolute;left:48px;top:120px;display:flex;gap:10px"><span class="chip on" style="width:120px">Bộ 1</span><span class="chip" style="width:120px">Bộ 2</span><span class="chip" style="width:120px">Bộ 3</span></div>
+  <div class="pan" style="left:48px;top:200px;width:720px;height:484px;padding:16px 20px">
+    <div style="display:flex;gap:8px;margin-bottom:12px"><span class="chip on" style="width:130px">Chiêu</span><span class="chip" style="width:130px">Chỉ số</span><span class="chip" style="width:200px">Lọc: Tất cả</span></div>
+    <div id="dgrid" style="display:grid;grid-template-columns:repeat(7,84px);gap:12px"></div>
+  </div>
+  <div class="pan" style="left:792px;top:120px;width:720px;height:564px;padding:16px 24px">
+    <div style="display:flex;align-items:center;gap:12px"><span class="box" style="flex:1;font-size:32px;height:60px;padding:8px 14px">Bộ 1</span><span class="btn" style="height:60px;padding:0 18px;font-size:28px;border-color:#5a3e30">Đặt tên</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:28px;margin-top:10px"><span>Chiêu 8/8 · Chỉ số 6/6</span><span>Điểm hiếm <span class="gold">6/9</span></span></div>
+    <div class="bar" style="margin:6px 0 12px"><i style="width:67%"></i></div>
+    <div class="box" style="height:178px;font-size:28px;line-height:1.12">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px"><img class="vec" src="assets/runend/saber-slash.svg" style="width:44px;height:44px"><span class="org" style="font-size:34px">Chém kiếm</span><span class="soft" style="margin-left:auto;font-size:26px">Thường · trong bộ</span></div>
+      Tự chém một nhát kiếm ngắn về phía quái gần nhất. Mỗi cấp: +20% sát thương. Cấp 4: gây cháy máu.</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px">
+      <span class="btn" style="height:64px;font-size:28px;border-color:#5a3e30">Cây thẻ</span><span class="btn" style="height:64px;font-size:28px;border-color:#5a3e30">Mặc định</span>
+      <span class="btn" style="height:64px;font-size:28px;border-color:#5a3e30">Chép bộ</span><span class="btn" style="height:64px;font-size:28px;border-color:#5a3e30">Tỉ lệ thẻ</span></div>
+    <div class="go" style="left:24px;right:24px;bottom:20px;height:96px;font-size:48px">Dùng bộ này ▸</div>
+  </div>
+</section>
+
+<!-- ============ Trang bị: tab Chỉ số ở cột trái (tổng chỉ số nhân vật) ============ -->
+<section id="equip" hidden>
+  <div class="scr"></div>
+  <div class="top"><div class="back"><i></i></div><h1>Trang bị</h1><div class="purse"><span><img src="assets/lobby/coin.png">545</span></div><div class="gear"><img src="assets/mobile/hud-gear.png" style="width:40px"></div></div>
+  <div class="pan" style="left:48px;top:120px;width:400px;height:576px;padding:16px 20px">
+    <div style="display:flex;gap:8px;margin-bottom:10px"><span class="chip" style="flex:1">Đồ mặc</span><span class="chip on" style="flex:1">Chỉ số</span></div>
+    <div id="estats"></div>
+  </div>
+  <div class="pan" style="left:472px;top:120px;width:516px;height:576px;padding:14px 24px">
+    <h2 style="font-size:34px">Túi · Áo (4)</h2>
+    <div style="display:flex;gap:14px;margin-top:10px"><span class="cell on"><img src="assets/runend/steel_chest.png"></span><span class="cell"><img src="assets/runend/steel_chest.png"></span></div></div>
+  <div class="pan" style="left:1012px;top:120px;width:500px;height:576px;padding:16px 24px">
+    <h2 style="font-size:40px">Giáp ngực thép</h2><div class="soft" style="font-size:28px">Hiếm · Áo</div>
+    <div style="font-size:28px;margin-top:8px">Giáp +5, Máu tối đa +34.</div>
+    <div class="row"><img src="assets/lobby/heart.png"><span>Máu tối đa</span><b>118 → <span class="green">152 ▲</span></b></div>
+    <div class="row"><img src="assets/lobby/shield.png"><span>Giáp</span><b>1 → <span class="green">6 ▲</span></b></div>
+    <div class="go" style="left:24px;right:24px;bottom:20px;height:104px">Mặc ▸</div></div>
+</section>
+
+<!-- ============ Nhân vật trong trận: dòng "gốc + thẻ" dưới chỉ số, dải chiêu có số liệu ============ -->
+<section id="character" hidden>
+  <div class="field"></div><div class="dim"></div>
+  <h1 style="position:absolute;left:48px;top:14px;font-size:52px;font-weight:normal" class="gold">Nhân vật · Kiếm sĩ · Cấp 1</h1>
+  <div class="btn" style="position:absolute;right:48px;top:12px;width:260px;height:68px;border-color:#ffd76a">Quay lại</div>
+  <div style="position:absolute;left:48px;top:92px;width:520px;height:600px;overflow:hidden" id="cstats"></div>
+  <div style="position:absolute;left:600px;top:92px;width:912px;height:600px;overflow:hidden" id="cskills"></div>
+</section>
+
+<!-- ============ Lên cấp: dòng tỉ lệ độ hiếm ============ -->
+<section id="levelup" hidden>
+  <div class="field"></div><div class="dim"></div>
+  <h1 style="position:absolute;left:48px;top:20px;font-size:56px;font-weight:normal" class="gold">Lên cấp 1! Chạm một dải để chọn</h1>
+  <div style="position:absolute;left:48px;top:84px;font-size:28px;display:flex;gap:22px">
+    <span style="color:#9a9a9a">● Thường 70%</span><span style="color:#4a90e0">◆ Hiếm 20%</span><span style="color:#b060e8">◆ Sử thi 7%</span><span style="color:#f0b030">★ Huyền thoại 3%</span></div>
+  <div id="lstrips" style="position:absolute;left:48px;top:126px;width:1184px"></div>
+  <div style="position:absolute;right:48px;top:126px;width:260px;display:flex;flex-direction:column;gap:14px">
+    <span class="btn" style="height:66px;border-color:#5a3e30">Ẩn bảng</span><span class="btn" style="height:66px;border-color:#5a3e30">Nhân vật</span>
+    <span class="btn" style="height:128px;flex-direction:column">Đổi<small class="gold" style="font-size:26px">x2</small></span>
+    <span class="btn" style="height:128px;flex-direction:column">Loại<small class="gold" style="font-size:26px">x1</small></span>
+    <span class="btn" style="height:128px;flex-direction:column">Bỏ qua<small class="gold" style="font-size:26px">x2 · +10 vàng</small></span></div>
+</section>
+
+<!-- ============ Mốc cấp: ghi chú chỉ trong trận này ============ -->
+<section id="milestone" hidden>
+  <div class="field"></div><div class="dim"></div>
+  <h1 style="position:absolute;left:48px;top:20px;font-size:56px;font-weight:normal" class="gold">Mốc cấp 7! Chọn một phần thưởng</h1>
+  <div class="org" style="position:absolute;left:48px;top:84px;font-size:28px">Chỉ có tác dụng trong trận này.</div>
+  <div id="mstrips" style="position:absolute;left:48px;top:126px;width:1184px"></div>
+  <div style="position:absolute;right:48px;top:126px;width:260px;display:flex;flex-direction:column;gap:14px">
+    <span class="btn" style="height:66px;border-color:#5a3e30">Ẩn bảng</span><span class="btn" style="height:66px;border-color:#5a3e30">Nhân vật</span></div>
+</section>
+
+<!-- ============ Cửa hàng giữa trận ============ -->
+<section id="shop" hidden>
+  <div class="field"></div><div class="dim"></div>
+  <h1 style="position:absolute;left:48px;top:20px;font-size:56px;font-weight:normal" class="gold">Thương nhân lang thang</h1>
+  <div style="position:absolute;left:48px;top:86px;font-size:30px" class="soft">Trả bằng vàng nhặt trong trận · bạn có <img src="assets/lobby/coin.png" style="width:28px;vertical-align:middle"> <span class="gold">40</span></div>
+  <div id="wares" style="position:absolute;left:48px;top:136px;width:1464px;display:grid;grid-template-columns:1fr 1fr;gap:20px"></div>
+  <div class="btn" style="position:absolute;right:48px;bottom:24px;width:420px;height:104px;font-size:40px">Rời đi</div>
+</section>
+
+<!-- ============ Tế đàn ============ -->
+<section id="altar" hidden>
+  <div class="field"></div><div class="dim"></div>
+  <div class="pan" style="left:330px;top:120px;width:900px;height:340px;padding:30px 40px;text-align:center;border-color:#ff5a6a">
+    <h2 style="font-size:60px;color:#ff8a8a">Tế đàn</h2>
+    <div style="font-size:40px;margin-top:24px">Hiến <span class="red">25% máu hiện tại</span>:</div>
+    <div style="font-size:44px;margin-top:6px" class="gold">nhận 60 vàng</div>
+    <div class="soft" style="font-size:28px;margin-top:20px">Máu: 128 → 96</div>
+  </div>
+  <div class="btn" style="position:absolute;left:330px;top:500px;width:430px;height:112px;font-size:44px">Bỏ qua</div>
+  <div class="go" style="left:800px;top:500px;width:430px;height:112px">Hiến ▸</div>
+</section>
+
+<script>
+const s = new URLSearchParams(location.search).get("s") || "stage";
+document.getElementById(s).hidden = false;
+const R = "assets/runend/", L = "assets/lobby/";
+const SK = ["saber-slash", "whirlwind", "earth-crack", "quick-slash", "spear-hook", "shield-bounces", "sonic-shout"];
+const set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
+set("nodes", Array.from({ length: 10 }, (_, i) => `<div style="height:180px;background:${i == 9 ? "#3a2636" : "#1d1420"};border:4px solid ${i == 9 ? "#ffd76a" : "#5a3e30"};display:flex;align-items:center;justify-content:center;font-size:34px;color:#ffd76a">${i == 9 ? "Trùm" : "Ải " + (i + 1)}</div>`).join(""));
+const mini = SK.slice(0, 6).map(n => `<img class="vec" src="${R}${n}.svg">`).join("") + `<span class="soft" style="font-size:28px">+8</span>`;
+set("deckmini", mini); set("deckmini2", mini);
+set("foestats", [["foe-slime", "Thạch Nhầy", 157, 22], ["foe-bat", "Dơi", 70, 14], ["foe-goblin", "Yêu Tinh", 296, 38], ["foe-knight", "Hiệp sĩ đen", 520, 44], ["foe-slime", "Hồn Đầm", 261, 14], ["foe-goblin", "Cóc Chúa", 82783, 60]]
+  .map((f, k) => `<div class="box" style="display:flex;align-items:center;gap:12px;height:76px;padding:6px 12px;${k == 5 ? "border-color:#c8361e" : ""}"><img src="assets/mobile/${f[0]}.png" style="width:52px;height:52px"><div><div style="font-size:28px;${k == 5 ? "color:#ff8a8a" : ""}">${f[1]}</div><div class="soft" style="font-size:26px">♥${f[2]} · ⚔${f[3]}</div></div></div>`).join(""));
+set("timeline", [["00:15", "Yêu Tinh bắt đầu xuất hiện"], ["00:20", "Cóc Độc bắt đầu xuất hiện"], ["00:40", "3 Yêu Tinh tinh anh", 1], ["01:00", "Hồn Đầm bắt đầu xuất hiện"], ["01:30", "3 Dơi tinh anh", 1], ["02:50", "3 Yêu Tinh tinh anh", 1], ["04:00", "3 Thạch Nhầy tinh anh", 1], ["05:00", "Trùm: Cóc Chúa", 1]]
+  .map(t => `<div class="tl" style="height:54px;font-size:30px;border-bottom:2px solid #3a2636"><em style="font-size:30px">${t[0]}</em><span class="${t[2] ? "red" : ""}">${t[1]}</span></div>`).join(""));
+const LS = [["heart", "Máu", "118"], ["sword", "Sát thương", "20"], ["shield", "Giáp", "1 (-6%)"], ["boot", "Tốc độ", "158"], ["star", "Chí mạng", "5%"], ["haste", "Hồi chiêu", "0%"]];
+set("lstats", LS.map(r => `<div class="row" style="height:56px;font-size:32px"><img src="${L}${r[0]}.png"><span>${r[1]}</span><b>${r[2]}</b></div>`).join("")
+  + `<div class="btn" style="height:60px;margin-top:10px;font-size:28px;border-color:#5a3e30">Xem đủ chỉ số ▸</div>`);
+set("ltabs", [["equipment", "Trang bị"], ["tree", "Kỹ năng"], ["deck", "Bộ thẻ"], ["gacha", "Quay đồ"], ["missions", "Nhiệm vụ"], ["album", "Album"]].map(t => `<div class="tab"><img class="vec" src="assets/mobile/nav_${t[0]}.svg">${t[1]}</div>`).join(""));
+const rim = ["#b8b2a0", "#b8b2a0", "#b8b2a0", "#5aa0ff", "#5aa0ff", "#5aa0ff", "#5aa0ff", "#b060e8", "#b060e8", "#b060e8", "#b060e8", "#f0b030", "#f0b030", "#f0b030"];
+set("dgrid", rim.map((c, k) => `<span class="cell${k == 0 ? " on" : ""}" style="${k ? "border-color:" + c : ""}"><img class="vec" src="${R}${SK[k % 7]}.svg">${k < 9 ? '<span style="position:absolute;right:2px;top:-6px;font-size:26px;color:#7ae07a">✓</span>' : ""}</span>`).join(""));
+const ES = [["heart", "Máu tối đa", "118"], ["sword", "Sát thương", "20"], ["shield", "Giáp", "1"], ["boot", "Tốc độ chạy", "158"], ["haste", "Hồi chiêu", "×1,00"], ["reach", "Vùng đánh", "×1,00"], ["regen", "Hồi máu", "0,0/giây"], ["magnet", "Tầm hút", "×1,10"]];
+set("estats", ES.map(r => `<div class="row" style="height:56px"><img src="${L}${r[0]}.png"><span>${r[1]}</span><b>${r[2]}</b></div>`).join(""));
+const CS = [["Máu tối đa", "128", "gốc 100 · thẻ +20 · đồ +8"], ["Sát thương", "28", "gốc 20 · +30% · nội tại +35%"], ["Chí mạng", "5%", "gốc 5%"], ["Hồi chiêu", "-40% (tối đa)", "gốc 0% · thẻ -40% · đồ -25%", 1], ["Vùng đánh", "×1,30", "gốc ×1,00 · thẻ +45% · đồ -10%", 1], ["Tốc độ chạy", "233", "gốc 150 · +20% · +30%", 1], ["Hồi máu", "8,0/s", "gốc 0 · thẻ +1 · đồ +7", 1]];
+set("cstats", `<h2 style="font-size:36px">Chỉ số</h2>` + CS.map(r => `<div style="border-bottom:2px solid #3a2636;padding:4px 0"><div style="display:flex;font-size:30px"><span>${r[0]}</span><b style="margin-left:auto;font-weight:normal" class="${r[3] ? "green" : ""}">${r[1]}</b></div><div class="soft" style="font-size:24px">${r[2]}</div></div>`).join(""));
+const CK = [["saber-slash", "Chém kiếm", 3, "58 · 0,41 s · vùng ×1,30", "Sát thương +125% · Hồi chiêu -52% · Vùng +45%"], ["whirlwind", "Lốc xoáy", 2, "38 · 2,88 s · vùng ×2,35 · x6 lần", "Sát thương +115% · Hồi chiêu -52% · Vùng +65%"], ["earth-crack", "Đất nứt", 4, "161 · 3,15 s · vùng ×1,72 · x3 lần", "Sát thương +165% · Làm chậm 1,5 s · Choáng 0,5 s"]];
+set("cskills", `<h2 style="font-size:36px">Chiêu thức</h2>` + CK.map(c => `<div class="strip" style="margin-bottom:12px;display:flex;gap:18px;align-items:center"><img class="vec" src="${R}${c[0]}.svg" style="width:72px;height:72px"><div style="flex:1"><div style="font-size:34px">${c[1]} <span style="margin-left:10px">${[1, 2, 3, 4, 5].map(i => `<i class="pip${i <= c[2] ? " f" : ""}"></i>`).join("")}</span></div><div class="gold" style="font-size:30px">${c[3]}</div><div class="soft" style="font-size:26px">${c[4]}</div></div></div>`).join(""));
+const LU = [["broadsword.svg", "Mài kiếm", "Chỉ số · Thường · Mới", "+15% sát thương mọi đòn.", "17 → 20"], ["../runend/quick-slash.svg", "Chém quét", "Chiêu · Thường · Mới · ★ Bậc I", "Quét một đường kiếm nửa vòng phía trước…", "– → 29"], ["../runend/saber-slash.svg", "Chém kiếm", "Chiêu · Thường · Cấp 1 → 2 · ★ Bậc II", "Tự chém một nhát kiếm ngắn về phía quái gần…", "27 → 31"]];
+set("lstrips", LU.map((u, k) => `<div class="strip" style="height:180px;margin-bottom:12px;display:flex;align-items:center;gap:30px;padding-left:40px;${k ? "" : "border-color:#ffd76a;border-left-color:#9a9a9a"}${k ? ";border-left-color:#9a9a9a" : ""}"><img class="vec" src="assets/levelup/${u[0]}" style="width:96px;height:96px"><div style="flex:1"><div style="font-size:48px">${u[1]}</div><div class="soft" style="font-size:28px">${u[2]}</div><div style="font-size:28px">${u[3]}</div></div><div style="text-align:right"><div style="font-size:30px">Sát thương</div><div style="font-size:52px">${u[4].replace(/→ (\S+)/, '→ <span class="green">$1</span>')}</div></div></div>`).join(""));
+const MS = [["Trường lực", "Nội tại · Vùng phép +20%."], ["Lôi ấn", "Thẻ đặc biệt · Mỗi 6 giây: sét đánh 6 quái gần nhất…"], ["Hoả y", "Thẻ đặc biệt · Quái quanh người liên tục bị cháy…"], ["Khát máu", "Nội tại · Hạ tinh anh hoặc boss: hồi 20% máu tối đa."]];
+set("mstrips", MS.map((m, k) => `<div class="strip" style="height:126px;margin-bottom:12px;display:flex;align-items:center;gap:30px;padding-left:36px;${k ? "" : "border-color:#ffd76a"}"><img class="vec" src="assets/levelup/crossed-swords.svg" style="width:72px;height:72px"><div><div style="font-size:42px">${m[0]}</div><div class="soft" style="font-size:28px">${m[1]}</div></div></div>`).join(""));
+set("wares", [["haste", "Rune tốc độ 30 giây", "Chạy nhanh hơn, hồi chiêu nhanh hơn", 25, 1], ["shield", "Giáp đá 15 giây", "Giảm mọi sát thương nhận vào", 30, 1], ["star", "Một rương báu", "Mở ngay: một nâng cấp ngẫu nhiên", 70, 0], ["deck", "+2 lượt Đổi thẻ", "Dùng khi lên cấp", 30, 1]]
+  .map(w => `<div class="pan" style="position:relative;height:190px;padding:18px 24px;display:flex;align-items:center;gap:24px;${w[4] ? "" : "opacity:.55"}"><img src="${L}${w[0]}.png" style="width:80px;height:80px" onerror="this.src='assets/mobile/nav_${w[0]}.svg';this.className='vec'"><div style="flex:1"><div style="font-size:38px">${w[1]}</div><div class="soft" style="font-size:28px">${w[2]}</div></div><div class="btn" style="width:190px;height:88px;font-size:34px;gap:8px;${w[4] ? "" : "border-color:#5a3e30;color:#8a7a8a"}"><img src="${L}coin.png" style="width:30px">${w[3]}</div></div>`).join(""));
+</script>
+</body>
+</html>

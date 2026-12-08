@@ -81,3 +81,24 @@ cao ~56 px. Giữ phong cách phone đã chọn (sơn mài, viền vàng); ba h�
 1. **Hai trang**: tab Tổng kết / Chiêu / Nhận vào; trang Tổng kết là 6 số + ô phần thưởng; bảng chiêu ở trang riêng.
 2. **Kết quả trái, bảng chiêu phải**: bảng còn 3 cột (thanh, sát thương, %); chạm một dòng mở Trúng/Hạ/DPS.
 3. **Chiêu mạnh nhất**: 6 số | chiêu đứng đầu phóng to | phần thưởng; bảng đủ mở bằng nút "Bảng chiêu".
+
+## Phần còn thiếu so với PC (kế hoạch Android, người dùng 2026-12-08: "Còn gì thì làm hết đi")
+
+Không phải thiết kế lại: thêm phần bản PC có mà phone thiếu vào đúng phong cách phone đã chọn (hướng 1 Thanh đáy).
+Một đề xuất cho mỗi màn trong `screen-mobile-gaps.html?s=…`; dữ liệu lấy từ ảnh PC của `production/ui/`.
+
+| Màn (`s=`) | Thêm gì |
+|---|---|
+| stage | nút **Chi tiết ▸**, phần thưởng có icon, dòng **Độ khó** (máu / đòn / quái), hàng **chọn bộ thẻ** ‹ Bộ 1 › |
+| detail | trang Chi tiết kiểu phone: chỉ số từng quái (trùm viền đỏ), diễn biến theo mốc thời gian, sự kiện |
+| trials | mô tả luật từng thử thách, quái, độ khó, phần thưởng có icon, chọn bộ thẻ |
+| lobby | ô **chiêu khởi đầu** và mô tả dưới nội tại; nút **Xem đủ chỉ số** |
+| deck | nút **Đặt tên**, **thanh điểm hiếm**, mô tả thẻ đang chọn, nút **Tỉ lệ thẻ** |
+| equip | tab **Chỉ số** ở cột trái: tổng chỉ số nhân vật khi mặc đồ |
+| character | dòng nhỏ "gốc · thẻ · đồ" dưới từng chỉ số; dải chiêu có số liệu (sát thương, hồi chiêu, vùng, cấp ■■□) |
+| levelup | dòng **tỉ lệ độ hiếm** dưới tiêu đề |
+| milestone | ghi chú "Chỉ có tác dụng trong trận này." |
+| shop | cửa hàng giữa trận: 4 thẻ hàng lớn (icon, tên, mô tả, giá); món không đủ vàng mờ đi; nút Rời đi |
+| altar | tế đàn: một lời đề nghị chữ lớn, máu trước → sau; Bỏ qua / Hiến |
+
+Tham khảo: các màn này đã có tham khảo ở bản PC (`design/ux/*.md` của game); phần mới chỉ là đưa cùng thông tin sang khổ phone.

@@ -1027,6 +1027,94 @@
           "shot": "screen-mobile-runend-3.png"
         }
       ]
+    },
+    {
+      "id": "mobile-gaps",
+      "title": "Mobile · Phần còn thiếu so với PC (mỗi view một màn)",
+      "spec": "specs/mobile.md",
+      "size": [
+        1560,
+        720
+      ],
+      "views": [
+        {
+          "label": "1 · Chọn ải",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=stage",
+          "shot": "screen-mobile-gaps-stage.png"
+        },
+        {
+          "label": "2 · Chi tiết ải",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=detail",
+          "shot": "screen-mobile-gaps-detail.png"
+        },
+        {
+          "label": "3 · Thử thách",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=trials",
+          "shot": "screen-mobile-gaps-trials.png"
+        },
+        {
+          "label": "4 · Sảnh",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=lobby",
+          "shot": "screen-mobile-gaps-lobby.png"
+        },
+        {
+          "label": "5 · Bộ thẻ",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=deck",
+          "shot": "screen-mobile-gaps-deck.png"
+        },
+        {
+          "label": "6 · Trang bị",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=equip",
+          "shot": "screen-mobile-gaps-equip.png"
+        },
+        {
+          "label": "7 · Nhân vật trong trận",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=character",
+          "shot": "screen-mobile-gaps-character.png"
+        },
+        {
+          "label": "8 · Lên cấp",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=levelup",
+          "shot": "screen-mobile-gaps-levelup.png"
+        },
+        {
+          "label": "9 · Mốc cấp",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=milestone",
+          "shot": "screen-mobile-gaps-milestone.png"
+        },
+        {
+          "label": "10 · Cửa hàng giữa trận",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=shop",
+          "shot": "screen-mobile-gaps-shop.png"
+        },
+        {
+          "label": "11 · Tế đàn",
+          "note": "đề xuất bổ sung, xem specs/mobile.md",
+          "page": "screen-mobile-gaps.html",
+          "query": "s=altar",
+          "shot": "screen-mobile-gaps-altar.png"
+        }
+      ]
     }
   ]
 }
