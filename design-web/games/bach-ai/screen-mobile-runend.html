@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mobile · Tổng kết trận</title>
+<!-- Android plan 2026-12-08 (step 0: the phone end panel is the PC panel shrunk, ~10 px text). Three directions,
+     ?d=1|2|3, all in the chosen phone style (lacquer, gold rim, specs/mobile.md). Data: runend-data.js. -->
+<style>
+@font-face { font-family: "VT323"; src: url("../../fonts/VT323-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1560px; height: 720px; overflow: hidden; background: #000; font-family: "VT323", monospace; color: #f3e6c8; }
+img { image-rendering: pixelated; }
+img.vec { image-rendering: auto; }
+[hidden] { display: none !important; }
+.field { position: absolute; inset: 0; background: url("assets/levelup/field-clean.png") center / cover; }
+.dim { position: absolute; inset: 0; background: rgba(10, 6, 14, .78); }
+.pan { position: absolute; background: #261a2a; border: 4px solid #c8962a; box-shadow: inset 0 0 0 4px #3a2636; }
+.btn { position: absolute; display: flex; align-items: center; justify-content: center; background: #2a1f2e; border: 4px solid #c8962a;
+  color: #f3e6c8; font-size: 40px; height: 104px; }
+.go { background: #c8361e; border: 6px solid #ffd76a; box-shadow: 0 8px 0 #6a160e; color: #fff4d0; font-size: 48px; }
+h1 { font-weight: normal; color: #ffd76a; }
+.sub { color: #c8b8a8; }
+.gold { color: #ffd76a; }
+/* a reward chip: icon, big number, small name */
+.chip { display: flex; align-items: center; gap: 12px; height: 76px; padding: 0 16px; background: #1d1420; border: 3px solid #5a3e30; font-size: 36px; }
+.chip img { width: 44px; height: 44px; }
+.chip small { font-size: 26px; color: #c8b8a8; margin-left: auto; }
+/* a stat line */
+.st { display: flex; align-items: center; gap: 14px; height: 58px; font-size: 32px; border-bottom: 2px dashed #5a3e30; }
+.st img { width: 36px; height: 36px; }
+.st b { margin-left: auto; font-weight: normal; color: #ffd76a; }
+/* a skill row: icon, name, bar, damage, share */
+.sk { display: grid; align-items: center; gap: 14px; height: 64px; font-size: 32px; border-bottom: 2px solid #3a2636; }
+.sk img { width: 44px; height: 44px; }
+.sk .bar { height: 14px; background: #1d1420; } .sk .bar i { display: block; height: 100%; background: #c8962a; }
+.sk.top { color: #ffd76a; } .sk.top .bar i { background: #ffd76a; }
+.sk .r { text-align: right; }
+.hd { font-size: 26px; color: #8a7a8a; border-bottom: none; height: 36px; }
+.tabs { display: flex; gap: 8px; }
+.tabs span { flex: 1; height: 72px; display: flex; align-items: center; justify-content: center; font-size: 30px; white-space: nowrap; border: 3px solid #5a3e30; color: #8a7a8a; background: #1d1420; }
+.tabs span.on { background: #c8962a; color: #1d1420; border-color: #ffd76a; }
+#d3rw .chip { height: 50px; font-size: 30px; }
+</style>
+<script src="runend-data.js"></script>
+</head>
+<body>
+<div class="field"></div><div class="dim"></div>
+
+<!-- 1 · Hai trang: Tổng kết | Chiêu, tab lớn trên cùng; mỗi trang chữ ≥ 32 px, không có cột nhỏ -->
+<section id="d1" hidden>
+  <h1 style="position:absolute;left:48px;top:20px;font-size:64px" class="t"></h1>
+  <div class="sub s1" style="position:absolute;left:48px;top:92px;font-size:30px"></div>
+  <div class="tabs" style="position:absolute;right:48px;top:28px;width:640px"><span class="on">Tổng kết</span><span>Chiêu</span><span>Nhận vào</span></div>
+  <div class="pan" style="left:48px;top:140px;width:700px;height:420px;padding:20px 28px" id="d1st"></div>
+  <div class="pan" style="left:772px;top:140px;width:740px;height:420px;padding:20px 28px">
+    <div style="font-size:30px;color:#ff9a6a;margin-bottom:12px">Nhận được</div>
+    <div id="d1rw" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+  </div>
+  <div class="btn" style="left:48px;top:584px;width:400px">Chơi lại</div>
+  <div class="btn" style="left:472px;top:584px;width:400px">Về sảnh</div>
+  <div class="btn go" style="left:896px;top:584px;width:616px">Ải tiếp ▶</div>
+</section>
+
+<!-- 2 · Kết quả trái, bảng chiêu phải: chỉ 3 cột (thanh, sát thương, %); chạm một dòng mở Trúng/Hạ/DPS -->
+<section id="d2" hidden>
+  <div class="pan" style="left:48px;top:24px;width:520px;height:672px;padding:24px 28px">
+    <h1 class="t" style="font-size:60px;line-height:1"></h1>
+    <div class="sub" style="font-size:28px;margin:8px 0 10px">Kiếm sĩ · cấp 21 · 05:00</div>
+    <div id="d2st"></div>
+    <div id="d2rw" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"></div>
+  </div>
+  <div class="pan" style="left:592px;top:24px;width:920px;height:536px;padding:18px 28px">
+    <div class="tabs" style="margin-bottom:10px"><span class="on">Gây ra</span><span>Nhận vào</span><span>Hồi máu</span><span>Theo thời gian</span></div>
+    <div id="d2tb"></div>
+  </div>
+  <div class="btn" style="left:592px;top:584px;width:260px">Chơi lại</div>
+  <div class="btn" style="left:868px;top:584px;width:260px">Về sảnh</div>
+  <div class="btn go" style="left:1144px;top:584px;width:368px">Ải tiếp ▶</div>
+</section>
+
+<!-- 3 · Chiêu mạnh nhất: kết quả + chiêu đứng đầu phóng to giữa, phần thưởng là dải ô lớn; bảng đủ ở nút "Bảng chiêu" -->
+<section id="d3" hidden>
+  <h1 class="t" style="position:absolute;left:0;right:0;top:16px;text-align:center;font-size:72px"></h1>
+  <div class="sub s1" style="position:absolute;left:0;right:0;top:96px;text-align:center;font-size:30px"></div>
+  <div class="pan" style="left:48px;top:148px;width:440px;height:412px;padding:20px 24px" id="d3st"></div>
+  <div class="pan" style="left:512px;top:148px;width:536px;height:412px;padding:20px 28px;text-align:center" id="d3mvp"></div>
+  <div class="pan" style="left:1072px;top:148px;width:440px;height:412px;padding:20px 24px">
+    <div style="font-size:30px;color:#ff9a6a;margin-bottom:6px">Nhận được</div>
+    <div id="d3rw" style="display:grid;gap:6px"></div>
+  </div>
+  <div class="btn" style="left:48px;top:584px;width:300px">Chơi lại</div>
+  <div class="btn" style="left:364px;top:584px;width:300px">Về sảnh</div>
+  <div class="btn" style="left:680px;top:584px;width:340px">Bảng chiêu</div>
+  <div class="btn go" style="left:1036px;top:584px;width:476px">Ải tiếp ▶</div>
+</section>
+
+<script>
+const d = new URLSearchParams(location.search).get("d") || "1";
+document.getElementById("d" + d).hidden = false;
+const title = RUN.win ? `Vượt ải ${RUN.stage}!` : `Thất bại · Ải ${RUN.stage}`;
+document.querySelectorAll(".t").forEach(e => e.textContent = title);
+document.querySelectorAll(".s1").forEach(e => e.textContent = `${RUN.name} · cấp ${RUN.level} · ${RUN.time} · ${RUN.best}`);
+const L = "assets/lobby/";
+const stats = [[L+"star.png","Thời gian",RUN.time],[L+"star.png","Cấp",RUN.level],[L+"sword.png","Quái hạ",RUN.kills],
+  [L+"blade.png","Tổng sát thương",RUN.total],[L+"heart.png","Sát thương nhận",RUN.taken],[L+"regen.png","Máu đã hồi",RUN.healed]];
+const stHtml = (n) => stats.slice(0, n).map(s => `<div class="st"><img src="${s[0]}"><span>${s[1]}</span><b>${s[2]}</b></div>`).join("");
+const rwHtml = (full) => RUN.rewards.map(r => `<div class="chip"><img src="${r.icon}">${r.n}<small>${r.t}</small></div>`).join("")
+  + RUN.gear.map(g => `<div class="chip" style="${full ? "grid-column:1/-1;" : ""}border-color:${g.r}"><img src="${g.icon}">${g.t}<small>trang bị</small></div>`).join("");
+const mx = RUN.skills[0][2];
+if (d === "1") {
+  document.getElementById("d1st").innerHTML = stHtml(6) + "";
+  document.getElementById("d1rw").innerHTML = rwHtml(true);
+}
+if (d === "2") {
+  document.getElementById("d2st").innerHTML = stHtml(3);
+  document.getElementById("d2rw").innerHTML = RUN.rewards.map(r => `<div class="chip" style="height:60px;font-size:30px"><img src="${r.icon}">${r.n}<small>${r.t}</small></div>`).join("")
+    + RUN.gear.map(g => `<div class="chip" style="height:60px;font-size:30px;grid-column:1/-1;border-color:${g.r}"><img src="${g.icon}">${g.t}</div>`).join("");
+  const cols = "grid-template-columns:44px 260px 1fr 120px 90px";
+  document.getElementById("d2tb").innerHTML = `<div class="sk hd" style="${cols};height:30px"><span></span><span>Chiêu</span><span></span><span class="r">Sát thương</span><span class="r">%</span></div>`
+    + RUN.skills.map((s, k) => `<div class="sk${k ? "" : " top"}" style="${cols};height:54px"><img class="vec" src="${ico(s[1])}"><span>${s[0]}</span><div class="bar"><i style="width:${s[2] / mx * 100}%"></i></div><span class="r">${s[2]}</span><span class="r">${s[3]}%</span></div>`).join("");
+}
+if (d === "3") {
+  document.getElementById("d3st").innerHTML = stHtml(6);
+  const s = RUN.skills[0];
+  document.getElementById("d3mvp").innerHTML = `<div style="font-size:30px;color:#ff9a6a">Chiêu mạnh nhất</div>
+    <img class="vec" src="${ico(s[1])}" style="width:96px;height:96px;margin:10px auto 4px;display:block">
+    <div style="font-size:52px" class="gold">${s[0]}</div>
+    <div style="font-size:40px;margin-top:6px">${s[2]} sát thương · ${s[3]}%</div>
+    <div class="sub" style="font-size:30px;margin-top:6px">${s[4]} lần trúng · ${s[5]} quái hạ · ${s[6]} DPS</div>
+    <div style="display:flex;justify-content:center;gap:14px;margin-top:14px">${RUN.skills.slice(1, 6).map(t => `<img class="vec" src="${ico(t[1])}" style="width:56px;height:56px;opacity:.75">`).join("")}</div>`;
+  document.getElementById("d3rw").innerHTML = rwHtml(true);
+}
+</script>
+</body>
+</html>

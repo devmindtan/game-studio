@@ -61,3 +61,23 @@ quanh thẻ đang chọn (focus bàn phím), hàng Đổi / Loại / Bỏ qua s�
 1. Ba thẻ lớn: thẻ đang chọn viền theo màu độ hiếm (không còn viền trắng), dòng chỉ số chính to nhất.
 2. Danh sách + chi tiết: chạm dòng để xem, nút **Chọn** đỏ mới nhận thẻ (tránh chạm nhầm).
 3. Dải ngang: chạm dải là chọn; các nút phụ thành cột bên phải.
+
+## Tổng kết trận trên phone (kế hoạch Android 2026-12-08)
+
+Bản cũ: phone hiện nguyên bảng PC thu nhỏ (`06-lose-phone`, `07-win-phone`): bảng chiêu 6 cột chữ ~10 px, nút
+cao ~56 px. Giữ phong cách phone đã chọn (sơn mài, viền vàng); ba hướng khác nhau ở bố cục.
+
+### Tham khảo
+
+- **Archero** (ghi chú phát hành trên [App Store](https://apps.apple.com/app/id1453651052)): vào ải tiếp ngay từ màn
+  kết quả; chạm bất kỳ đâu để bỏ hoạt ảnh kết quả. Học: nút "Ải tiếp" là nút chính, to. Quyết định: nút đỏ góc phải dưới.
+- **Vampire Survivors** bản mobile là bản PC chuyển 1:1 ([Pocket Gamer](https://www.pocketgamer.com/vampire-survivors/review));
+  bảng chỉ số bị cắt khi nhiều vũ khí (specs/run-end.md). Tránh: thu nhỏ bảng PC.
+- **Hades / Brotato** (specs/run-end.md): build là nhân vật chính, phần thưởng là icon. Học: chiêu mạnh nhất và ô thưởng có icon.
+- Không tìm được ảnh chụp màn kết quả trên phone của Survivor.io / Vampire Survivors: phần bố cục là quyết định của mình.
+
+### Hướng (`screen-mobile-runend.html?d=1|2|3`, 1560×720, chữ ≥ 26 px, nút cao 104 px)
+
+1. **Hai trang**: tab Tổng kết / Chiêu / Nhận vào; trang Tổng kết là 6 số + ô phần thưởng; bảng chiêu ở trang riêng.
+2. **Kết quả trái, bảng chiêu phải**: bảng còn 3 cột (thanh, sát thương, %); chạm một dòng mở Trúng/Hạ/DPS.
+3. **Chiêu mạnh nhất**: 6 số | chiêu đứng đầu phóng to | phần thưởng; bảng đủ mở bằng nút "Bảng chiêu".

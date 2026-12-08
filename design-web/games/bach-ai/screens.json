@@ -994,6 +994,38 @@
           "chosen": true
         }
       ]
+    },
+    {
+      "id": "mobile-runend",
+      "title": "Mobile · Tổng kết trận",
+      "spec": "specs/mobile.md",
+      "size": [
+        1560,
+        720
+      ],
+      "views": [
+        {
+          "label": "1 · Hai trang",
+          "note": "tab Tổng kết / Chiêu / Nhận vào; trang đầu: 6 số + ô phần thưởng lớn",
+          "page": "screen-mobile-runend.html",
+          "query": "d=1",
+          "shot": "screen-mobile-runend-1.png"
+        },
+        {
+          "label": "2 · Kết quả + bảng chiêu",
+          "note": "bảng chiêu 3 cột chữ 32 px bên phải; chạm dòng mở Trúng/Hạ/DPS",
+          "page": "screen-mobile-runend.html",
+          "query": "d=2",
+          "shot": "screen-mobile-runend-2.png"
+        },
+        {
+          "label": "3 · Chiêu mạnh nhất",
+          "note": "chiêu đứng đầu phóng to giữa; bảng đủ ở nút Bảng chiêu",
+          "page": "screen-mobile-runend.html",
+          "query": "d=3",
+          "shot": "screen-mobile-runend-3.png"
+        }
+      ]
     }
   ]
 }
