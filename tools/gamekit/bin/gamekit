@@ -546,6 +546,10 @@ miss = [w for w in want if w not in hit]
 if miss:
     sys.exit("no screen named " + ", ".join(miss))
 ' "$spec" "$@")" || die "bad $spec or screen name"
+  # lesson 2026-12-08: a port reshot some variants of a screen, the others kept the old layout in production/ui
+  if [[ $# -gt 0 ]]; then
+    python3 "$KIT/pipeline/ui_siblings.py" "$spec" "$@" >&2 || true
+  fi
   local line name scene frames out bad=0 alog
   alog="$(mktemp)"
   # \x1f, not a tab: tabs are IFS whitespace and an empty scene field would vanish
