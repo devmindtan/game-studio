@@ -6,7 +6,7 @@ long-arrow      Tên xuyên: a long heavy arrow with a white wake (fly_right + 1
 fan-arrow       Tên quạt: a light arrow (fly_right + 16 directions); the game fans several out.
 frost-arrow     Tên băng: an ice-tipped arrow trailing frost (fly_right + 16 directions).
 land-mine       Mìn nổ: a buried mine with a blinking light (armed look, frames 0-3), then it blows (hit 4-7).
-thunder-arrow   Lôi tiễn: an arrow drops from the sky and a lightning bolt follows it down (hit frames 4-7).
+thunder-arrow   Lôi tiễn: Tên dẫn sét, an arrow dives in and arcs crawl along the ground (hit frames 4-7).
 Chạy: gamekit art run <tên>
 """
 TIER_FILE = globals().get("TIER_FILE", __file__)
@@ -160,43 +160,67 @@ def land_mine(tier=0):
     return [("burst", out, 12.0, False, {"hitbox": {"shape": "circle", "center": [C, C], "radius": float(R), "active": [4, 7]}})], (float(C), float(C))
 
 
+def _arrow_slant(c, tip, ang, ln, glow=True):
+    """An arrow with its tip at [tip] pointing along [ang], [ln] px long: shaft, fletching, a big glowing head."""
+    dx, dy = math.cos(ang), math.sin(ang)
+    nx, ny = -dy, dx
+    tx, ty = tip
+    bx, by = tx - dx * ln, ty - dy * ln
+    if glow:
+        c.line(int(bx), int(by), int(tx - dx * 6), int(ty - dy * 6), ZAP[1], 4)
+    c.line(int(bx), int(by), int(tx - dx * 6), int(ty - dy * 6), WOOD[1], 2)
+    c.polygon([(int(tx - dx * 8 + nx * 4), int(ty - dy * 8 + ny * 4)), (int(tx), int(ty)),
+               (int(tx - dx * 8 - nx * 4), int(ty - dy * 8 - ny * 4))], ZAP[2])
+    c.line(int(tx - dx * 6), int(ty - dy * 6), int(tx - dx), int(ty - dy), ZAP[3], 1)
+    for s in (-1, 1):
+        c.line(int(bx + nx * 3 * s), int(by + ny * 3 * s), int(bx + dx * 5), int(by + dy * 5), FEATHER[1], 1)
+
+
+def _arc(c, x0, y0, x1, y1, rng, col, core, steps=4, jit=3):
+    pts = [(x0, y0)]
+    for i in range(1, steps):
+        t = i / steps
+        pts.append((x0 + (x1 - x0) * t + rng.randint(-jit, jit), y0 + (y1 - y0) * t + rng.randint(-jit, jit)))
+    pts.append((x1, y1))
+    for a, b in zip(pts, pts[1:]):
+        c.line(int(a[0]), int(a[1]), int(b[0]), int(b[1]), col, 2)
+        c.line(int(a[0]), int(a[1]), int(b[0]), int(b[1]), core, 1)
+
+
 def thunder_arrow():
+    """Tên dẫn sét (user 2026-12-08 picked direction 1 of lt-dir*, the old sky bolt looked like the mage's Sét đánh):
+    a big arrow wrapped in sparks dives in at a slant, sticks, and arcs crawl out along the ground."""
+    import random
     R = 26
     W, H = 2 * R + 24, 120
     C, G = W // 2, H - 22
+    ang = math.radians(62)
+    dx, dy = math.cos(ang), math.sin(ang)
     out = []
     for f in range(14):
+        rng = random.Random(f * 7 + 1)
         c = Canvas(W, H)
-        if f <= 3:                                           # the arrow falls point down
-            tip = 10 + f * (G - 10) // 3
-            c.line(C, tip - 26, C, tip - 5, WOOD[1], 2)
-            c.polygon([(C - 3, tip - 6), (C, tip), (C + 3, tip - 6)], ZAP[2])
-            c.line(C - 2, tip - 26, C, tip - 22, FEATHER[1], 1)
-            c.line(C + 2, tip - 26, C, tip - 22, FEATHER[1], 1)
-            c.ellipse(C - 8, G - 3, C + 8, G + 3, ZAP[1], fill=False)          # where it will land
+        if f <= 3:
+            t = (f + 1) / 4
+            tip = (C - 30 * (1 - t), 8 + (G - 8) * t)
+            _arrow_slant(c, tip, ang, 30)
+            for k in range(0, 30, 5):                              # sparks wrapped round the shaft
+                s = 3 if (k // 5 + f) % 2 else -3
+                c.pixel(int(tip[0] - dx * k - dy * s), int(tip[1] - dy * k + dx * s), ZAP[3] if rng.random() < 0.5 else ZAP[2])
+            c.ellipse(C - 7, G - 3, C + 7, G + 3, ZAP[1], fill=False)
         else:
             k = f - 4
-            c.line(C, G - 16, C, G - 2, WOOD[1], 2)                             # the arrow stuck in the ground
-            if k <= 3:                                                          # the bolt
-                x = C
-                y = 0
-                pts = [(x, y)]
-                while y < G:
-                    y += 10
-                    x = C + ((y // 10 + k) % 3 - 1) * 5
-                    pts.append((x, min(y, G)))
-                for a, b in zip(pts, pts[1:]):
-                    c.line(a[0], a[1], b[0], b[1], ZAP[1], 4)
-                    c.line(a[0], a[1], b[0], b[1], ZAP[3], 2)
-            rr = int(R * (min(1.0, (k + 1) / 2.0) if k <= 5 else max(0.0, 1.0 - (k - 5) / 4.0)))
-            if rr > 2:
-                c.ellipse(C - rr, G - rr // 2, C + rr, G + rr // 2, ZAP[1] if k <= 4 else ZAP[0], fill=k <= 2)
-                if k <= 2:                                      # a white-hot core where the bolt hits
-                    c.ellipse(C - rr * 2 // 3, G - rr // 3, C + rr * 2 // 3, G + rr // 3, ZAP[2])
-                    c.ellipse(C - rr // 3, G - rr // 6, C + rr // 3, G + rr // 6, ZAP[3])
+            _arrow_slant(c, (C, G), ang, 22, glow=k <= 5)            # stuck in the ground
+            rr = int(R * min(1.0, (k + 1) / 3.0)) if k <= 6 else int(R * max(0.0, 1 - (k - 6) / 4))
+            if k <= 6:
+                c.ellipse(C - 4, G - 2, C + 4, G + 2, ZAP[3])
+            if rr > 4:                                               # arcs crawl out along the ground
                 for j in range(6):
-                    a = j * math.tau / 6 + k * 0.5
-                    c.pixel(int(C + math.cos(a) * (rr + 3)), int(G + math.sin(a) * (rr + 3) * 0.5), ZAP[2])
+                    a = j * math.tau / 6 + 0.3
+                    _arc(c, C, G, C + math.cos(a) * rr, G + math.sin(a) * rr * 0.5, rng,
+                         ZAP[2] if k <= 5 else ZAP[1], ZAP[3] if k <= 5 else ZAP[2])
+            if k <= 1:
+                c.ellipse(C - 10, G - 5, C + 10, G + 5, ZAP[2], fill=False)
         c.outline(OUT)
         out.append(c)
     out = FxFrames(out, [mask_disk(W, H, C, G, R if 4 <= k <= 7 else 0) for k in range(len(out))])
