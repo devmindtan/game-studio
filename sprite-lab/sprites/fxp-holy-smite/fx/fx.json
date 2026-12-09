@@ -1,0 +1,13 @@
+{
+ "fxp-holy-smite": {
+  "w": 80,
+  "h": 120,
+  "px": 40,
+  "py": 108,
+  "n": 14,
+  "cols": 8,
+  "ms": 80,
+  "loop": false,
+  "src": "PVFX Foundry holy/holy-smite (CC0 1.0)"
+ }
+}

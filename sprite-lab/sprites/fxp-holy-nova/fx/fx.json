@@ -1,0 +1,13 @@
+{
+ "fxp-holy-nova": {
+  "w": 128,
+  "h": 108,
+  "px": 64,
+  "py": 48,
+  "n": 25,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry holy/holy-nova (CC0 1.0)"
+ }
+}

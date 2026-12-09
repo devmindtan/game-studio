@@ -23,6 +23,7 @@ import random
 
 from spritekit import Canvas
 import fxkit as fk
+import fxparts
 from burstfx import GOLD, _h01
 from icefx import _p
 
@@ -382,14 +383,54 @@ def strike(tier, w, h, impact, direction="right", seed=13):
     return fk.FxFrames(frames, masks)
 
 
+# Tier pieces (user 2026-12-09, after Lôi tiễn: each tier adds a new piece, not a glow): thick PVFX Foundry
+# (CC0 1.0) pieces at x1 on this double-density art (half their size in game, in scale with the hammer), drawn after the hit mask so the damage area is unchanged.
+# (piece, first frame of the strike it starts on, from tier)
+PIECES = [("fxp-holy-smite", 1, 2), ("fxp-shockwave-ring", 3, 3), ("fxp-crater-impact", 3, 4), ("fxp-holy-nova", 3, 5)]
+BIG_W, BIG_H = 160, 220
+BIG_IMPACT = (80.0, 160.0)
+UNDER = ("fxp-crater-impact", "fxp-holy-smite")   # drawn under the hammer: it stays the thing you read
+
+
+def _with_pieces(frames, tier):
+    """The strike on the big canvas with this tier's pieces: crater under the art, light over it."""
+    ox, oy = int(BIG_IMPACT[0] - IMPACT[0]), int(BIG_IMPACT[1] - IMPACT[1])
+    out, masks = [], []
+    for f, (c, m) in enumerate(zip(frames, frames.hit_masks)):
+        big = Canvas(BIG_W, BIG_H)
+        bm = Canvas(BIG_W, BIG_H)
+        bm.img.alpha_composite(m.img, (ox, oy))
+        for name, start, from_tier in PIECES:   # ground pieces first, under the hammer
+            if tier >= from_tier and name in UNDER:
+                fxparts.put(big, fxparts.load(name, 1), f - start, *BIG_IMPACT)
+        big.img.alpha_composite(c.img, (ox, oy))
+        for name, start, from_tier in PIECES:
+            if tier >= from_tier and name not in UNDER:
+                fxparts.put(big, fxparts.load(name, 1), f - start, *BIG_IMPACT, tint=None if "holy" in name else GOLD_TINT,
+                            alpha=ALPHA.get(name, 1.0))
+        out.append(big)
+        masks.append(bm)
+    return fk.FxFrames(out, masks)
+
+
+# several hammers land together at level 5: the wide pieces stay see-through so the crowd under them still reads
+ALPHA = {"fxp-holy-nova": 0.55, "fxp-shockwave-ring": 0.8}
+GOLD_TINT = ("#6a4210", "#c88a20", "#ffd860", "#fff6d0")
+
+
 def build(here, name, tier, export):
     """Export the four strike directions of one tier (gen.py calls this)."""
+    big = tier >= 2
+    anchor = BIG_IMPACT if big else IMPACT
     anims = []
     for d in ("right", "left", "up", "down"):
-        anims.append((f"strike_{d}", strike(tier, W, H, IMPACT, d), 13, False,
+        fr = strike(tier, W, H, IMPACT, d)
+        if big:
+            fr = _with_pieces(fr, tier)
+        anims.append((f"strike_{d}", fr, 13, False,
                       {"durations_ms": MS,
-                       "hitbox": {"shape": "rect", "center": list(IMPACT), "active": [3, 5]}}))
-    export(here, name, anims, anchor=IMPACT, preview_scale=1, gif_scale=1)
+                       "hitbox": {"shape": "rect", "center": list(anchor), "active": [3, 5]}}))
+    export(here, name, anims, anchor=anchor, preview_scale=1, gif_scale=1)
     meta = here / f"{name}.json"
     m = json.loads(meta.read_text())
     m["px_scale"] = 0.5

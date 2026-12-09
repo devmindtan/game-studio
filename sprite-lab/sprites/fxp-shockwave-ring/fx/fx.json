@@ -1,0 +1,13 @@
+{
+ "fxp-shockwave-ring": {
+  "w": 120,
+  "h": 52,
+  "px": 60,
+  "py": 30,
+  "n": 16,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry impacts/shockwave-ring (CC0 1.0)"
+ }
+}

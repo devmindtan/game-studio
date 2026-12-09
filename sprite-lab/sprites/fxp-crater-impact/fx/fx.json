@@ -1,0 +1,13 @@
+{
+ "fxp-crater-impact": {
+  "w": 96,
+  "h": 64,
+  "px": 48,
+  "py": 40,
+  "n": 17,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry impacts/crater-impact (CC0 1.0)"
+ }
+}
