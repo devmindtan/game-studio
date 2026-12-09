@@ -62,14 +62,31 @@ if _V[0] == "smoke_bomb" and len(_V) > 4:
             ("fxp-smoke-bomb", -1, 0, 2, 40, "over", 1.0, None),
             ("fxp-soot-burst", 0, 3, 1, 10, "over", 0.85, None),
             ("fxp-polymorph-poof", 3, 4, 2, 6, "over", 0.8, GREY)]
+    # user 2026-12-09: the smoke must SURROUND the hero, not sit as one mound at its feet. Puffs stand on a ring
+    # round the anchor (back ones higher, so the hero stands inside the smoke), popping one after another;
+    # each tier adds one piece as before.
+    import math as _m
+    RING = [(a, k) for k, a in enumerate(range(-90, 270, 45))]   # 8 puffs, from the back, going round
+    def _ring(cv, f, name, sc, start, rx, ry, al, n_every=1, tint=None):
+        part = fxparts.load(name, sc)
+        lift = part[1][1] - part[0][0].height * 0.45   # the puff's body centre sits on the ring, not its foot
+        for a, k in sorted(RING[::n_every], key=lambda q: _m.sin(_m.radians(q[0]))):   # back first
+            x = C + _m.cos(_m.radians(a)) * rx
+            y = C + _m.sin(_m.radians(a)) * ry + lift
+            fxparts.put(cv, part, f - start - k // 2, x, y, tint=tint, alpha=al)
     _FRAMES = []
     for f in range(18):
         cv = Canvas(SIZE, SIZE)
-        for side in ("under", "over"):
-            for name, start, ft, sc, dy, sd, al, tn in LOOK:
-                if _V[4] >= ft and sd == side:
-                    smoke = name != "fxp-soot-burst"   # the soot bang keeps its fire
-                    fxparts.put(cv, fxparts.load(name, sc), f - start, C, C + dy, tint=CLOUD if smoke else tn, alpha=al)
+        T = _V[4]
+        if T >= 2:   # III: a wide smoke screen rolls out under the ring
+            fxparts.put(cv, fxparts.load("fxp-smoke-screen", 1), f - 4, C, C + 30, tint=CLOUD, alpha=0.75)
+        if T >= 1:   # II: ground dust rolls out past the ring
+            _ring(cv, f, "fxp-dust-puff", 1, 3, RADIUS + 14, (RADIUS + 14) * 0.7, 0.9, 2, CLOUD)
+        _ring(cv, f, "fxp-smoke-bomb", 1, -1, RADIUS * 0.8, RADIUS * 0.6, 1.0, 1, CLOUD)   # I: the ring of smoke
+        if T >= 3:   # IV: a soot bang at the feet
+            fxparts.put(cv, fxparts.load("fxp-soot-burst", 1), f, C, C + 10, alpha=0.85)
+        if T >= 4:   # V: curling poofs join the ring
+            _ring(cv, f, "fxp-polymorph-poof", 1, 3, RADIUS * 0.9, RADIUS * 0.7, 0.8, 2, CLOUD)
         _FRAMES.append(cv)
 # the damaging core is a disk of RADIUS on the active frames (rule hitbox / fx_craft: measured from a hit mask)
 _MASKS = [mask_disk(SIZE, SIZE, C, C, RADIUS if _V[3][0] <= k <= _V[3][1] else 0) for k in range(len(_FRAMES))]
