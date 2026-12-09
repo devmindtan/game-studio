@@ -1,0 +1,13 @@
+{
+ "ta-fx-clap": {
+  "w": 128,
+  "h": 112,
+  "px": 64,
+  "py": 72,
+  "n": 11,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry lightning/thunderclap (CC0 1.0)"
+ }
+}

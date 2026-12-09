@@ -1,0 +1,13 @@
+{
+ "ta-fx-strike": {
+  "w": 96,
+  "h": 128,
+  "px": 38,
+  "py": 118,
+  "n": 18,
+  "cols": 8,
+  "ms": 80,
+  "loop": false,
+  "src": "PVFX Foundry lightning/lightning-strike (CC0 1.0)"
+ }
+}

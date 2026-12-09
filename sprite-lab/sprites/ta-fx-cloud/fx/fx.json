@@ -1,0 +1,13 @@
+{
+ "ta-fx-cloud": {
+  "w": 56,
+  "h": 72,
+  "px": 28,
+  "py": 69,
+  "n": 24,
+  "cols": 8,
+  "ms": 70,
+  "loop": true,
+  "src": "PVFX Foundry lightning/thunder-cloud (CC0 1.0)"
+ }
+}

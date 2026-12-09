@@ -1,0 +1,51 @@
+{
+  "frames": 70,
+  "frame_size": [
+    132,
+    168
+  ],
+  "fps": 12.0,
+  "loop": false,
+  "anchor": [
+    66.0,
+    142.0
+  ],
+  "anchor_source": "explicit",
+  "animations": [
+    {
+      "name": "tier-1",
+      "start": 0,
+      "frames": 14,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "name": "tier-2",
+      "start": 14,
+      "frames": 14,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "name": "tier-3",
+      "start": 28,
+      "frames": 14,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "name": "tier-4",
+      "start": 42,
+      "frames": 14,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "name": "tier-5",
+      "start": 56,
+      "frames": 14,
+      "fps": 12.0,
+      "loop": false
+    }
+  ]
+}
