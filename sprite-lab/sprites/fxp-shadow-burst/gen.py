@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""fxp-dark-mist: effect shadow/dark-mist from PVFX Foundry (CC0 1.0), imported by `gamekit art fx import` (tools/spritecast fxpack.py).
+"""fxp-shadow-burst: effect shadow/shadow-burst from PVFX Foundry (CC0 1.0), imported by `gamekit art fx import` (tools/spritecast fxpack.py).
 The sheet in fx/ is the pack's art, unchanged except --scale/--palette/--hue at import; this file slices it into the lab's
 strip + json (anchor = the effect's pivot). Credit: "PVFX Foundry (CC0 1.0)" - see fx/fx.json "src".
-Chạy: gamekit art run fxp-dark-mist
+Chạy: gamekit art run fxp-shadow-burst
 """
 import json
 import sys
@@ -24,7 +24,7 @@ from PIL import Image  # noqa: E402
 from spritekit import Canvas  # noqa: E402
 from sheet import export  # noqa: E402
 
-NAME = "fxp-dark-mist"
+NAME = "fxp-shadow-burst"
 meta = json.loads((HERE / "fx" / "fx.json").read_text())[NAME]
 sheet = Image.open(HERE / "fx" / f"{NAME}.png").convert("RGBA")
 frames = []

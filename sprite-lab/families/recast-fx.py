@@ -285,7 +285,7 @@ ANIM = tierkit2.tierize(ANIM, TIER, rim=BASE not in tierkit2.NO_RIM)
 PIECES = {
     "crow-dive": {"anim": "burst", "size": (176, 144), "at": (88, 84), "pieces": [
         ("fxp-shadow-tendrils", 4, 3, "under", 1.0, None),   # III: shadow tentacles clench on the target
-        ("fxp-dark-mist", 5, 4, "under", 0.9, None),         # IV: shadow mist spreads low where it struck (user 2026-12-09: the spike row did not fit)
+        ("fxp-shadow-burst", 5, 4, "under", 0.85, None),     # IV: a round dark burst where it struck (user 2026-12-09: spike row, then the one-sided mist strip, did not fit)
         ("fxp-shadow-claw", 5, 2, "over", 1.0, None),        # II: three violet claw rakes land
         ("fxp-void-implosion", 6, 5, "over", 0.8, None)]},   # V: the void drags the crowd in and pops
 }

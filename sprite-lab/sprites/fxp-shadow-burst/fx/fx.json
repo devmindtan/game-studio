@@ -1,0 +1,13 @@
+{
+ "fxp-shadow-burst": {
+  "w": 112,
+  "h": 108,
+  "px": 56,
+  "py": 54,
+  "n": 14,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry shadow/shadow-burst (CC0 1.0)"
+ }
+}

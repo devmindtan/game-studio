@@ -17,11 +17,20 @@ SPRITES = Path(__file__).resolve().parents[1] / "sprites"
 _cache = {}
 
 
+def placeable(meta):
+    """False for a seamless horizontal strip (loop and at least twice as wide as tall, e.g. dark-mist 128x52):
+    centred on a skill it sticks out to one side."""
+    return not (meta.get("loop") and meta["w"] >= 2 * meta["h"])
+
+
 def load(name, scale=1):
     key = (name, scale)
     if key not in _cache:
         d = SPRITES / name / "fx"
         m = json.loads((d / "fx.json").read_text())[name]
+        if not placeable(m):
+            raise SystemExit(f"fxparts: {name} là dải lặp ngang ({m['w']}x{m['h']}, loop): làm nền/lát ngang, "
+                             "không đặt làm mảnh quanh tâm chiêu (bài học 2026-12-09, Quạ bóng IV)")
         sh = Image.open(d / f"{name}.png").convert("RGBA")
         fr = []
         for i in range(m["n"]):
