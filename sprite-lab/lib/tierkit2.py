@@ -58,7 +58,7 @@ def apply(canvas, tier, outline=(20, 17, 28), index=0, rim=True):
     IV  + a wider aura and sparkles flying round the edge (violet)
     V   + a three-band gold aura, dense sparkles and a white-hot core (the brightest pixels).
     rim=False (user 2026-12-05, assassin skills: "cái viền ... làm gì vậy"): no rim or aura bands; the tint, the
-    sparkles and the white-hot core still tell the tiers apart."""
+    sparkles still tell the tiers apart (no white-hot core either: user 2026-12-09 "bỏ cái màu trắng")."""
     if tier <= 0:
         return canvas
     im = canvas.img
@@ -77,7 +77,7 @@ def apply(canvas, tier, outline=(20, 17, 28), index=0, rim=True):
             sat = (max(r, g, b) - min(r, g, b)) / max(1, max(r, g, b))
             if lum > 80 and sat < 0.55:
                 px[x, y] = (int(r + (tr - r) * mix), int(g + (tg - g) * mix), int(b + (tb - b) * mix), a)
-            if tier >= 4 and lum > 200:                    # V: the hottest parts burn white
+            if tier >= 4 and lum > 200 and rim:            # V: the hottest parts burn white (not for NO_RIM: user 2026-12-09 "bỏ cái màu trắng")
                 px[x, y] = (255, 250, 230, a)
     alpha = im.getchannel("A")
     art = im.copy()
@@ -126,4 +126,5 @@ def tierize(anims, tier, rim=True):
 NO_RIM = {"throw-star", "knife-venom", "bomb-blast", "steel-wire", "knife-a", "crow-dive", "shuriken-rain",
           "curse-sigil", "flurry-cuts", "shuriken-storm", "shadow-crow",
           "shield-slam",   # user 2026-12-09: Khiên chấn "trắng trắng": the glow filled the gaps of the ring
-          "sweep-slash"}   # user 2026-12-09: "bỏ cái màu trắng của chiêu này"
+          "sweep-slash",   # user 2026-12-09: "bỏ cái màu trắng của chiêu này"
+          "roar-cone"}     # user 2026-12-09: Tiếng hét chiến trận, same white glow
