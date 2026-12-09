@@ -71,6 +71,9 @@ def _fire_ring(c, r, w, f):
         c.polygon([(int(x), int(y)) for x, y in pts], SUN[1] if k % 2 else SUN[2])
 
 
+# Tier look (user 2026-12-09, Lốc xoáy lesson): each tier draws more of the same sun with this file's own
+# strokes and SUN colours (no foreign pieces): II inner fire ring, III long rays, IV hilt sunburst + more embers,
+# V halo. Hit masks stay mask_disk(hit_r), so reach is unchanged.
 def frames():
     out, masks = [], []
     for f in range(14):
@@ -80,10 +83,17 @@ def frames():
             h = 26 + f * 34
             c.line(C, C - 6, C, C - 6 - h, SUN[3], 5)
             c.line(C, C - 6, C, C - 6 - h, SUN[4], 2)
+            if TIER >= 3:                                # IV: two slanted beams join it, a sunburst from the hilt
+                for dx in (-1, 1):
+                    c.line(C, C - 6, C + dx * h // 2, C - 6 - h * 3 // 4, SUN[2], 3)
+                    c.line(C, C - 6, C + dx * h // 2, C - 6 - h * 3 // 4, SUN[4], 1)
             _disc(c, 6 + f * 3, SUN[3])
             _disc(c, 3 + f * 2, SUN[4])
         elif f <= 3:                                     # the sun swells round the hero, rays turning
             r = 16 + (f - 2) * 14
+            if TIER >= 4:                                # V: a white-gold halo rings the swelling sun
+                for d in (18, 19, 20):
+                    c.ellipse(int(C - r - d), int(C - r - d), int(C + r + d), int(C + r + d), SUN[4] if d < 20 else SUN[3], fill=False)
             _rays(c, r + 2, r + 14, 12, f * 0.25, SUN[2], 3)
             _disc(c, r + 3, SUN[1])
             _disc(c, r, SUN[2])
@@ -96,13 +106,19 @@ def frames():
                 _disc(c, 34, SUN[4])
             elif f == 5:
                 _disc(c, 22, SUN[3])
+            if TIER >= 2 and f <= 6:                     # III: long sun rays shoot out past the ring
+                _rays(c, r + 4, min(r + 22, C - 3), 8, 0.2 + f * 0.05, SUN[3], 3)
+                _rays(c, r + 4, min(r + 22, C - 3), 8, 0.2 + f * 0.05, SUN[4], 1)
             _rays(c, r * 0.5, r * 0.5 + 10, 12, 0.13, SUN[3], 2)
+            if TIER >= 1 and f >= 5:                     # II: a second, thinner fire ring trails inside the first
+                _fire_ring(c, r * 0.62, 7, f + 1)
             _fire_ring(c, r, 14 - (f - 4) * 2, f)
             hit_r = r + 4
         else:                                            # embers drift up and fade
-            for q in range(14):
+            nq = 28 if TIER >= 3 else 14                 # IV: twice the embers
+            for q in range(nq):
                 if (q + f) % 2 or f < 11:
-                    a = q * math.tau / 14 + 0.4
+                    a = q * math.tau / nq + 0.4
                     rr = R - 6 - (q % 4) * 5
                     x, y = int(C + math.cos(a) * rr), int(C + math.sin(a) * rr) - (f - 8) * 3
                     c.ellipse(x - 1, y - 1, x + 1, y + 1, SUN[2] if f < 11 else SUN[1])
