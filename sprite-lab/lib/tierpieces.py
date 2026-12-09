@@ -77,11 +77,21 @@ def apply(name, animations, anchor):
         need_l, need_r = max(need_l, px - dx), max(need_r, pw - px + dx)
         need_t, need_b = max(need_t, py - dy), max(need_b, ph - py + dy)
         pieces.append((name_, start, ft, side, al, sc, dx, dy))
-    W = int(min(MAX_W, 2 * max(need_l, need_r)))
-    H = int(min(MAX_H, 2 * max(need_t, need_b)))
-    W, H = max(W, w), max(H, h)
-    W, H = W + W % 2, H + H % 2
-    up = {"anim": main[0], "size": (W, H), "at": (W // 2, H // 2), "pieces": []}
+    # grow each side only as far as the pieces need, never past the cap, and never crop the art (bug 2026-12-09:
+    # centring on the anchor cut the cloud off Cột thánh quang)
+    pl, pr = max(0, int(need_l - ax)), max(0, int(need_r - (w - ax)))
+    pt, pb = max(0, int(need_t - ay)), max(0, int(need_b - (h - ay)))
+    while w + pl + pr > MAX_W and (pl or pr):
+        if pl >= pr: pl -= 1
+        else: pr -= 1
+    while h + pt + pb > MAX_H and (pt or pb):
+        if pt >= pb: pt -= 1
+        else: pb -= 1
+    pr += (w + pl + pr) % 2
+    pb += (h + pt + pb) % 2
+    W, H = w + pl + pr, h + pt + pb
+    cx, cy = int(ax + pl), int(ay + pt)
+    up = {"anim": main[0], "size": (W, H), "at": (cx, cy), "pieces": []}
 
     out, new_anchor = fxparts.upgrade(animations, anchor, tier, up)
     # lay the pieces ourselves (fxparts.upgrade only pads here): under goes below the art, over above it
@@ -98,7 +108,7 @@ def apply(name, animations, anchor):
             for name_, start, ft, side, al, sc, dx, dy in pieces:
                 if tier >= ft:
                     fxparts.put({"under": under, "over": over, "top": top}[side], fxparts.load(name_, sc), k - start,
-                                W // 2 + dx, H // 2 + dy, tint=tint, alpha=al)
+                                cx + dx, cy + dy, tint=tint, alpha=al)
             # user 2026-12-09: "nâng cấp không phải là thay đổi": the skill's own art stays exactly as drawn;
             # pieces only ever sit behind it and are cut away wherever the old art is, so they frame it
             under.img.alpha_composite(over.img)
