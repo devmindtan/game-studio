@@ -61,11 +61,19 @@ def _tint(im, pal):
     return im
 
 
+def _white_flash(im):
+    """True for a frame that is mostly near-white (the thin cross / lens flash PVFX opens a blast with)."""
+    px = [p for p in im.getdata() if p[3] > 100]
+    return bool(px) and sum(1 for p in px if p[0] + p[1] + p[2] > 690) >= 0.6 * len(px)
+
+
 def put(c, part, i, x, y, tint=None, alpha=1.0):
     fr, (px, py) = part
     if not 0 <= i < len(fr):
         return
     im = fr[i]
+    if _white_flash(im):   # user 2026-12-09 ("vệt nổ ngang"): PVFX's white cross-flash frame reads as a stray streak
+        return
     if tint:
         im = _tint(im, tint)
     if alpha < 1.0:
