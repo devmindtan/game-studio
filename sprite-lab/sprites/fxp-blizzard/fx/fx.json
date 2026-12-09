@@ -1,0 +1,13 @@
+{
+ "fxp-blizzard": {
+  "w": 80,
+  "h": 56,
+  "px": 40,
+  "py": 50,
+  "n": 16,
+  "cols": 8,
+  "ms": 70,
+  "loop": true,
+  "src": "PVFX Foundry ice/blizzard (CC0 1.0)"
+ }
+}

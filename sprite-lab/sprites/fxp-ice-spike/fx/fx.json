@@ -1,0 +1,13 @@
+{
+ "fxp-ice-spike": {
+  "w": 96,
+  "h": 80,
+  "px": 46,
+  "py": 68,
+  "n": 26,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry ice/ice-spike (CC0 1.0)"
+ }
+}

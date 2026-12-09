@@ -1,0 +1,186 @@
+{
+ "frost-nova": {
+  "anim": "burst",
+  "tint": "auto",
+  "pieces": [
+   [
+    "fxp-frost-explosion",
+    "hit",
+    4,
+    "under",
+    0.85,
+    1,
+    0,
+    4
+   ],
+   [
+    "fxp-frost-nova",
+    "hit",
+    2,
+    "under",
+    0.9,
+    1,
+    0,
+    6
+   ],
+   [
+    "fxp-ice-spike",
+    "hit+1",
+    3,
+    "over",
+    0.9,
+    1,
+    0,
+    6
+   ],
+   [
+    "fxp-shockwave-ring",
+    "hit+1",
+    5,
+    "over",
+    0.8,
+    1,
+    0,
+    6
+   ]
+  ]
+ },
+ "black-hole": {
+  "anim": "burst",
+  "tint": "auto",
+  "pieces": [
+   [
+    "fxp-implosion",
+    "hit",
+    2,
+    "under",
+    0.9,
+    2,
+    0,
+    0
+   ],
+   [
+    "fxp-void-implosion",
+    "hit",
+    3,
+    "over",
+    0.75,
+    1,
+    0,
+    0
+   ],
+   [
+    "fxp-shockwave-ring",
+    "hit+1",
+    4,
+    "over",
+    0.85,
+    1,
+    0,
+    8
+   ],
+   [
+    "fxp-arcane-burst",
+    "hit+2",
+    5,
+    "over",
+    0.85,
+    2,
+    0,
+    0
+   ]
+  ]
+ },
+ "meteor-fall": {
+  "anim": "strike",
+  "tint": null,
+  "pieces": [
+   [
+    "fxp-crater-impact",
+    "hit",
+    2,
+    "under",
+    1.0,
+    1,
+    0,
+    0
+   ],
+   [
+    "fxp-flame-ring",
+    "hit+1",
+    4,
+    "under",
+    0.9,
+    1,
+    0,
+    0
+   ],
+   [
+    "fxp-big-explosion",
+    "hit",
+    3,
+    "over",
+    0.85,
+    1,
+    0,
+    0
+   ],
+   [
+    "fxp-fire-nova",
+    "hit+1",
+    5,
+    "over",
+    0.9,
+    1,
+    0,
+    0
+   ]
+  ]
+ },
+ "blizzard-vortex": {
+  "anim": "burst",
+  "tint": "auto",
+  "pieces": [
+   [
+    "fxp-whirlpool",
+    0,
+    4,
+    "under",
+    0.7,
+    2,
+    0,
+    0
+   ],
+   [
+    "fxp-blizzard",
+    0,
+    3,
+    "under",
+    0.8,
+    1,
+    0,
+    -6
+   ],
+   [
+    "fxp-frost-nova",
+    "hit",
+    2,
+    "over",
+    0.85,
+    1,
+    0,
+    6
+   ],
+   [
+    "fxp-frost-explosion",
+    "hit+2",
+    5,
+    "over",
+    0.8,
+    1,
+    0,
+    4
+   ]
+  ]
+ }
+}

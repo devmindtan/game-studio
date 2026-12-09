@@ -1,0 +1,13 @@
+{
+ "fxp-frost-explosion": {
+  "w": 136,
+  "h": 104,
+  "px": 68,
+  "py": 80,
+  "n": 25,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry explosions/frost-explosion (CC0 1.0)"
+ }
+}

@@ -92,6 +92,8 @@ MAX_TEXTURE = 16384   # Godot 4 Image max width
 
 
 def export(here: Path, name: str, animations, anchor, ground=False, preview_scale=None, gif_scale=None, body=None):
+    import tierpieces   # tier pieces declared in sprite-lab/tier_pieces.json (no-op for other sprites)
+    animations, anchor = tierpieces.apply(name, animations, anchor)
     problems = check_creature(here, animations)
     if problems:
         raise ValueError("creature-v1 (sprite-lab/CREATURE_STANDARD.md): " + "; ".join(problems))

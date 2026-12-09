@@ -1,0 +1,13 @@
+{
+ "fxp-frost-nova": {
+  "w": 120,
+  "h": 76,
+  "px": 60,
+  "py": 50,
+  "n": 18,
+  "cols": 8,
+  "ms": 80,
+  "loop": false,
+  "src": "PVFX Foundry ice/frost-nova (CC0 1.0)"
+ }
+}
