@@ -1,0 +1,13 @@
+{
+ "fxp-rock-shatter": {
+  "w": 64,
+  "h": 56,
+  "px": 30,
+  "py": 44,
+  "n": 18,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry impacts/rock-shatter (CC0 1.0)"
+ }
+}

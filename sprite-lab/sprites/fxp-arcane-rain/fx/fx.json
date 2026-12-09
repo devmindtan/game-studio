@@ -1,0 +1,13 @@
+{
+ "fxp-arcane-rain": {
+  "w": 128,
+  "h": 118,
+  "px": 64,
+  "py": 94,
+  "n": 24,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry arcane/arcane-rain (CC0 1.0)"
+ }
+}

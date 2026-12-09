@@ -1,0 +1,13 @@
+{
+ "fxp-ground-slam": {
+  "w": 128,
+  "h": 64,
+  "px": 64,
+  "py": 44,
+  "n": 19,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry impacts/ground-slam (CC0 1.0)"
+ }
+}

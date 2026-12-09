@@ -1,0 +1,13 @@
+{
+ "fxp-divine-beam": {
+  "w": 48,
+  "h": 96,
+  "px": 24,
+  "py": 88,
+  "n": 19,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry holy/divine-beam (CC0 1.0)"
+ }
+}

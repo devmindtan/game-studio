@@ -1,0 +1,13 @@
+{
+ "fxp-crit-hit": {
+  "w": 96,
+  "h": 80,
+  "px": 48,
+  "py": 40,
+  "n": 11,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry impacts/crit-hit (CC0 1.0)"
+ }
+}

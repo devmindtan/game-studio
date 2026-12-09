@@ -1,0 +1,13 @@
+{
+ "fxp-angel-feathers": {
+  "w": 56,
+  "h": 72,
+  "px": 28,
+  "py": 17,
+  "n": 21,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry holy/angel-feathers (CC0 1.0)"
+ }
+}

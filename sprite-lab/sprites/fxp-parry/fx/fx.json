@@ -1,0 +1,13 @@
+{
+ "fxp-parry": {
+  "w": 96,
+  "h": 80,
+  "px": 48,
+  "py": 38,
+  "n": 13,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry impacts/parry (CC0 1.0)"
+ }
+}

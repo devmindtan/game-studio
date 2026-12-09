@@ -1,0 +1,13 @@
+{
+ "fxp-magic-hit": {
+  "w": 48,
+  "h": 48,
+  "px": 24,
+  "py": 24,
+  "n": 14,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry impacts/magic-hit (CC0 1.0)"
+ }
+}

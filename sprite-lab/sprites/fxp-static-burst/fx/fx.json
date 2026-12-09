@@ -1,0 +1,13 @@
+{
+ "fxp-static-burst": {
+  "w": 112,
+  "h": 112,
+  "px": 56,
+  "py": 58,
+  "n": 13,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry lightning/static-burst (CC0 1.0)"
+ }
+}

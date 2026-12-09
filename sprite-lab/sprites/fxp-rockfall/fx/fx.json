@@ -1,0 +1,13 @@
+{
+ "fxp-rockfall": {
+  "w": 128,
+  "h": 134,
+  "px": 64,
+  "py": 122,
+  "n": 31,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry nature/rockfall (CC0 1.0)"
+ }
+}

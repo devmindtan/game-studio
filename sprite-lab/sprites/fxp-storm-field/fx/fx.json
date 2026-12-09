@@ -1,0 +1,13 @@
+{
+ "fxp-storm-field": {
+  "w": 124,
+  "h": 129,
+  "px": 62,
+  "py": 95,
+  "n": 24,
+  "cols": 8,
+  "ms": 60,
+  "loop": true,
+  "src": "PVFX Foundry lightning/storm-field (CC0 1.0)"
+ }
+}

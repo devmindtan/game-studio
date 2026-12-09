@@ -1,0 +1,13 @@
+{
+ "fxp-purify": {
+  "w": 60,
+  "h": 88,
+  "px": 30,
+  "py": 76,
+  "n": 16,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry holy/purify (CC0 1.0)"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "fxp-hit-spark": {
+  "w": 64,
+  "h": 64,
+  "px": 32,
+  "py": 32,
+  "n": 8,
+  "cols": 8,
+  "ms": 80,
+  "loop": false,
+  "src": "PVFX Foundry impacts/hit-spark (CC0 1.0)"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "fxp-dispel": {
+  "w": 88,
+  "h": 100,
+  "px": 44,
+  "py": 44,
+  "n": 17,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry arcane/dispel (CC0 1.0)"
+ }
+}
