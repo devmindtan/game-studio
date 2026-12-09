@@ -78,6 +78,7 @@ xuất kéo dài thì khuyên người dùng mở phiên mới ở đó.
 | "Review code" | `/code-review` của game (bản scoped `games/<g>`), không dùng bản chung |
 | "Chơi thử / chạy xem" | `gamekit run <g>` (người chơi), `gamekit shot <g> [scene] [frames] [-- args]` (agent tự nhìn; nhiều thời điểm thì một lần chạy `frames=300,600,900`, tua nhanh bằng cờ của game như `--sim-steps`) |
 | "Chạy/chụp thử trên Android" (game mobile) | `gamekit android <g>` (mở emulator nếu chưa có, export APK debug, cài, mở game); `gamekit android shot <g> [tên]` chụp vào `production/qa/evidence/android/`; từng bước: `android start|build|install|run|log|stop`. Emulator **phải** `-gpu host` (swiftshader thiếu uniform cho shader canvas → chỉ ra nền xám). Ảnh lưu `production/qa/evidence/` |
+| Kế hoạch, sơ đồ, giải thích, tóm tắt cần nhìn trực quan (không phải màn game) | skill `html-plan` / `html-diagram` / `one-pager` / `html` (effective-html, MIT, chép ở `.agents/skills/`): một file HTML tự chứa; màn game/menu/HUD vẫn theo `ui-redesign` + `design-web/` |
 | "Giờ làm gì tiếp?", "dự án tới đâu rồi?" | `/next-step`, `/project-stage-detect` |
 | "Xuất game", "build", "phát hành" | tăng `config/version` trong `project.godot` → `gamekit export <g>` → `gamekit smoke-web <g>` → `/release-checklist`, `/patch-notes` |
 | "Cập nhật framework" | `gamekit update-template`; với từng game, làm theo `UPGRADING.md` của template, rồi `gamekit tidy <g>` (bỏ lại agent của engine khác) |
