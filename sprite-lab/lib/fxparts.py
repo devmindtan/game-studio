@@ -101,7 +101,7 @@ def upgrade(anims, anchor, tier, spec):
             for pn, start, ft, where, al, tn in spec["pieces"]:
                 if tier >= ft and where == side:
                     part = load(pn, sc)
-                    i = (k * len(part[0])) // n if spec.get("stretch") else k - start
+                    i = (((k + start) % n) * len(part[0])) // n if spec.get("stretch") else k - start   # stretch: start shifts the phase
                     put(big, part, i, ax, ay, tint=tn, alpha=al)
 
         for k, c in enumerate(frames):
@@ -109,6 +109,8 @@ def upgrade(anims, anchor, tier, spec):
             mine = name == spec["anim"]
             if mine:
                 lay(big, k, "under")
+                if spec.get("draw"):   # a family's own extra drawing per tier (same strokes as its art)
+                    spec["draw"](big, k, n, tier, ax, ay)
             big.img.alpha_composite(c.img, (ox, oy))
             if mine:
                 lay(big, k, "over")

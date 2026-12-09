@@ -27,12 +27,60 @@ from sheet import export
 
 # Tier pieces (user 2026-12-09, like Lôi tiễn): one new PVFX Foundry (CC0 1.0) piece per tier, top-down round
 # pieces only (the skill is a ring of blades seen from above); hit area stays the tier's own art (fxparts masks).
-TEAL = ("#1d5a52", "#3fa890", "#9ff0d8", "#e8fff8")
-PIECES = {"anim": "spin", "size": (128, 128), "at": (64, 64), "stretch": True, "pieces": [
-    ("fxp-whirlpool", 0, 3, "under", 0.8, TEAL),          # III: spiral wind arms swirl on the ground
-    ("fxp-gravity-well", 0, 5, "under", 0.6, TEAL),       # V: lensed wind rings around it
-    ("fxp-spin-slash", 0, 2, "over", 0.9, None),          # II: a ring smear sweeps round once per spin
-    ("fxp-shockwave-ring", 0, 4, "over", 0.8, None)]}     # IV: a pressure ring runs out from the spin
+# Tier look (user 2026-12-09): PVFX pieces looked "tạp nham" next to these hand-drawn blades, so each tier
+# draws MORE OF THE SAME WIND with the base sprite's own blade stroke and colours (sprites/whirlwind/gen.py):
+# II extra outer gusts, III a counter-rotating outer ring of thin blades, IV wind slivers flung out, V four outer
+# blades. Drawn under the tier's art; the hit area stays the art's own (fxparts masks), so reach is unchanged.
+import math as _m
+_D = 2
+CORE, EDGE, WIND, WIND_D, INK = "#ffffff", "#e8f4ff", "#cfe8ff", "#7fa6c9", "#1b2a40"
+
+
+def _blade(c, cx, cy, a_head, span, r0, r1, sign=1):
+    """sprites/whirlwind/gen.py blade(): thick white head, thin steel tail. sign -1 turns the other way."""
+    R = int(r1) + 2
+    for y in range(int(cy) - R, int(cy) + R):
+        for x in range(int(cx) - R, int(cx) + R):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            r = _m.hypot(dx, dy)
+            if not (r0 <= r <= r1):
+                continue
+            a = _m.degrees(_m.atan2(dy, dx)) % 360
+            back = ((a_head - a) * sign) % 360
+            if back > span:
+                continue
+            t = back / span
+            if r < r0 + (r1 - r0) * (t ** 0.7):
+                continue
+            col = CORE if (r > r1 - 1.6 * _D and t < 0.7) else EDGE if t < 0.25 else WIND if t < 0.6 else WIND_D
+            c.pixel(x, y, col)
+
+
+def _gust(c, cx, cy, a, length, r, col_far=WIND_D):
+    for d in range(length):
+        rad = _m.radians(a - d)
+        for w in range(_D):
+            c.pixel(round(cx + _m.cos(rad) * (r + w)), round(cy + _m.sin(rad) * (r + w)), WIND if d < length * 0.6 else col_far)
+
+
+def draw_tier(big, k, n, tier, ax, ay):
+    from spritekit import Canvas
+    c = Canvas(big.img.width, big.img.height)
+    base = k * 360 / n
+    if tier >= 2:   # II: two more outer gusts, between the base sprite's two
+        for o in (90, 270):
+            _gust(c, ax, ay, base + o + 60, 50, 21.5 * _D)
+    if tier >= 3:   # III: an outer ring of thin blades turning the other way
+        blades = (0, 90, 180, 270) if tier >= 5 else (0, 180)
+        for o in blades:
+            _blade(c, ax, ay, -base * 1.5 + o + 30, 70, 23.5 * _D, 27 * _D, sign=-1)
+    if tier >= 4:   # IV: short wind slivers flung out past the rings
+        for o in (45, 165, 285):
+            _gust(c, ax, ay, base + o, 18, 29.5 * _D)
+    big.img.alpha_composite(c.outline(INK).img)
+
+
+PIECES = {"anim": "spin", "size": (128, 128), "at": (64, 64), "pieces": [], "draw": draw_tier}
 if __name__ == "__main__":
     build(HERE, "whirlwind", _V[0], "#e8fff8", "#5fe0c0", export, pieces=PIECES)
     print("OK", HERE.name)
