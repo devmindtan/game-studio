@@ -187,101 +187,79 @@ def _arc(c, x0, y0, x1, y1, rng, col, core, steps=4, jit=3):
         c.line(int(a[0]), int(a[1]), int(b[0]), int(b[1]), core, 1)
 
 
-def _fork(c, x0, y0, x1, y1, rng, col, core, branch, spark):
-    """A ground arc from (x0,y0) to (x1,y1); [branch]: a side fork off its middle; [spark]: a star at its end."""
-    _arc(c, x0, y0, x1, y1, rng, col, core)
-    if branch:
-        mx, my = x0 + (x1 - x0) * 0.55, y0 + (y1 - y0) * 0.55
-        a = math.atan2(y1 - y0, x1 - x0) + rng.choice((-0.9, 0.9))
-        ln = math.hypot(x1 - x0, y1 - y0) * 0.45
-        _arc(c, mx, my, mx + math.cos(a) * ln, my + math.sin(a) * ln * 0.6, rng, col, core, steps=2, jit=2)
-    if spark:
-        c.pixel(int(x1), int(y1), "#ffffff")
-        for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            c.pixel(int(x1) + ox, int(y1) + oy, core)
+def _fx_part(name):
+    """Frames + pivot of an imported PVFX Foundry (CC0 1.0) effect in sprites/<name>/fx/ (gamekit art fx import)."""
+    from PIL import Image
+    d = HERE.parent / name / "fx"
+    m = json.loads((d / "fx.json").read_text())[name]
+    sh = Image.open(d / f"{name}.png").convert("RGBA")
+    fr = [sh.crop(((i % m["cols"]) * m["w"], (i // m["cols"]) * m["h"],
+                   (i % m["cols"] + 1) * m["w"], (i // m["cols"] + 1) * m["h"])) for i in range(m["n"])]
+    return fr, (m["px"], m["py"])
 
 
-def _sky_bolt(c, x, y_top, y_bot, rng, col, core, width):
-    """A bolt from the sky straight down onto (x, y_bot), zig-zagging."""
-    pts, y = [(x + rng.randint(-4, 4), y_top)], y_top
-    while y < y_bot - 10:
-        y += rng.randint(8, 13)
-        pts.append((x + rng.randint(-6, 6), min(y, y_bot - 6)))
-    pts.append((x, y_bot))
-    for a, b in zip(pts, pts[1:]):
-        c.line(int(a[0]), int(a[1]), int(b[0]), int(b[1]), col, width + 2)
-    for a, b in zip(pts, pts[1:]):
-        c.line(int(a[0]), int(a[1]), int(b[0]), int(b[1]), core, width)
+def _put(c, part, i, x, y, gold=False):
+    fr, (px, py) = part
+    if not 0 <= i < len(fr):
+        return
+    im = fr[i]
+    if gold:   # V: the white-blue core turns gold-white
+        im = im.copy()
+        px_ = im.load()
+        for yy in range(im.height):
+            for xx in range(im.width):
+                r, g, b, a = px_[xx, yy]
+                if a and b > r + 20:
+                    lum = (r + g + b) // 3
+                    px_[xx, yy] = (min(255, lum + 60), min(255, lum + 30), max(0, lum - 90), a)
+    c.img.alpha_composite(im, (int(x - px), int(y - py)))
 
 
-def _cloud(c, cx, y, w, f):
-    """A storm cloud: a dark lumpy band with a lit underside (tier V)."""
-    for k in range(5):
-        bx = cx - w // 2 + k * w // 4
-        r = 7 + (k % 2) * 3
-        c.ellipse(bx - r, y - r // 2 + (k % 2), bx + r, y + r // 2 + 2, "#2a2440")
-    c.line(cx - w // 2, y + 5, cx + w // 2, y + 5, "#4a4270", 1)
-    if f % 3 == 0:
-        c.line(cx - w // 3, y + 6, cx + w // 4, y + 6, ZAP[2], 1)
+def _bolt_arrow(c, tip, ln, col):
+    ang = math.radians(62)
+    dx, dy = math.cos(ang), math.sin(ang)
+    nx, ny = -dy, dx
+    tx, ty = tip
+    bx, by = tx - dx * ln, ty - dy * ln
+    c.line(int(bx), int(by), int(tx - dx * 8), int(ty - dy * 8), col[1], 5)
+    c.line(int(bx), int(by), int(tx - dx * 8), int(ty - dy * 8), WOOD[1], 3)
+    c.polygon([(int(tx - dx * 11 + nx * 6), int(ty - dy * 11 + ny * 6)), (int(tx), int(ty)),
+               (int(tx - dx * 11 - nx * 6), int(ty - dy * 11 - ny * 6))], col[2])
+    c.line(int(tx - dx * 9), int(ty - dy * 9), int(tx - dx), int(ty - dy), col[3], 2)
+    for s in (-1, 1):
+        c.line(int(bx + nx * 5 * s), int(by + ny * 5 * s), int(bx + dx * 7), int(by + dy * 7), FEATHER[1], 2)
 
 
 def thunder_arrow(tier=0):
-    """Tên dẫn sét (user 2026-12-08 picked direction 1 of lt-dir*, the old sky bolt looked like the mage's Sét đánh):
-    a big arrow wrapped in sparks dives in at a slant, sticks, and arcs crawl out along the ground.
-    Tiers (user 2026-12-08: "không thấy gì khác biệt ngoài sáng sáng"): each tier adds a new part, no tierkit2 aura.
-    I arrow + 6 arcs; II + a sky bolt on impact, 8 arcs; III forked arcs with sparks, scorched ground;
-    IV bigger arrow coiled in sparks, an electric ring rolls out; V storm cloud, a double sky bolt,
-    two rings, 12 forked arcs, a gold-white core."""
-    import random
-    R = 26   # the same hit radius at every tier: the game deals damage by this hitbox; tiers change the look only
-    W, H = 2 * R + 24, 120
-    C, G = W // 2, H - 22
-    ang = math.radians(62)
-    dx, dy = math.cos(ang), math.sin(ang)
-    core = "#fff6c0" if tier >= 4 else ZAP[3]
-    hot = "#ffe070" if tier >= 4 else ZAP[2]
-    n_arcs = (6, 8, 8, 10, 12)[tier]
-    ln = 30 + (6 if tier >= 3 else 0)
+    """Lôi tiễn, direction A of the 2026-12-09 redesign (user picked ta-dir-a over ta-dir-b): the arrow dives and
+    sticks, thick PVFX Foundry (CC0 1.0) lightning pieces answer it (sprites ta-fx-strike/clap/field/cloud).
+    Each tier adds one piece: I flash + crackling ring; II + the sky strike; III + a storm field; IV + a second
+    strike; V + a storm cloud and a gold core. The hit circle is the same at every tier (R): looks only."""
+    R = 26
+    W, H = 132, 168
+    C, G = W // 2, H - 26
+    ZAPA = ("#3a3a8a", "#6a9aff", "#c8e8ff", "#ffffff")
+    GOLDA = ("#8a5a10", "#ffb030", "#ffe070", "#fff6c0")
+    col = GOLDA if tier >= 4 else ZAPA
+    strike, clap, field, cloud = (_fx_part(n) for n in ("ta-fx-strike", "ta-fx-clap", "ta-fx-field", "ta-fx-cloud"))
     out = []
     for f in range(14):
-        rng = random.Random(f * 7 + 1)
         c = Canvas(W, H)
-        if tier >= 4 and f <= 10:                                   # V: the storm gathers, then thins out
-            _cloud(c, C, 9, (W // 2 + 8) if f <= 8 else W // 3, f)
+        k = f - 4
+        if tier >= 2 and k >= -2 and f <= 11:      # III+: the storm field hums under the target
+            _put(c, field, f, C, G + 4)
+        if tier >= 4 and f <= 11:                  # V: the cloud gathers over it
+            _put(c, cloud, f, C, 74)
         if f <= 3:
-            t = (f + 1) / 4
-            tip = (C - 30 * (1 - t), 8 + (G - 8) * t)
-            _arrow_slant(c, tip, ang, ln)
-            step = 3 if tier >= 3 else 5
-            for k in range(0, ln, step):                           # sparks wrapped round the shaft (IV+: a coil)
-                s = 3 if (k // step + f) % 2 else -3
-                c.pixel(int(tip[0] - dx * k - dy * s), int(tip[1] - dy * k + dx * s), core if rng.random() < 0.5 else hot)
-            c.ellipse(C - 7, G - 3, C + 7, G + 3, ZAP[1], fill=False)
+            p = (f + 1) / 4
+            _bolt_arrow(c, (C - 40 * (1 - p), 6 + (G - 6) * p), 40, col)
         else:
-            k = f - 4
-            if tier >= 2 and k <= 7:                                 # III+: scorched ground under the strike
-                c.ellipse(C - R + 6, G - (R - 6) // 2, C + R - 6, G + (R - 6) // 2, "#2a2228")
-            if tier >= 1 and k <= 1:                                 # II+: the sky answers the arrow
-                _sky_bolt(c, C, 18 if tier >= 4 else 0, G, rng, ZAP[1], core, 2 if tier >= 4 else 1)
-                if tier >= 4:
-                    _sky_bolt(c, C - 9, 18, G - 4, random.Random(f + 50), ZAP[1], hot, 1)
-            _arrow_slant(c, (C, G), ang, ln - 8, glow=k <= 5)        # stuck in the ground
-            rr = int(R * min(1.0, (k + 1) / 3.0)) if k <= 6 else int(R * max(0.0, 1 - (k - 6) / 4))
-            if k <= 6:
-                c.ellipse(C - 4, G - 2, C + 4, G + 2, core)
-            if tier >= 3 and 1 <= k <= 6:                            # IV+: an electric ring rolls out
-                for q in range(1 + (tier >= 4)):
-                    r2 = int(R * (k - q * 2) / 6)
-                    if r2 > 6:
-                        c.ellipse(C - r2, G - r2 // 2, C + r2, G + r2 // 2, hot if q == 0 else ZAP[1], fill=False)
-            if rr > 4:                                               # arcs crawl out along the ground
-                for j in range(n_arcs):
-                    a = j * math.tau / n_arcs + 0.3
-                    live = k <= 5
-                    _fork(c, C, G, C + math.cos(a) * rr, G + math.sin(a) * rr * 0.5, rng,
-                          hot if live else ZAP[1], core if live else ZAP[2], tier >= 2 and k >= 1, tier >= 2 and live)
-            if k <= 1:
-                c.ellipse(C - 10, G - 5, C + 10, G + 5, hot, fill=False)
+            _bolt_arrow(c, (C, G), 32, col)
+            if tier >= 1 and k <= 6:               # II+: the sky strike lands on the arrow
+                _put(c, strike, k, C + 2, G, gold=tier >= 4)
+            if tier >= 3 and k <= 8:               # IV+: a second strike one beat later
+                _put(c, strike, k - 2, C - 14, G - 2, gold=tier >= 4)
+            _put(c, clap, k + 1, C, G - 2, gold=tier >= 4)   # I+: the flash and the crackling ring
         c.outline(OUT)
         out.append(c)
     out = FxFrames(out, [mask_disk(W, H, C, G, R if 4 <= k <= 7 else 0) for k in range(len(out))])
