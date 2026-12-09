@@ -1,0 +1,13 @@
+{
+ "fxp-void-rift": {
+  "w": 64,
+  "h": 94,
+  "px": 32,
+  "py": 47,
+  "n": 24,
+  "cols": 8,
+  "ms": 80,
+  "loop": true,
+  "src": "PVFX Foundry shadow/void-rift (CC0 1.0)"
+ }
+}

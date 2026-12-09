@@ -340,12 +340,18 @@ ANIM, ANCHOR = MAKERS[BASE]()
 ANIM = tierkit2.tierize(ANIM, TIER, rim=BASE not in tierkit2.NO_RIM)
 # Tier pieces (user 2026-12-09: "nâng cấp các chiêu còn lại" like Lôi tiễn): each tier adds a new PVFX Foundry
 # (CC0 1.0) piece over the main animation (lib/fxparts.upgrade; hit masks untouched, damage unchanged).
+VIOLET = ("#2a1440", "#5a2a8a", "#9a5ad8", "#e8c8ff")
 PIECES = {
     "bomb-blast": {"anim": "burst", "size": (192, 184), "at": (96, 104), "pieces": [
         ("fxp-flame-ring", 1, 3, "over", 0.9, None),         # III: fire runs out along the ground
         ("fxp-ground-flames", 5, 5, "over", 1.0, None),      # V: the ground keeps burning after the blast
         ("fxp-big-explosion", 0, 2, "over", 0.85, None),     # II: a big lobed fireball
         ("fxp-cluster-bomb", 2, 4, "over", 0.8, None)]},     # IV: a ring of smaller blasts
+    "curse-sigil": {"anim": "burst", "size": (144, 128), "at": (72, 80), "pieces": [
+        ("fxp-magic-circle", 0, 2, "under", 1.0, VIOLET),   # II: a rune circle draws itself with the sigil
+        ("fxp-shadow-spikes", 10, 4, "under", 1.0, None),   # IV: black spikes burst up when it fires
+        ("fxp-implosion", 9, 3, "under", 0.75, VIOLET),      # III: a void core drags the crowd in (under the burst)
+        ("fxp-void-rift", 8, 5, "over", 0.9, None)]},        # V: a tear in space stands over the sigil
 }
 if BASE in PIECES and TIER >= 1:
     ANIM, ANCHOR = fxparts.upgrade(ANIM, ANCHOR, TIER + 1, PIECES[BASE])

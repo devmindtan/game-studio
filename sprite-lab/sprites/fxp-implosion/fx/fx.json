@@ -1,0 +1,13 @@
+{
+ "fxp-implosion": {
+  "w": 96,
+  "h": 96,
+  "px": 48,
+  "py": 48,
+  "n": 28,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry explosions/implosion (CC0 1.0)"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "fxp-magic-circle": {
+  "w": 96,
+  "h": 64,
+  "px": 48,
+  "py": 47,
+  "n": 20,
+  "cols": 8,
+  "ms": 80,
+  "loop": false,
+  "src": "PVFX Foundry arcane/magic-circle (CC0 1.0)"
+ }
+}
