@@ -74,27 +74,19 @@ if _V[0] == "smoke_bomb" and len(_V) > 4:
             x = C + _m.cos(_m.radians(a)) * rx
             y = C + _m.sin(_m.radians(a)) * ry + lift
             fxparts.put(cv, part, f - start - k // 2, x, y, tint=tint, alpha=al)
-    # user 2026-12-09: "nó sẽ to lên dần luôn": the lingering cloud (zone smoke-cloud-<t>, starting at grow_from
-    # of its radius) does ALL the spreading, so the burst is only a short pop at the centre; a big ring here made
-    # the smoke shrink then grow again. Each tier still adds one small piece at the pop. Pieces stop at CUT.
-    CUT = 8
-    def _pop(cv, f, name, sc, start, dy, al, tint):
-        i = f - start
-        if 0 <= i <= CUT:
-            fxparts.put(cv, fxparts.load(name, sc), i, C, C + dy, tint=tint, alpha=al)
     _FRAMES = []
-    for f in range(12):   # gameplay_rules fx_frames_min
+    for f in range(18):
         cv = Canvas(SIZE, SIZE)
         T = _V[4]
-        if T >= 1:   # II: dust kicks out at the feet
-            _pop(cv, f, "fxp-dust-puff", 1, 1, 14, 0.9, CLOUD)
-        _pop(cv, f, "fxp-smoke-bomb", 1, -1, 22, 1.0, CLOUD)   # I: the pellet pops into the first smoke
-        if T >= 2:   # III: a curl of smoke twists up out of it
-            _pop(cv, f, "fxp-polymorph-poof", 1, 1, 0, 0.85, CLOUD)
-        if T >= 3:   # IV: a soot bang
-            _pop(cv, f, "fxp-soot-burst", 1, 0, 8, 0.9, None)
-        if T >= 4:   # V: a second pop right after the first
-            _pop(cv, f, "fxp-smoke-bomb", 1, 2, 16, 0.9, CLOUD)
+        if T >= 2:   # III: a wide smoke screen rolls out under the ring
+            fxparts.put(cv, fxparts.load("fxp-smoke-screen", 1), f - 4, C, C + 30, tint=CLOUD, alpha=0.75)
+        if T >= 1:   # II: ground dust rolls out past the ring
+            _ring(cv, f, "fxp-dust-puff", 1, 3, RADIUS + 14, (RADIUS + 14) * 0.7, 0.9, 2, CLOUD)
+        _ring(cv, f, "fxp-smoke-bomb", 1, -1, RADIUS * 0.8, RADIUS * 0.6, 1.0, 1, CLOUD)   # I: the ring of smoke
+        if T >= 3:   # IV: a soot bang at the feet
+            fxparts.put(cv, fxparts.load("fxp-soot-burst", 1), f, C, C + 10, alpha=0.85)
+        if T >= 4:   # V: curling poofs join the ring
+            _ring(cv, f, "fxp-polymorph-poof", 1, 3, RADIUS * 0.9, RADIUS * 0.7, 0.8, 2, CLOUD)
         _FRAMES.append(cv)
 # the damaging core is a disk of RADIUS on the active frames (rule hitbox / fx_craft: measured from a hit mask)
 _MASKS = [mask_disk(SIZE, SIZE, C, C, RADIUS if _V[3][0] <= k <= _V[3][1] else 0) for k in range(len(_FRAMES))]
