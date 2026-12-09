@@ -150,7 +150,8 @@ def tier_frame(src, tier, i, light, glow, thin=False):
     return img
 
 
-def build(here: Path, base: str, tier: int, light: str, glow: str, export_fn, thin=False):
+def build(here: Path, base: str, tier: int, light: str, glow: str, export_fn, thin=False, pieces=None):
+    """pieces: an fxparts.upgrade spec (one new piece per tier, user 2026-12-09); tier is 2..5 here."""
     base_dir = here.parent / base
     meta, frames = _load(base_dir, base)
     anims = []
@@ -173,7 +174,11 @@ def build(here: Path, base: str, tier: int, light: str, glow: str, export_fn, th
             extra["hitbox"] = spec
         anims.append((a["name"], out, a["fps"], a["loop"], extra))
     ax, ay = meta["anchor"]
-    export_fn(here, here.name, anims, anchor=(ax + PAD, ay + PAD))
+    anchor = (ax + PAD, ay + PAD)
+    if pieces:
+        import fxparts
+        anims, anchor = fxparts.upgrade(anims, anchor, tier, pieces)
+    export_fn(here, here.name, anims, anchor=anchor)
     if "px_scale" in meta:   # a double-density base keeps its density in every tier
         out = here / f"{here.name}.json"
         m = json.loads(out.read_text())

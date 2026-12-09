@@ -25,6 +25,14 @@ sys.path.insert(0, str(HERE.parents[1] / "lib"))
 from tierfx import build
 from sheet import export
 
+# Tier pieces (user 2026-12-09, like Lôi tiễn): one new PVFX Foundry (CC0 1.0) piece per tier, top-down round
+# pieces only (the skill is a ring of blades seen from above); hit area stays the tier's own art (fxparts masks).
+TEAL = ("#1d5a52", "#3fa890", "#9ff0d8", "#e8fff8")
+PIECES = {"anim": "spin", "size": (128, 128), "at": (64, 64), "stretch": True, "pieces": [
+    ("fxp-whirlpool", 0, 3, "under", 0.8, TEAL),          # III: spiral wind arms swirl on the ground
+    ("fxp-gravity-well", 0, 5, "under", 0.6, TEAL),       # V: lensed wind rings around it
+    ("fxp-spin-slash", 0, 2, "over", 0.9, None),          # II: a ring smear sweeps round once per spin
+    ("fxp-shockwave-ring", 0, 4, "over", 0.8, None)]}     # IV: a pressure ring runs out from the spin
 if __name__ == "__main__":
-    build(HERE, "whirlwind", _V[0], "#e8fff8", "#5fe0c0", export)
+    build(HERE, "whirlwind", _V[0], "#e8fff8", "#5fe0c0", export, pieces=PIECES)
     print("OK", HERE.name)

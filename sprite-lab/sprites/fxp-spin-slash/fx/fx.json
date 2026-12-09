@@ -1,0 +1,13 @@
+{
+ "fxp-spin-slash": {
+  "w": 120,
+  "h": 72,
+  "px": 60,
+  "py": 34,
+  "n": 14,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry melee/spin-slash (CC0 1.0)"
+ }
+}

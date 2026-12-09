@@ -78,7 +78,9 @@ def upgrade(anims, anchor, tier, spec):
     """A family's animations on a bigger canvas with this tier's pieces over its main animation.
 
     spec = {"anim": "burst", "size": (W, H), "at": (x, y),   # the new canvas and where the old anchor goes
-            "pieces": [(name, start_frame, from_tier, "under"|"over", alpha, tint_or_None), ...]}
+            "pieces": [(name, start_frame, from_tier, "under"|"over", alpha, tint_or_None), ...],
+            "scale": 2,        # optional: piece pixel size (2 for a double-density sprite, px_scale 0.5)
+            "stretch": True}   # optional: a looping animation plays each whole piece once per loop
     Every animation is padded (one frame size per sheet); hit masks are padded, never redrawn, so the damage
     area is unchanged. Returns (anims, new_anchor)."""
     from spritekit import Canvas
@@ -90,19 +92,26 @@ def upgrade(anims, anchor, tier, spec):
     for a in anims:
         name, frames = a[0], a[1]
         masks = getattr(frames, "hit_masks", None)
+        if masks is None and name == spec["anim"]:
+            masks = list(frames)   # no mask yet: the art before the pieces is the damage area (pieces never add reach)
         nf, nm = [], []
+        sc, n = spec.get("scale", 1), len(frames)
+
+        def lay(big, k, side):
+            for pn, start, ft, where, al, tn in spec["pieces"]:
+                if tier >= ft and where == side:
+                    part = load(pn, sc)
+                    i = (k * len(part[0])) // n if spec.get("stretch") else k - start
+                    put(big, part, i, ax, ay, tint=tn, alpha=al)
+
         for k, c in enumerate(frames):
             big = Canvas(W, H)
             mine = name == spec["anim"]
             if mine:
-                for pn, start, ft, where, al, tn in spec["pieces"]:
-                    if tier >= ft and where == "under":
-                        put(big, load(pn), k - start, ax, ay, tint=tn, alpha=al)
+                lay(big, k, "under")
             big.img.alpha_composite(c.img, (ox, oy))
             if mine:
-                for pn, start, ft, where, al, tn in spec["pieces"]:
-                    if tier >= ft and where == "over":
-                        put(big, load(pn), k - start, ax, ay, tint=tn, alpha=al)
+                lay(big, k, "over")
             nf.append(big)
             if masks is not None:
                 m = Canvas(W, H)
