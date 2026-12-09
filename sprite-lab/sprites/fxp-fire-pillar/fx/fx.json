@@ -1,0 +1,13 @@
+{
+ "fxp-fire-pillar": {
+  "w": 64,
+  "h": 112,
+  "px": 32,
+  "py": 102,
+  "n": 24,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry fire/fire-pillar (CC0 1.0)"
+ }
+}

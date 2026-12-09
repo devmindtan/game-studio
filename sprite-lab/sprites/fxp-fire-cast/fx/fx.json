@@ -1,0 +1,13 @@
+{
+ "fxp-fire-cast": {
+  "w": 64,
+  "h": 64,
+  "px": 32,
+  "py": 38,
+  "n": 15,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry fire/fire-cast (CC0 1.0)"
+ }
+}

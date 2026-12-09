@@ -1,0 +1,13 @@
+{
+ "fxp-fire-nova": {
+  "w": 96,
+  "h": 64,
+  "px": 48,
+  "py": 44,
+  "n": 19,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry explosions/fire-nova (CC0 1.0)"
+ }
+}
