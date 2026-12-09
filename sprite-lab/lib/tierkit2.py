@@ -8,11 +8,17 @@ TINT = [None, (158, 224, 255), (255, 154, 42), (195, 141, 245), (242, 193, 78)]
 
 
 def split(name):
-    """('shield-orbit-iii') -> ('shield-orbit', 2)."""
+    """('shield-orbit-iii') -> ('shield-orbit', 2). Remembers the base for tierize's NO_RIM check."""
+    global _BASE
     for t in range(4, 0, -1):
         if name.endswith(SUFFIX[t]):
-            return name[: -len(SUFFIX[t])], t
+            _BASE = name[: -len(SUFFIX[t])]
+            return _BASE, t
+    _BASE = name
     return name, 0
+
+
+_BASE = None
 
 
 def own_colour(canvas, outline=(20, 17, 28)):
@@ -105,6 +111,8 @@ def tierize(anims, tier, rim=True):
     """Every frame of every animation; FxFrames keep their hit masks."""
     if tier <= 0:
         return anims
+    if _BASE in NO_RIM:   # bug 2026-12-09: shuriken-rain was listed but its family never passed rim=False
+        rim = False
     seen = {}
     for a in anims:
         for k, f in enumerate(a[1]):
