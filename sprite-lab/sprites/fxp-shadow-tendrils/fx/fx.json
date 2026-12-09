@@ -1,0 +1,13 @@
+{
+ "fxp-shadow-tendrils": {
+  "w": 64,
+  "h": 56,
+  "px": 32,
+  "py": 46,
+  "n": 21,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry shadow/shadow-tendrils (CC0 1.0)"
+ }
+}

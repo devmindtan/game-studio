@@ -1,0 +1,13 @@
+{
+ "fxp-shadow-claw": {
+  "w": 56,
+  "h": 56,
+  "px": 28,
+  "py": 28,
+  "n": 12,
+  "cols": 8,
+  "ms": 50,
+  "loop": false,
+  "src": "PVFX Foundry melee/shadow-claw (CC0 1.0)"
+ }
+}

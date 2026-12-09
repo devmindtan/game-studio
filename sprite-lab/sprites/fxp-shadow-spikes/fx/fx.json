@@ -1,0 +1,13 @@
+{
+ "fxp-shadow-spikes": {
+  "w": 136,
+  "h": 64,
+  "px": 68,
+  "py": 56,
+  "n": 22,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry shadow/shadow-spikes (CC0 1.0)"
+ }
+}

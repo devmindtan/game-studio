@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(TIER_FILE).resolve().parents[2] / "lib"))
 from spritekit import Canvas  # noqa: E402
 from sheet import export  # noqa: E402
 import tierkit2  # noqa: E402
+import fxparts  # noqa: E402
 from fxkit import FxFrames, mask_disk  # noqa: E402
 
 NAME = HERE.name
@@ -280,6 +281,16 @@ MAKERS = {"shield-slam": shield_slam, "arcane-drop": arcane_drop, "crow-dive": c
 BASE, TIER = tierkit2.split(NAME)   # <name>, <name>-ii .. -v: the I..V looks (tierkit2)
 ANIM, ANCHOR = MAKERS[BASE]()
 ANIM = tierkit2.tierize(ANIM, TIER, rim=BASE not in tierkit2.NO_RIM)
+# Tier pieces (user 2026-12-09, like Lôi tiễn): one new PVFX Foundry (CC0 1.0) piece per tier, hit masks untouched.
+PIECES = {
+    "crow-dive": {"anim": "burst", "size": (176, 144), "at": (88, 84), "pieces": [
+        ("fxp-shadow-tendrils", 4, 3, "under", 1.0, None),   # III: shadow tentacles clench on the target
+        ("fxp-shadow-spikes", 5, 4, "under", 1.0, None),     # IV: black spikes burst up in a line
+        ("fxp-shadow-claw", 5, 2, "over", 1.0, None),        # II: three violet claw rakes land
+        ("fxp-void-implosion", 6, 5, "over", 0.8, None)]},   # V: the void drags the crowd in and pops
+}
+if BASE in PIECES and TIER >= 1:
+    ANIM, ANCHOR = fxparts.upgrade(ANIM, ANCHOR, TIER + 1, PIECES[BASE])
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=ANCHOR, preview_scale=2, gif_scale=2)
