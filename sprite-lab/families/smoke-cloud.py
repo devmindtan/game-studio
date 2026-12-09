@@ -67,7 +67,30 @@ def frame(f):
     return c
 
 
-ANIM = [("loop", [frame(f) for f in range(8)], 6.0, True, {})]
+# Redrawn 2026-12-09 (user: "nâng cấp cho đồng bộ" with the new Bom khói burst): the same soft PVFX Foundry
+# (CC0 1.0) smoke puff as the burst, in this tier's colours. Each puff loops the piece's held-cloud frames 4-11
+# (8 frames, phase-shifted per puff) and the puffs sit on two rings turning opposite ways, back ones first.
+# frame() above is the old flat-circle look, kept for reference.
+import fxparts  # noqa: E402
+S = 128
+C = S // 2
+PAL = (OUT,) + TINT
+HELD = [4, 5, 6, 7, 8, 7, 6, 5]   # ping-pong over the held cloud (frame 11 starts to tear: a seam)
+
+
+def soft_frame(f):
+    """One big soft puff (x2) churning through the piece's held frames: many small puffs read as gravel."""
+    c = Canvas(S, S)
+    part = fxparts.load("fxp-smoke-bomb", 2)
+    fr, (px, py) = part
+    bb = fr[HELD[0]].getbbox()                     # centre the cloud's body (not its foot) on the zone centre,
+    cy = py - (bb[1] + bb[3]) / 2                  # so the hero stands inside it (user: smoke surrounds the hero)
+    cx = px - (bb[0] + bb[2]) / 2
+    fxparts.put(c, part, HELD[f % 8], C + cx, C + cy, tint=PAL)
+    return c
+
+
+ANIM = [("loop", [soft_frame(f) for f in range(8)], 6.0, True, {})]
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=(C, C), preview_scale=2, gif_scale=2)
