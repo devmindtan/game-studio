@@ -241,3 +241,4 @@ Cột "Chặn bằng" ưu tiên theo thứ tự: **công cụ / test tự kiểm
 - 2026-12-09: Cột thánh quang mất đám mây sau khi gắn mảnh bậc → tierpieces nới canvas đối xứng quanh neo rồi cắt ở 256 px. Chặn: `tierpieces.apply` chỉ nới từng cạnh theo nhu cầu, không bao giờ cắt hình cũ.
 - 2026-12-09: Bom nổ có "vệt nổ ngang" → khung chớp trắng chữ thập mở đầu của mảnh PVFX (big-explosion, cluster-bomb). Chặn: `fxparts.put` bỏ khung gần như toàn trắng.
 - 2026-12-09: Mưa phi tiêu vẫn có quầng sáng bậc dù đã nằm trong `tierkit2.NO_RIM` → family `shuriken-rain.py` gọi `tierize` không truyền rim. Chặn: `tierize` tự đọc base từ `split()` và tắt rim cho mọi tên trong NO_RIM.
+- 2026-12-09: Bom nổ vẫn còn vệt ngang sau khi bỏ khung chớp trắng → mảnh `fxp-cluster-bomb` nổ lan sang một bên kèm sao chớp. Chặn: `fxparts.ONE_SIDED` từ chối mảnh đó khi load.

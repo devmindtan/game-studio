@@ -17,6 +17,10 @@ SPRITES = Path(__file__).resolve().parents[1] / "sprites"
 _cache = {}
 
 
+# pieces that read as a sideways streak on a centred skill (user 2026-12-09, Bom nổ "vệt nổ ngang" twice)
+ONE_SIDED = {"fxp-cluster-bomb"}
+
+
 def placeable(meta):
     """False for a seamless horizontal strip (loop and at least twice as wide as tall, e.g. dark-mist 128x52):
     centred on a skill it sticks out to one side."""
@@ -28,6 +32,8 @@ def load(name, scale=1):
     if key not in _cache:
         d = SPRITES / name / "fx"
         m = json.loads((d / "fx.json").read_text())[name]
+        if name in ONE_SIDED:
+            raise SystemExit(f"fxparts: {name} nổ lan sang một bên thành vệt ngang (ONE_SIDED): chọn mảnh tròn quanh tâm")
         if not placeable(m):
             raise SystemExit(f"fxparts: {name} là dải lặp ngang ({m['w']}x{m['h']}, loop): làm nền/lát ngang, "
                              "không đặt làm mảnh quanh tâm chiêu (bài học 2026-12-09, Quạ bóng IV)")

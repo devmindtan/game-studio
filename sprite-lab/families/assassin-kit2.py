@@ -346,7 +346,7 @@ PIECES = {
         ("fxp-flame-ring", 1, 3, "over", 0.9, None),         # III: fire runs out along the ground
         ("fxp-ground-flames", 5, 5, "over", 1.0, None),      # V: the ground keeps burning after the blast
         ("fxp-big-explosion", 0, 2, "over", 0.85, None),     # II: a big lobed fireball
-        ("fxp-cluster-bomb", 2, 4, "over", 0.8, None)]},     # IV: a ring of smaller blasts
+        ("fxp-shockwave-ring", 2, 4, "under", 0.85, None)]},  # IV: a round shock ring (user 2026-12-09: cluster-bomb ran out sideways as a streak)
     "curse-sigil": {"anim": "burst", "size": (144, 128), "at": (72, 80), "pieces": [
         ("fxp-magic-circle", 0, 2, "under", 1.0, VIOLET),   # II: a rune circle draws itself with the sigil
         ("fxp-arcane-burst", 10, 4, "over", 0.9, VIOLET),    # IV: a round violet burst from the sigil (user 2026-12-09: the spike row did not fit)
