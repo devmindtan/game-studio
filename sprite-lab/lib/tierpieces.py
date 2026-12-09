@@ -9,7 +9,8 @@ spec = {"anim": "burst",                       # the animation the pieces join (
         "tint": "auto" | [4 colours] | null,   # auto: 4 colours sampled from the skill's own art
         "pieces": [[name, start, from_tier, side, alpha, scale, dx, dy], ...]}
   start: a frame number, or "hit" / "hit+N" / "hit-N": the piece's brightest frame lands on the first hit frame (+N)
-  from_tier: 1..5 (I..V); side: "under" | "over"; dx, dy: offset from the anchor in sprite px
+  from_tier: 1..5 (I..V); side: "under" | "over" (both kept behind the art, cut away where it is) | "top"
+  (drawn above the art: only for a source the art comes out of, e.g. the storm cloud a bolt drops from); dx, dy: offset from the anchor in sprite px
 The canvas grows to fit the pieces (centred on the anchor), capped by the gameplay "small" rule (192 x 256).
 """
 import json
@@ -93,13 +94,20 @@ def apply(name, animations, anchor):
             continue
         nf = []
         for k, c in enumerate(a[1]):
-            under, over = Canvas(W, H), Canvas(W, H)
+            under, over, top = Canvas(W, H), Canvas(W, H), Canvas(W, H)
             for name_, start, ft, side, al, sc, dx, dy in pieces:
                 if tier >= ft:
-                    fxparts.put(under if side == "under" else over, fxparts.load(name_, sc), k - start,
+                    fxparts.put({"under": under, "over": over, "top": top}[side], fxparts.load(name_, sc), k - start,
                                 W // 2 + dx, H // 2 + dy, tint=tint, alpha=al)
-            under.img.alpha_composite(c.img)
+            # user 2026-12-09: "nâng cấp không phải là thay đổi": the skill's own art stays exactly as drawn;
+            # pieces only ever sit behind it and are cut away wherever the old art is, so they frame it
             under.img.alpha_composite(over.img)
+            art_a = c.img.getchannel("A").point(lambda v: 0 if v > 0 else 255)
+            pa = under.img.getchannel("A")
+            from PIL import ImageChops
+            under.img.putalpha(ImageChops.multiply(pa, art_a))
+            under.img.alpha_composite(c.img)
+            under.img.alpha_composite(top.img)   # "top": the one piece the art grows out of (storm cloud)
             nf.append(under)
         masks = getattr(a[1], "hit_masks", None)
         res.append((a[0], fxkit.FxFrames(nf, masks) if masks is not None else nf) + tuple(a[2:]))
