@@ -1,0 +1,13 @@
+{
+ "fxp-spore-burst": {
+  "w": 64,
+  "h": 56,
+  "px": 32,
+  "py": 52,
+  "n": 20,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry nature/spore-burst (CC0 1.0)"
+ }
+}

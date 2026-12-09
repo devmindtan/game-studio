@@ -118,8 +118,46 @@ def pool():
         out.append(c)
     return S, out
 
+def soft_splash():
+    """Redrawn 2026-12-09 (user: like Lôi tiễn / Bom khói): soft PVFX Foundry (CC0 1.0) toxic pieces in this tier's
+    liquid colours (the pool's own D/M/L, so the splash and the pool it leaves are one poison), laid round the
+    point it breaks on. Hit disk R on frames 1-4 as before; each tier adds one piece."""
+    import fxparts
+    S = 2 * R + 70
+    C = S // 2
+    PAL = (OUT, D, M, L)
+
+    def centred(name, sc=1):   # the piece's body (not its foot) on a point
+        part = fxparts.load(name, sc)
+        bb = part[0][min(3, len(part[0]) - 1)].getbbox()
+        return part, part[1][0] - (bb[0] + bb[2]) / 2, part[1][1] - (bb[1] + bb[3]) / 2
+
+    def ring(c, f, name, start, n, rad, rot=0.3):
+        part, ox, oy = centred(name)
+        pts = [(C + math.cos(rot + k * math.tau / n) * rad, C + math.sin(rot + k * math.tau / n) * rad * 0.6, k) for k in range(n)]
+        for x, y, k in sorted(pts, key=lambda q: q[1]):
+            fxparts.put(c, part, f - start - k % 2, x + ox, y + oy, tint=PAL)
+
+    out = []
+    for f in range(12):
+        c = Canvas(S, S)
+        if TN >= 2:   # III: toxic bubbles swell and pop round the middle
+            ring(c, f, "fxp-bubble-burst", 1, 3, R * 0.55)
+        part, ox, oy = centred("fxp-toxic-explosion")
+        fxparts.put(c, part, f, C + ox, C + oy, tint=PAL)            # I: the flask bursts into a toxic bloom
+        if TN >= 1:   # II: drops splash down round its edge
+            ring(c, f, "fxp-drip-splash", 2, 4, R)
+        if TN >= 3:   # IV: spores puff out at the edge
+            ring(c, f, "fxp-spore-burst", 2, 4, R * 0.9, 1.1)
+        if TN >= 4:   # V: an outer crown of six splashes
+            ring(c, f, "fxp-drip-splash", 4, 6, R + 14, 0.0)
+        out.append(c)
+    masks = [mask_disk(S, S, C, C, R if 1 <= k <= 4 else 0) for k in range(12)]
+    return S, FxFrames(out, masks), [("burst", None, 12.0, False, {"hitbox": {"shape": "circle", "center": [C, C], "active": [1, 4]}})]
+
+
 if HERE.name.startswith("poison-splash"):
-    S, FR, spec = splash()
+    S, FR, spec = soft_splash()
     C = S / 2
     ANIM = [(spec[0][0], FR, spec[0][2], spec[0][3], spec[0][4])]
 else:

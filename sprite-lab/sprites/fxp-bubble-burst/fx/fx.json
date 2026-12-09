@@ -1,0 +1,13 @@
+{
+ "fxp-bubble-burst": {
+  "w": 48,
+  "h": 48,
+  "px": 24,
+  "py": 24,
+  "n": 12,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry water/bubble-burst (CC0 1.0)"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "fxp-toxic-explosion": {
+  "w": 128,
+  "h": 96,
+  "px": 64,
+  "py": 82,
+  "n": 27,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry explosions/toxic-explosion (CC0 1.0)"
+ }
+}
