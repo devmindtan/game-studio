@@ -102,7 +102,10 @@ def apply(name, animations, anchor):
             # user 2026-12-09: "nâng cấp không phải là thay đổi": the skill's own art stays exactly as drawn;
             # pieces only ever sit behind it and are cut away wherever the old art is, so they frame it
             under.img.alpha_composite(over.img)
-            art_a = c.img.getchannel("A").point(lambda v: 0 if v > 0 else 255)
+            # the art's filled silhouette (closing fills dither holes, or pieces show through a dotted disc)
+            from PIL import ImageFilter
+            art_a = (c.img.getchannel("A").point(lambda v: 255 if v > 0 else 0)
+                     .filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7)).point(lambda v: 255 - v))
             pa = under.img.getchannel("A")
             from PIL import ImageChops
             under.img.putalpha(ImageChops.multiply(pa, art_a))
