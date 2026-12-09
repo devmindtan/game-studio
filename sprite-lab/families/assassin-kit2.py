@@ -349,7 +349,7 @@ PIECES = {
         ("fxp-cluster-bomb", 2, 4, "over", 0.8, None)]},     # IV: a ring of smaller blasts
     "curse-sigil": {"anim": "burst", "size": (144, 128), "at": (72, 80), "pieces": [
         ("fxp-magic-circle", 0, 2, "under", 1.0, VIOLET),   # II: a rune circle draws itself with the sigil
-        ("fxp-shadow-spikes", 10, 4, "under", 1.0, None),   # IV: black spikes burst up when it fires
+        ("fxp-arcane-burst", 10, 4, "over", 0.9, VIOLET),    # IV: a round violet burst from the sigil (user 2026-12-09: the spike row did not fit)
         ("fxp-implosion", 9, 3, "under", 0.75, VIOLET),      # III: a void core drags the crowd in (under the burst)
         ("fxp-void-rift", 8, 5, "over", 0.9, None)]},        # V: a tear in space stands over the sigil
 }

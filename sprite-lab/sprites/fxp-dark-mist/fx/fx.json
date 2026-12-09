@@ -1,0 +1,13 @@
+{
+ "fxp-dark-mist": {
+  "w": 128,
+  "h": 52,
+  "px": 0,
+  "py": 50,
+  "n": 36,
+  "cols": 8,
+  "ms": 80,
+  "loop": true,
+  "src": "PVFX Foundry shadow/dark-mist (CC0 1.0)"
+ }
+}
