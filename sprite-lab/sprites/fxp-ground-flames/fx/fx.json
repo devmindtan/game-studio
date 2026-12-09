@@ -1,0 +1,13 @@
+{
+ "fxp-ground-flames": {
+  "w": 64,
+  "h": 40,
+  "px": 32,
+  "py": 33,
+  "n": 16,
+  "cols": 8,
+  "ms": 75,
+  "loop": true,
+  "src": "PVFX Foundry fire/ground-flames (CC0 1.0)"
+ }
+}

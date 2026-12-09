@@ -63,3 +63,46 @@ def put(c, part, i, x, y, tint=None, alpha=1.0):
         im = im.copy()
         im.putalpha(im.getchannel("A").point(lambda v: int(v * alpha)))
     c.img.alpha_composite(im, (int(x - px), int(y - py)))
+
+
+def upgrade(anims, anchor, tier, spec):
+    """A family's animations on a bigger canvas with this tier's pieces over its main animation.
+
+    spec = {"anim": "burst", "size": (W, H), "at": (x, y),   # the new canvas and where the old anchor goes
+            "pieces": [(name, start_frame, from_tier, "under"|"over", alpha, tint_or_None), ...]}
+    Every animation is padded (one frame size per sheet); hit masks are padded, never redrawn, so the damage
+    area is unchanged. Returns (anims, new_anchor)."""
+    from spritekit import Canvas
+    import fxkit
+    W, H = spec["size"]
+    ax, ay = spec["at"]
+    ox, oy = int(ax - anchor[0]), int(ay - anchor[1])
+    out = []
+    for a in anims:
+        name, frames = a[0], a[1]
+        masks = getattr(frames, "hit_masks", None)
+        nf, nm = [], []
+        for k, c in enumerate(frames):
+            big = Canvas(W, H)
+            mine = name == spec["anim"]
+            if mine:
+                for pn, start, ft, where, al, tn in spec["pieces"]:
+                    if tier >= ft and where == "under":
+                        put(big, load(pn), k - start, ax, ay, tint=tn, alpha=al)
+            big.img.alpha_composite(c.img, (ox, oy))
+            if mine:
+                for pn, start, ft, where, al, tn in spec["pieces"]:
+                    if tier >= ft and where == "over":
+                        put(big, load(pn), k - start, ax, ay, tint=tn, alpha=al)
+            nf.append(big)
+            if masks is not None:
+                m = Canvas(W, H)
+                m.img.alpha_composite(masks[k].img, (ox, oy))
+                nm.append(m)
+        frames2 = fxkit.FxFrames(nf, nm) if masks is not None else nf
+        extra = dict(a[4]) if len(a) > 4 else {}
+        hb = extra.get("hitbox")
+        if hb and "center" in hb:
+            extra["hitbox"] = dict(hb, center=[hb["center"][0] + ox, hb["center"][1] + oy])
+        out.append((name, frames2, a[2], a[3], extra) + tuple(a[5:]))
+    return out, (float(ax), float(ay))

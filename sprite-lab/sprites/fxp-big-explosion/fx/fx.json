@@ -1,0 +1,13 @@
+{
+ "fxp-big-explosion": {
+  "w": 128,
+  "h": 128,
+  "px": 64,
+  "py": 113,
+  "n": 18,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry explosions/big-explosion (CC0 1.0)"
+ }
+}

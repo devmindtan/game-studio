@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(TIER_FILE).resolve().parents[2] / "lib"))
 from spritekit import Canvas  # noqa: E402
 from sheet import export  # noqa: E402
 import tierkit2  # noqa: E402
+import fxparts  # noqa: E402
 from dirs16 import with_directions  # noqa: E402
 from fxkit import FxFrames, mask_disk  # noqa: E402
 
@@ -337,6 +338,17 @@ MAKERS = {"throw-star": throw_star, "knife-venom": knife_venom, "bomb-blast": bo
 BASE, TIER = tierkit2.split(NAME)   # <name>, <name>-ii .. -v: the I..V looks (tierkit2)
 ANIM, ANCHOR = MAKERS[BASE]()
 ANIM = tierkit2.tierize(ANIM, TIER, rim=BASE not in tierkit2.NO_RIM)
+# Tier pieces (user 2026-12-09: "nâng cấp các chiêu còn lại" like Lôi tiễn): each tier adds a new PVFX Foundry
+# (CC0 1.0) piece over the main animation (lib/fxparts.upgrade; hit masks untouched, damage unchanged).
+PIECES = {
+    "bomb-blast": {"anim": "burst", "size": (192, 184), "at": (96, 104), "pieces": [
+        ("fxp-flame-ring", 1, 3, "over", 0.9, None),         # III: fire runs out along the ground
+        ("fxp-ground-flames", 5, 5, "over", 1.0, None),      # V: the ground keeps burning after the blast
+        ("fxp-big-explosion", 0, 2, "over", 0.85, None),     # II: a big lobed fireball
+        ("fxp-cluster-bomb", 2, 4, "over", 0.8, None)]},     # IV: a ring of smaller blasts
+}
+if BASE in PIECES and TIER >= 1:
+    ANIM, ANCHOR = fxparts.upgrade(ANIM, ANCHOR, TIER + 1, PIECES[BASE])
 
 if __name__ == "__main__":
     export(HERE, NAME, ANIM, anchor=ANCHOR, preview_scale=2, gif_scale=2)

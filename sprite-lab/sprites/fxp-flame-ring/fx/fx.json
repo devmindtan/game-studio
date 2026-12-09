@@ -1,0 +1,13 @@
+{
+ "fxp-flame-ring": {
+  "w": 112,
+  "h": 80,
+  "px": 56,
+  "py": 60,
+  "n": 17,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry fire/flame-ring (CC0 1.0)"
+ }
+}

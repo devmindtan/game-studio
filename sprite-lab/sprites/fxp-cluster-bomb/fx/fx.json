@@ -1,0 +1,13 @@
+{
+ "fxp-cluster-bomb": {
+  "w": 176,
+  "h": 136,
+  "px": 88,
+  "py": 108,
+  "n": 31,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry explosions/cluster-bomb (CC0 1.0)"
+ }
+}
