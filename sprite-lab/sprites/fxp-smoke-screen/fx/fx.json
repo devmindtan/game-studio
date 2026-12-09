@@ -1,0 +1,13 @@
+{
+ "fxp-smoke-screen": {
+  "w": 168,
+  "h": 84,
+  "px": 84,
+  "py": 80,
+  "n": 22,
+  "cols": 8,
+  "ms": 80,
+  "loop": false,
+  "src": "PVFX Foundry smoke/smoke-screen (CC0 1.0)"
+ }
+}

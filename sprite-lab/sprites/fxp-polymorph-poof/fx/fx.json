@@ -1,0 +1,13 @@
+{
+ "fxp-polymorph-poof": {
+  "w": 64,
+  "h": 64,
+  "px": 32,
+  "py": 34,
+  "n": 16,
+  "cols": 8,
+  "ms": 60,
+  "loop": false,
+  "src": "PVFX Foundry arcane/polymorph-poof (CC0 1.0)"
+ }
+}

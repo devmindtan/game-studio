@@ -1,0 +1,13 @@
+{
+ "fxp-soot-burst": {
+  "w": 74,
+  "h": 62,
+  "px": 19,
+  "py": 33,
+  "n": 13,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry smoke/soot-burst (CC0 1.0)"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "fxp-dust-puff": {
+  "w": 72,
+  "h": 40,
+  "px": 36,
+  "py": 33,
+  "n": 14,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry smoke/dust-puff (CC0 1.0)"
+ }
+}

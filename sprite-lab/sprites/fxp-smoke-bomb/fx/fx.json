@@ -1,0 +1,13 @@
+{
+ "fxp-smoke-bomb": {
+  "w": 64,
+  "h": 56,
+  "px": 32,
+  "py": 50,
+  "n": 21,
+  "cols": 8,
+  "ms": 70,
+  "loop": false,
+  "src": "PVFX Foundry smoke/smoke-bomb (CC0 1.0)"
+ }
+}
