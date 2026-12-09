@@ -125,4 +125,5 @@ def tierize(anims, tier, rim=True):
 # Sprites whose tiers carry no rim/aura (user 2026-12-05: assassin skills, e.g. Bom nổ, Phi đao).
 NO_RIM = {"throw-star", "knife-venom", "bomb-blast", "steel-wire", "knife-a", "crow-dive", "shuriken-rain",
           "curse-sigil", "flurry-cuts", "shuriken-storm", "shadow-crow",
-          "shield-slam"}   # user 2026-12-09: Khiên chấn "trắng trắng": the glow filled the gaps of the ring
+          "shield-slam",   # user 2026-12-09: Khiên chấn "trắng trắng": the glow filled the gaps of the ring
+          "sweep-slash"}   # user 2026-12-09: "bỏ cái màu trắng của chiêu này"
