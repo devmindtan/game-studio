@@ -28,6 +28,7 @@ Run by serve-viewer.sh, and by the server on every request for the manifest.
 import glob
 import json
 import os
+import subprocess
 import re
 import sys
 import time
@@ -134,6 +135,34 @@ def sprite_info(root, name):
     return info
 
 
+def _settings(text):
+    """project.godot without its config/version line: a version bump changes no screen."""
+    return [ln for ln in text.splitlines() if not ln.startswith("config/version=")]
+
+
+def project_mtime(root):
+    """When project.godot last changed in a way a screen could show: a version bump (every web build) is not
+    one (lesson 2026-12-09: the dashboard called the screens stale after each export). Walks the file's commits
+    back past version-only ones; an uncommitted change other than the version counts at its file time."""
+    path = os.path.join(root, "project.godot")
+    if not os.path.exists(path):
+        return 0
+    def git(*a):
+        r = subprocess.run(["git", "-C", root, *a], capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else None
+    head = git("show", "HEAD:project.godot")
+    with open(path, encoding="utf-8") as fh:
+        now = fh.read()
+    if head is None or _settings(head) != _settings(now):
+        return os.path.getmtime(path)
+    log = (git("log", "--format=%H %ct", "--", "project.godot") or "").split()
+    pairs = list(zip(log[0::2], log[1::2]))
+    for (h, t), (h_prev, _) in zip(pairs, pairs[1:]):
+        if _settings(git("show", f"{h}:project.godot") or "") != _settings(git("show", f"{h_prev}:project.godot") or ""):
+            return float(t)
+    return float(pairs[-1][1]) if pairs else os.path.getmtime(path)
+
+
 def ui_set(root):
     """The game's current screens: production/ui/screens.json captured by
     `gamekit ui-shots` into production/ui/<name>.png. `stale` names the newest
@@ -147,11 +176,14 @@ def ui_set(root):
                       "url": rel(img) if os.path.exists(img) else "",
                       "mtime": int(os.path.getmtime(img)) if os.path.exists(img) else 0})
     newest, newest_file = 0, ""
-    for pattern in ("src/**/*.gd", "src/**/*.tscn", "assets/data/**/*.json", "assets/sprites/**/*.png", "project.godot"):
+    for pattern in ("src/**/*.gd", "src/**/*.tscn", "assets/data/**/*.json", "assets/sprites/**/*.png"):
         for f in glob.glob(os.path.join(root, pattern), recursive=True):
             m = os.path.getmtime(f)
             if m > newest:
                 newest, newest_file = m, os.path.relpath(f, root)
+    pm = project_mtime(root)
+    if pm > newest:
+        newest, newest_file = pm, "project.godot"
     oldest = min([s["mtime"] for s in shots if s["mtime"]] or [0])
     stale = {"file": newest_file, "mtime": int(newest)} if shots and newest > oldest + 1 else None
     return {"shots": shots, "stale": stale, "missing": [s["name"] for s in shots if not s["url"]]}
